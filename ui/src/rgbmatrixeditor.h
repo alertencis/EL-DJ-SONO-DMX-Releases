@@ -4,6 +4,8 @@
 
   Copyright (c) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -60,6 +62,7 @@ private:
     void updateSpeedDials();
     void fillPatternCombo();
     void fillFixtureGroupCombo();
+    void createFixtureGroup();
     void fillAnimationCombo();
     void fillImageAnimationCombo();
     void updateExtraOptions();

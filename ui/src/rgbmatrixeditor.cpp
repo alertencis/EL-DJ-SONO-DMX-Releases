@@ -4,6 +4,8 @@
 
   Copyright (c) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -25,6 +27,7 @@
 #include <QColorDialog>
 #include <QFileDialog>
 #include <QFontDialog>
+#include <QMessageBox>
 #include <QGradient>
 #include <QSettings>
 #include <QComboBox>
@@ -51,6 +54,7 @@
 #define RECT_PADDING 0
 #define ITEM_SIZE 28
 #define ITEM_PADDING 2
+#define CREATE_GROUP "create"
 
 /****************************************************************************
  * Initialization
@@ -323,6 +327,7 @@ void RGBMatrixEditor::fillFixtureGroupCombo()
         if (m_matrix->fixtureGroup() == grp->id())
             m_fixtureGroupCombo->setCurrentIndex(m_fixtureGroupCombo->count() - 1);
     }
+    m_fixtureGroupCombo->addItem(tr("All my RGB fixtures (create the group)"), CREATE_GROUP);
 }
 
 void RGBMatrixEditor::fillAnimationCombo()
@@ -854,6 +859,11 @@ void RGBMatrixEditor::slotPatternActivated(int patternIndex)
 void RGBMatrixEditor::slotFixtureGroupActivated(int index)
 {
     QVariant var = m_fixtureGroupCombo->itemData(index);
+    if (var == QVariant(CREATE_GROUP))
+    {
+        createFixtureGroup();
+        return;
+    }
     if (var.isValid() == true)
     {
         m_matrix->setFixtureGroup(var.toUInt());
@@ -865,6 +875,37 @@ void RGBMatrixEditor::slotFixtureGroupActivated(int index)
         m_previewTimer->stop();
         m_scene->clear();
     }
+}
+
+void RGBMatrixEditor::createFixtureGroup()
+{
+    FixtureGroup *group = new FixtureGroup(m_doc);
+    group->setName(tr("All RGB fixtures"));
+
+    int x = 0;
+    const QList<Fixture*> fixtures = m_doc->fixtures();
+    for (const Fixture *fixture : fixtures)
+    {
+        for (int i = 0; i < fixture->heads(); i++)
+        {
+            if (fixture->head(i).rgbChannels().isEmpty() && fixture->head(i).cmyChannels().isEmpty())
+                continue;
+            group->setSize(QSize(x + 1, 1));
+            group->assignHead(QLCPoint(x++, 0), GroupHead(fixture->id(), i));
+        }
+    }
+
+    if (x == 0 || m_doc->addFixtureGroup(group) == false)
+    {
+        delete group;
+        fillFixtureGroupCombo();
+        QMessageBox::warning(this, tr("Fixture group"), tr("There are no RGB fixtures in this project."));
+        return;
+    }
+
+    m_matrix->setFixtureGroup(group->id());
+    fillFixtureGroupCombo();
+    slotRestartTest();
 }
 
 void RGBMatrixEditor::slotBlendModeChanged(int index)

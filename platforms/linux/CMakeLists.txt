@@ -173,6 +173,11 @@ if(appimage)
             FILES ${QT_PLUGINS_PATH}/multimedia/libffmpegmediaplugin.so
             DESTINATION ${PLUGINS_DESTINATION}/multimedia
         )
+        # HTTPS, to look for updates
+        install(
+            FILES ${QT_PLUGINS_PATH}/tls/libqopensslbackend.so
+            DESTINATION ${PLUGINS_DESTINATION}/tls
+        )
         get_filename_component(LIBAVFORMAT_REAL "${QT_LIBS_PATH}/libavformat.so" REALPATH)
         install(
             FILES

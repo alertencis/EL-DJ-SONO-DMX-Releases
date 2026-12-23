@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -48,11 +50,6 @@ BeatTracker::BeatTracker(int sampleRate,
     m_fftSize(nextPowerOfTwo(bufferSize)),
     m_channels(std::max(1, channels)),
     m_sensitivity(sensitivity),
-    m_fftInput(nullptr),
-#ifdef HAS_FFTW3
-    m_fftOutput(nullptr),
-    m_fftPlan(nullptr),
-#endif
     m_historySize(historySize),
     m_historyIndex(0),
     m_historyFilled(false),
@@ -110,45 +107,12 @@ BeatTracker::BeatTracker(int sampleRate,
 
 BeatTracker::~BeatTracker()
 {
-    freeFft();
 }
 
 void BeatTracker::allocateFft()
 {
-    freeFft(); // in case it's called from setFormat
-#ifdef HAS_FFTW3
-    m_fftInput  = reinterpret_cast<double*>(fftw_malloc(sizeof(double) * m_fftSize));
-    m_fftOutput = reinterpret_cast<fftw_complex*>(fftw_malloc(sizeof(fftw_complex) * (m_fftSize / 2 + 1)));
-
-    if (!m_fftInput || !m_fftOutput)
-        throw std::runtime_error("BeatTracker: FFTW malloc failed");
-
-    m_fftPlan = fftw_plan_dft_r2c_1d(m_fftSize, m_fftInput, m_fftOutput, FFTW_MEASURE);
-
-    if (!m_fftPlan)
-        throw std::runtime_error("BeatTracker: FFTW plan creation failed");
-#endif
-}
-
-void BeatTracker::freeFft()
-{
-#ifdef HAS_FFTW3
-    if (m_fftPlan)
-    {
-        fftw_destroy_plan(m_fftPlan);
-        m_fftPlan = nullptr;
-    }
-    if (m_fftInput)
-    {
-        fftw_free(m_fftInput);
-        m_fftInput = nullptr;
-    }
-    if (m_fftOutput)
-    {
-        fftw_free(m_fftOutput);
-        m_fftOutput = nullptr;
-    }
-#endif
+    m_fftInput.assign(m_fftSize, 0.0);
+    m_fftOutput.assign(m_fftSize, 0.0);
 }
 
 void BeatTracker::initWindow()
@@ -261,14 +225,7 @@ double BeatTracker::computeSpectralFlux()
 
     for (int k = m_minBin; k <= m_maxBin && k < binCount; ++k)
     {
-#ifdef HAS_FFTW3
-        double re = m_fftOutput[k][0];
-        double im = m_fftOutput[k][1];
-#else
-        double re = 0;
-        double im = 0;
-#endif
-        double magLin = std::sqrt(re * re + im * im);
+        double magLin = std::abs(m_fftOutput[k]);
 
         // log compression reduces huge differences between hits
         double mag = std::log1p(magLin); // log(1 + |X|)
@@ -439,10 +396,8 @@ bool BeatTracker::processAudio(const int16_t *buffer, int bufferSize)
     for (int i = frames; i < m_fftSize; ++i)
         m_fftInput[i] = 0.0;
 
-#ifdef HAS_FFTW3
     // 2. FFT
-    fftw_execute(m_fftPlan);
-#endif
+    realFft(m_fftInput.data(), m_fftOutput.data(), m_fftSize);
 
     // 3. Spectral flux (raw)
     double flux = computeSpectralFlux();

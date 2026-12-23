@@ -5,6 +5,8 @@
   Copyright (C) Heikki Junnila
   Copyright (C) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -42,6 +44,7 @@
 #include "collectioneditor.h"
 #include "audioplugincache.h"
 #include "functionmanager.h"
+#include "palettegenerator.h"
 #include "rgbmatrixeditor.h"
 #include "functionwizard.h"
 #include "chasereditor.h"
@@ -92,6 +95,7 @@ FunctionManager::FunctionManager(QWidget* parent, Doc* doc)
     , m_addVideoAction(NULL)
     , m_autostartAction(NULL)
     , m_wizardAction(NULL)
+    , m_createColorsAction(NULL)
     , m_addFolderAction(NULL)
     , m_cloneAction(NULL)
     , m_deleteAction(NULL)
@@ -268,6 +272,11 @@ void FunctionManager::initActions()
     connect(m_wizardAction, SIGNAL(triggered(bool)),
             this, SLOT(slotWizard()));
 
+    m_createColorsAction = new QAction(QIcon(":/color.png"),
+                                       tr("Create all the colors"), this);
+    connect(m_createColorsAction, SIGNAL(triggered(bool)),
+            this, SLOT(slotCreateColors()));
+
     /* Edit actions */
     m_cloneAction = new QAction(QIcon(":/editcopy.png"),
                                 tr("&Clone"), this);
@@ -309,6 +318,7 @@ void FunctionManager::initToolbar()
     m_toolbar->addSeparator();
     m_toolbar->addAction(m_autostartAction);
     m_toolbar->addAction(m_wizardAction);
+    m_toolbar->addAction(m_createColorsAction);
     m_toolbar->addSeparator();
     m_toolbar->addAction(m_cloneAction);
     m_toolbar->addSeparator();
@@ -551,6 +561,31 @@ void FunctionManager::slotWizard()
     FunctionWizard fw(this, m_doc);
     if (fw.exec() == QDialog::Accepted)
         m_tree->updateTree();
+}
+
+void FunctionManager::slotCreateColors()
+{
+    const QMap<QString, QStringList> missing = PaletteGenerator::createColorScenes(m_doc);
+    m_tree->updateTree();
+
+    // show the folder, which can be far down the list
+    const QList<Function*> scenes = m_doc->functionsByType(Function::SceneType);
+    for (const Function *scene : scenes)
+    {
+        if (scene->path(true) == PaletteGenerator::tr("Colors"))
+            m_tree->scrollToItem(m_tree->functionItem(scene));
+    }
+
+    QString text = tr("The colors of your fixtures are in the scenes folder \"%1\". "
+                      "They do not change the light intensity.").arg(PaletteGenerator::tr("Colors"));
+    if (missing.isEmpty() == false)
+    {
+        text += "\n\n" + tr("Colors not found in the fixture definition:");
+        for (auto it = missing.constBegin(); it != missing.constEnd(); ++it)
+            text += "\n- " + it.key() + ": " + (it.value().count() == PaletteGenerator::ColorCount
+                                               ? tr("all") : it.value().join(", "));
+    }
+    QMessageBox::information(this, tr("Create all the colors"), text);
 }
 
 void FunctionManager::slotClone()
@@ -828,6 +863,7 @@ void FunctionManager::slotTreeContextMenuRequested()
     menu.addAction(m_addFolderAction);
     menu.addSeparator();
     menu.addAction(m_wizardAction);
+    menu.addAction(m_createColorsAction);
 
     updateActionStatus();
 

@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -23,9 +25,7 @@
 #include <cstdint>
 #include <vector>
 
-#ifdef HAS_FFTW3
-#include <fftw3.h>
-#endif
+#include "realfft.h"
 
 class BeatTracker final
 {
@@ -70,7 +70,6 @@ public:
 private:
     // Internal helpers
     void allocateFft();
-    void freeFft();
     void initWindow();
     double computeSpectralFlux();
     double computeAdaptiveThreshold() const;
@@ -83,12 +82,9 @@ private:
 
     double m_sensitivity;
 
-    // FFTW
-    double *m_fftInput;
-#ifdef HAS_FFTW3
-    fftw_complex *m_fftOutput;
-    fftw_plan m_fftPlan;
-#endif
+    // FFT
+    std::vector<double> m_fftInput;
+    std::vector<std::complex<double>> m_fftOutput;
 
     // Window + magnitude history
     std::vector<double> m_window;

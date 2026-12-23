@@ -40,6 +40,9 @@ private slots:
     void cancelRestores();
     void cmy();
     void whiteOnly();
+    void colorNames();
+    void allColors();
+    void matrixGroup();
 
 private:
     /** Create a scene using a fixture with a dimmer and the given colours */

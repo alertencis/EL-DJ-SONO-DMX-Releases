@@ -4,6 +4,8 @@
 
   Copyright (C) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -114,6 +116,26 @@ public:
     QList<RGBMatrix *> matrices() const;
 
     void addToDoc();
+
+    /********************************************************************
+     * One scene per color, for all the fixtures
+     ********************************************************************/
+    enum Color { NoColor = -1, White, Red, Orange, Yellow, Green, Cyan, Blue, Violet, Magenta, Pink, ColorCount };
+
+    static QString colorName(int color);
+
+    /** Find the only color described by a capability name such as "Red" or "bleu ciel".
+     *  Returns NoColor for none, for two colors ("Red + Blue") and for automatic modes */
+    static Color colorFromText(const QString &text);
+
+    /**
+     * Create in $doc a scene for each color, with all the fixtures that can do it.
+     * Dimmers are not included. In a scene that already exists, only the fixtures
+     * that are not part of it are added.
+     *
+     * @return the colors that could not be found, for each fixture name
+     */
+    static QMap<QString, QStringList> createColorScenes(Doc *doc);
 
 private:
     void createColorScene(QList<SceneValue> chMap, QString name, PaletteSubType subType);

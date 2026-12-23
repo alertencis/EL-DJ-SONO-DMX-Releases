@@ -4,6 +4,8 @@
 
   Copyright (C) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -128,6 +130,7 @@ protected slots:
 
     void slotSelectAutostartFunction();
     void slotWizard();
+    void slotCreateColors();
 
     void slotClone();
     void slotDelete();
@@ -151,6 +154,7 @@ protected:
 
     QAction* m_autostartAction;
     QAction* m_wizardAction;
+    QAction* m_createColorsAction;
     QAction* m_addFolderAction;
     QAction* m_cloneAction;
     QAction* m_deleteAction;

@@ -5,6 +5,8 @@
   Copyright (c) Massimo Callegari
   based on libbeat code by Maximilian Güntner
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -27,9 +29,7 @@
 #include <QMutex>
 #include <QMap>
 
-#ifdef HAS_FFTW3
-#include "fftw3.h"
-#endif
+#include "realfft.h"
 
 #define SETTINGS_AUDIO_INPUT_DEVICE   "audio/input"
 #define SETTINGS_AUDIO_INPUT_SRATE    "audio/samplerate"
@@ -164,10 +164,7 @@ protected:
 
     /** **************** FFT variables ********************** */
     double *m_fftInputBuffer;
-    void *m_fftOutputBuffer;
-#ifdef HAS_FFTW3
-    fftw_plan m_plan_forward;
-#endif
+    std::complex<double> *m_fftOutputBuffer;
 
     /** Map of the registered clients (key is the number of bands) */
     QMap <int, BandsData> m_fftMagnitudeMap;

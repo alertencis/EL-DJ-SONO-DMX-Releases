@@ -2,6 +2,57 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="fr_FR">
 <context>
+    <name>UpdateChecker</name>
+    <message>
+        <source>Update available</source>
+        <translation>Mise à jour disponible</translation>
+    </message>
+    <message>
+        <source>%1 %2 is available. You have the version %3.</source>
+        <translation>%1 %2 est disponible. Vous avez la version %3.</translation>
+    </message>
+    <message>
+        <source>Download and install</source>
+        <translation>Télécharger et installer</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
+        <source>Downloading the version %1...</source>
+        <translation>Téléchargement de la version %1…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Mise à jour</translation>
+    </message>
+    <message>
+        <source>The downloaded file is damaged.</source>
+        <translation>Le fichier téléchargé est abîmé.</translation>
+    </message>
+    <message>
+        <source>Close the program, then drag the new version to the Applications folder.</source>
+        <translation>Fermez le logiciel, puis glissez la nouvelle version dans le dossier Applications.</translation>
+    </message>
+    <message>
+        <source>Unable to replace %1</source>
+        <translation>Impossible de remplacer %1</translation>
+    </message>
+    <message>
+        <source>The new version will be used at the next start.</source>
+        <translation>La nouvelle version sera utilisée au prochain démarrage.</translation>
+    </message>
+    <message>
+        <source>The update could not be installed. Your version still works.</source>
+        <translation>La mise à jour n&apos;a pas pu être installée. Votre version fonctionne toujours.</translation>
+    </message>
+</context>
+<context>
     <name>AboutBox</name>
     <message>
         <location filename="aboutbox.ui" line="33"/>
@@ -3049,6 +3100,22 @@ Celui-ci a dû être déplacé ou effacé.</translation>
 <context>
     <name>FunctionManager</name>
     <message>
+        <source>Create all the colors</source>
+        <translation>Créer toutes les couleurs</translation>
+    </message>
+    <message>
+        <source>The colors of your fixtures are in the scenes folder &quot;%1&quot;. They do not change the light intensity.</source>
+        <translation>Les couleurs de vos projecteurs sont dans le dossier de scènes « %1 ». Elles ne changent pas l&apos;intensité.</translation>
+    </message>
+    <message>
+        <source>Colors not found in the fixture definition:</source>
+        <translation>Couleurs introuvables dans la définition du projecteur :</translation>
+    </message>
+    <message>
+        <source>all</source>
+        <translation>toutes</translation>
+    </message>
+    <message>
         <location filename="functionmanager.cpp" line="201"/>
         <source>New &amp;scene</source>
         <translation>Nouvelle &amp;scène</translation>
@@ -4749,6 +4816,26 @@ Voulez-vous continuer ?</translation>
 <context>
     <name>PaletteGenerator</name>
     <message>
+        <source>Orange</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>Violet</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Rose</translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation>Couleurs</translation>
+    </message>
+    <message>
+        <source>Color %1</source>
+        <translation>Couleur %1</translation>
+    </message>
+    <message>
         <location filename="palettegenerator.cpp" line="99"/>
         <source>Primary colours</source>
         <oldsource>Primary colors</oldsource>
@@ -5153,6 +5240,18 @@ Voulez-vous continuer ?</translation>
 <context>
     <name>RGBMatrixEditor</name>
     <message>
+        <source>All my RGB fixtures (create the group)</source>
+        <translation>Tous mes projecteurs RVB (créer le groupe)</translation>
+    </message>
+    <message>
+        <source>All RGB fixtures</source>
+        <translation>Tous les projecteurs RVB</translation>
+    </message>
+    <message>
+        <source>There are no RGB fixtures in this project.</source>
+        <translation>Ce projet n&apos;a aucun projecteur RVB.</translation>
+    </message>
+    <message>
         <location filename="rgbmatrixeditor.ui" line="33"/>
         <source>RGB Matrix Editor</source>
         <translation>Éditeur de matrice RVB</translation>
@@ -5450,7 +5549,7 @@ Voulez-vous continuer ?</translation>
     <message>
         <location filename="rgbmatrixeditor.cpp" line="712"/>
         <source>No fixture group to control</source>
-        <translation>Aucun groupe d&apos;appareils à controller</translation>
+        <translation>Choisissez un groupe d&apos;appareils au-dessus</translation>
     </message>
     <message>
         <location filename="rgbmatrixeditor.cpp" line="1050"/>

@@ -25,9 +25,14 @@
 #define private public
 #include "sceneeditor.h"
 #include "colortooldialog.h"
+#include "rgbmatrixeditor.h"
 #undef private
 
 #include "colortool_test.h"
+#include "palettegenerator.h"
+#include "qlccapability.h"
+#include "fixturegroup.h"
+#include "rgbmatrix.h"
 #include "qlcfixturemode.h"
 #include "qlcfixturedef.h"
 #include "qlcpalette.h"
@@ -209,6 +214,98 @@ void ColorTool_Test::whiteOnly()
     QVERIFY(dialog.m_picker->isHidden());
     QVERIFY(dialog.m_wauvSpins[0]->isHidden() == false);
     QVERIFY(dialog.m_wauvSpins[1]->isHidden());
+}
+
+void ColorTool_Test::colorNames()
+{
+    typedef PaletteGenerator P;
+    QCOMPARE(P::colorFromText("Open (White) - No function"), P::White);
+    QCOMPARE(P::colorFromText("RED"), P::Red);
+    QCOMPARE(P::colorFromText("Couleur 1 (Vert)"), P::Green);
+    QCOMPARE(P::colorFromText("bleu ciel "), P::Cyan);
+    QCOMPARE(P::colorFromText(QString::fromUtf8("Bleu fonc\xC3\xA9")), P::Blue);
+    QCOMPARE(P::colorFromText("vert claire"), P::Green);
+    QCOMPARE(P::colorFromText("Blanc + Violet"), P::NoColor);
+    QCOMPARE(P::colorFromText("Automatique Lent Couleur 2 (Bleu)"), P::NoColor);
+    QCOMPARE(P::colorFromText("Couleur 5"), P::NoColor);
+}
+
+void ColorTool_Test::allColors()
+{
+    createScene({ QLCChannel::Red, QLCChannel::Green, QLCChannel::Blue, QLCChannel::White, QLCChannel::Amber });
+    const quint32 led = m_doc->fixtures().first()->id();
+
+    QLCFixtureDef *def = new QLCFixtureDef();
+    def->setManufacturer("Test");
+    def->setModel("Wheel");
+    QLCFixtureMode *mode = new QLCFixtureMode(def);
+    mode->setName("Mode");
+    def->addMode(mode);
+    QLCChannel *wheel = new QLCChannel();
+    wheel->setName("Wheel");
+    wheel->setGroup(QLCChannel::Colour);
+    wheel->addCapability(new QLCCapability(0, 9, "Blanc"));
+    wheel->addCapability(new QLCCapability(10, 19, "Rouge + Bleu"));
+    wheel->addCapability(new QLCCapability(20, 29, "Rouge fonce"));
+    wheel->addCapability(new QLCCapability(30, 39, "Rouge"));
+    def->addChannel(wheel);
+    mode->insertChannel(wheel, 0);
+    Fixture *fxi = new Fixture(m_doc);
+    fxi->setName("Wheel");
+    fxi->setAddress(100);
+    fxi->setFixtureDefinition(def, mode);
+    QVERIFY(m_doc->addFixture(fxi));
+
+    const int before = m_doc->functions().count();
+    const QMap<QString, QStringList> missing = PaletteGenerator::createColorScenes(m_doc);
+    QCOMPARE(m_doc->functions().count(), before + int(PaletteGenerator::ColorCount));
+    QCOMPARE(missing.keys(), QStringList() << "Wheel");
+    QCOMPARE(missing["Wheel"].count(), int(PaletteGenerator::ColorCount) - 2);
+
+    QHash<QString, Scene*> scenes;
+    foreach (Function *f, m_doc->functions())
+        scenes[f->name()] = qobject_cast<Scene*>(f);
+
+    Scene *red = scenes["Color Red"];
+    QVERIFY(red != NULL);
+    QCOMPARE(int(red->value(led, 1)), 255);
+    QCOMPARE(int(red->value(led, 2)), 0);
+    QCOMPARE(int(red->value(fxi->id(), 0)), 34);
+    // the dimmer is not touched
+    QVERIFY(red->checkValue(SceneValue(led, 0)) == false);
+
+    Scene *white = scenes["Color White"];
+    QCOMPARE(int(white->value(led, 1)), 0);
+    QCOMPARE(int(white->value(led, 4)), 255);
+    QCOMPARE(int(white->value(led, 5)), 0);
+
+    // a second time: nothing is duplicated nor overwritten, new fixtures are added
+    red->setValue(led, 1, 200);
+    red->removeFixture(fxi->id());
+    foreach (const SceneValue &value, red->values())
+        if (value.fxi == fxi->id())
+            red->unsetValue(value.fxi, value.channel);
+    PaletteGenerator::createColorScenes(m_doc);
+    QCOMPARE(m_doc->functions().count(), before + int(PaletteGenerator::ColorCount));
+    QCOMPARE(int(red->value(led, 1)), 200);
+    QCOMPARE(int(red->value(fxi->id(), 0)), 34);
+}
+
+void ColorTool_Test::matrixGroup()
+{
+    createScene({ QLCChannel::Red, QLCChannel::Green, QLCChannel::Blue });
+    RGBMatrix *matrix = new RGBMatrix(m_doc);
+    QVERIFY(m_doc->addFunction(matrix));
+    RGBMatrixEditor editor(NULL, matrix, m_doc);
+
+    // None and the entry to create a group
+    QCOMPARE(editor.m_fixtureGroupCombo->count(), 2);
+    editor.slotFixtureGroupActivated(1);
+
+    QCOMPARE(m_doc->fixtureGroups().count(), 1);
+    QCOMPARE(m_doc->fixtureGroups().first()->headList().count(), 1);
+    QCOMPARE(matrix->fixtureGroup(), m_doc->fixtureGroups().first()->id());
+    QCOMPARE(editor.m_fixtureGroupCombo->currentIndex(), 1);
 }
 
 QTEST_MAIN(ColorTool_Test)

@@ -9,6 +9,7 @@ add_library(${module_name}
     audioplugincache.cpp audioplugincache.h
     audiorenderer.cpp audiorenderer.h
     beattracker.cpp beattracker.h
+    realfft.h
 )
 set_property(TARGET ${module_name} PROPERTY POSITION_INDEPENDENT_CODE ON)
 target_include_directories(${module_name} PUBLIC
@@ -81,19 +82,6 @@ if((((QT_VERSION_MAJOR LESS 5)) AND (APPLE)))
             ${PORTAUDIO_2_LIBRARIES}
         )
     endif()
-endif()
-
-if((NOT ANDROID AND NOT IOS) AND (${FFTW3_FOUND}))
-    target_compile_definitions(${module_name} PUBLIC
-        HAS_FFTW3
-    )
-
-    target_include_directories(${module_name} PUBLIC
-        ${FFTW3_INCLUDE_DIRS}
-    )
-    target_link_libraries(${module_name} PUBLIC
-        ${FFTW3_LINK_LIBRARIES}
-    )
 endif()
 
 if(UNIX AND NOT ANDROID AND NOT IOS AND NOT APPLE)

@@ -4,6 +4,8 @@
 
   Copyright (C) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -22,6 +24,11 @@
 
 #include "qlccapability.h"
 #include "qlcfixturedef.h"
+#include <QRegularExpression>
+#include <QColor>
+#include <climits>
+
+#include "qlccapability.h"
 #include "qlcfixturehead.h"
 #include "qlcchannel.h"
 
@@ -597,4 +604,200 @@ QString PaletteGenerator::getNamePrefix(QString type, QString name) const
 {
     // return name + " - " + type + " - " + m_model; // old naming
     return m_model + " - " + type + " - " + name;
+}
+
+/****************************************************************************
+ * One scene per color, for all the fixtures
+ ****************************************************************************/
+
+static const QColor sceneColors[PaletteGenerator::ColorCount] =
+{
+    QColor(255, 255, 255), QColor(255, 0, 0), QColor(255, 165, 0), QColor(255, 255, 0), QColor(0, 255, 0),
+    QColor(0, 255, 255), QColor(0, 0, 255), QColor(128, 0, 255), QColor(255, 0, 255), QColor(255, 80, 160)
+};
+
+QString PaletteGenerator::colorName(int color)
+{
+    const QString names[ColorCount] = { tr("White"), tr("Red"), tr("Orange"), tr("Yellow"), tr("Green"),
+                                        tr("Cyan"), tr("Blue"), tr("Violet"), tr("Magenta"), tr("Pink") };
+    return names[color];
+}
+
+/** Lower case words, without accents */
+static QStringList textWords(const QString &text)
+{
+    QString plain = text.normalized(QString::NormalizationForm_D).toLower();
+    plain.remove(QRegularExpression("\\p{Mn}"));
+    return plain.split(QRegularExpression("[^a-z]+"), Qt::SkipEmptyParts);
+}
+
+PaletteGenerator::Color PaletteGenerator::colorFromText(const QString &text)
+{
+    // capability names are free text: fixtures are mostly described in English or in French
+    static const QHash<QString, Color> colors =
+    {
+        { "white", White }, { "blanc", White }, { "blanche", White },
+        { "red", Red }, { "rouge", Red },
+        { "orange", Orange }, { "amber", Orange }, { "ambre", Orange },
+        { "yellow", Yellow }, { "jaune", Yellow },
+        { "green", Green }, { "vert", Green }, { "verte", Green }, { "lime", Green },
+        { "cyan", Cyan }, { "turquoise", Cyan },
+        { "blue", Blue }, { "bleu", Blue }, { "bleue", Blue }, { "bleux", Blue }, { "indigo", Blue },
+        { "violet", Violet }, { "violette", Violet }, { "purple", Violet }, { "uv", Violet },
+        { "magenta", Magenta },
+        { "pink", Pink }, { "rose", Pink }
+    };
+    static const QStringList automatic = { "auto", "automatique", "automatic", "son", "sound", "music", "rotation",
+                                           "rainbow", "alternance", "defilement", "fast", "slow", "rapide", "lent" };
+    static const QStringList light = { "light", "sky", "ciel", "cyel", "clair", "claire" };
+
+    Color found = NoColor;
+    bool isLight = false;
+    const QStringList words = textWords(text);
+    for (const QString &word : words)
+    {
+        if (automatic.contains(word))
+            return NoColor;
+        if (light.contains(word))
+            isLight = true;
+
+        const Color color = colors.value(word, NoColor);
+        if (color == NoColor || color == found)
+            continue;
+        if (found != NoColor)
+            return NoColor;
+        found = color;
+    }
+
+    return found == Blue && isLight ? Cyan : found;
+}
+
+/** Find the value of a color wheel (or macro) channel for a color, or -1 */
+static int colorChannelValue(const QLCChannel *channel, PaletteGenerator::Color color)
+{
+    int value = -1;
+    int best = INT_MAX;
+
+    const QList<QLCCapability*> capabilities = channel->capabilities();
+    for (const QLCCapability *cap : capabilities)
+    {
+        if (PaletteGenerator::colorFromText(cap->name()) != color)
+            continue;
+
+        // the shortest name is the purest color, then the declared color decides
+        const QColor declared = cap->resource(0).value<QColor>();
+        const int score = textWords(cap->name()).count() * 2 + (declared == sceneColors[color] ? 0 : 1);
+        if (score < best)
+        {
+            best = score;
+            value = cap->middle();
+        }
+    }
+
+    return value;
+}
+
+/** Get the values that give a color to a fixture. Empty if it can't be done */
+static QList<SceneValue> fixtureColorValues(const Fixture *fixture, PaletteGenerator::Color color)
+{
+    QList<SceneValue> mixing, wheels, idleWheels;
+    QSet<int> primaries;
+
+    for (quint32 i = 0; i < fixture->channels(); i++)
+    {
+        const QLCChannel *channel = fixture->channel(i);
+        if (channel->group() == QLCChannel::Intensity)
+            primaries << channel->colour();
+    }
+
+    const bool hasWhite = primaries.contains(QLCChannel::White);
+    const QColor rgb = sceneColors[color];
+    const QColor led = color == PaletteGenerator::White && hasWhite ? QColor(Qt::black) : rgb;
+
+    for (quint32 i = 0; i < fixture->channels(); i++)
+    {
+        const QLCChannel *channel = fixture->channel(i);
+        if (channel->group() == QLCChannel::Colour && channel->controlByte() == QLCChannel::MSB)
+        {
+            int value = colorChannelValue(channel, color);
+            if (value == -1 && color == PaletteGenerator::Magenta)
+                value = colorChannelValue(channel, PaletteGenerator::Pink);
+            if (value == -1 && (color == PaletteGenerator::Pink || color == PaletteGenerator::Violet))
+                value = colorChannelValue(channel, PaletteGenerator::Magenta);
+            if (value == -1 && color == PaletteGenerator::Magenta)
+                value = colorChannelValue(channel, PaletteGenerator::Violet);
+            if (value != -1)
+                wheels << SceneValue(fixture->id(), i, uchar(value));
+            idleWheels << SceneValue(fixture->id(), i, 0);
+        }
+        if (channel->group() != QLCChannel::Intensity)
+            continue;
+
+        int value = 0;
+        switch (channel->colour())
+        {
+            case QLCChannel::NoColour: continue; // dimmer
+            case QLCChannel::Red: value = led.red(); break;
+            case QLCChannel::Green: value = led.green(); break;
+            case QLCChannel::Blue: value = led.blue(); break;
+            case QLCChannel::Cyan: value = 255 - rgb.red(); break;
+            case QLCChannel::Magenta: value = 255 - rgb.green(); break;
+            case QLCChannel::Yellow: value = 255 - rgb.blue(); break;
+            case QLCChannel::White: value = color == PaletteGenerator::White ? 255 : 0; break;
+            default: break; // Amber, UV... are off
+        }
+        mixing << SceneValue(fixture->id(), i, uchar(value));
+    }
+
+    // a color macro would replace the mixed color
+    if ((primaries.contains(QLCChannel::Red) && primaries.contains(QLCChannel::Green) &&
+         primaries.contains(QLCChannel::Blue)) ||
+        (primaries.contains(QLCChannel::Cyan) && primaries.contains(QLCChannel::Magenta) &&
+         primaries.contains(QLCChannel::Yellow)))
+        return mixing + idleWheels;
+
+    return wheels;
+}
+
+QMap<QString, QStringList> PaletteGenerator::createColorScenes(Doc *doc)
+{
+    const QString path = tr("Colors");
+    QMap<QString, QStringList> missing;
+
+    for (int c = 0; c < ColorCount; c++)
+    {
+        const QString name = tr("Color %1").arg(colorName(c));
+        Scene *scene = NULL;
+        const QList<Function*> functions = doc->functionsByType(Function::SceneType);
+        for (Function *function : functions)
+        {
+            if (function->name() == name && function->path(true) == path)
+                scene = qobject_cast<Scene*>(function);
+        }
+        const bool isNew = scene == NULL;
+        if (isNew)
+        {
+            scene = new Scene(doc);
+            scene->setName(name);
+            scene->setPath(path);
+        }
+
+        const QList<quint32> done = scene->components();
+        const QList<Fixture*> fixtures = doc->fixtures();
+        for (const Fixture *fixture : fixtures)
+        {
+            if (done.contains(fixture->id()))
+                continue;
+            const QList<SceneValue> values = fixtureColorValues(fixture, Color(c));
+            if (values.isEmpty())
+                missing[fixture->name()] << colorName(c);
+            for (const SceneValue &value : values)
+                scene->setValue(value);
+        }
+
+        if (isNew && (scene->values().isEmpty() || doc->addFunction(scene) == false))
+            delete scene;
+    }
+
+    return missing;
 }

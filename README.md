@@ -34,6 +34,8 @@ Sous Windows, le logiciel s'installe dans son propre dossier, à côté d'un QLC
 - **Vos propres motifs :** dessinez-les point par point.
 
 ### Couleurs
+- **Créer toutes les couleurs** (bouton palette de l'onglet Fonctions) : une scène par couleur pour tous les projecteurs, RVB ou roue de couleurs, sans toucher à l'intensité.
+- **Matrice RVB** : le choix « Tous mes projecteurs RVB » crée le groupe d'appareils nécessaire.
 - **Outil couleur** dans l'éditeur de scènes, avec blanc, ambre et UV.
 - **Filtres** : une liste de couleurs prêtes à l'emploi, avec recherche.
 - **Palettes** : enregistrez vos couleurs pour les réutiliser.
@@ -51,6 +53,10 @@ Sous Windows, le logiciel s'installe dans son propre dossier, à côté d'un QLC
 
 Limites actuelles de la 3D : la qualité basse n'affiche pas les faisceaux, les barres LED à faisceaux sont montrées sans faisceau et les lasers ne sont pas affichés. La 3D demande une carte graphique compatible OpenGL 3.3 ; sans elle, le reste du logiciel fonctionne.
 
+## Mises à jour
+
+Au démarrage, le logiciel regarde si une version plus récente existe et propose de l'installer. Rien ne s'affiche sans Internet, ni en mode Production. Sur Mac, il reste à glisser la nouvelle version dans Applications.
+
 ## Publier une nouvelle version
 
 1. Sur GitHub, ouvrez **Releases**, puis **Draft a new release**.
@@ -59,8 +65,10 @@ Limites actuelles de la 3D : la qualité basse n'affiche pas les faisceaux, les 
 
 Pour un essai sans publier : **Actions > Fabrication > Run workflow**, puis choisissez le système.
 
-Dans un dépôt privé, ces fabrications utilisent les minutes gratuites de GitHub, et celles du Mac comptent dix fois. Le code envoyé sans étiquette ne lance donc rien.
-
 ## Licence et auteurs
 
-EL DJ Sono DMX est une version modifiée de [QLC+](https://www.qlcplus.org/), créé par Heikki Junnila, Massimo Callegari et leurs contributeurs. Il est distribué sous licence Apache 2.0 (voir [COPYING](COPYING)). Ce n'est pas une version officielle de QLC+.
+EL DJ Sono DMX est une version modifiée de [QLC+](https://www.qlcplus.org/), créé par Heikki Junnila, Massimo Callegari et leurs contributeurs. Il est distribué sous licence Apache 2.0 (voir [COPYING](COPYING)). Ce n'est pas une version officielle de QLC+. Les fichiers modifiés le signalent dans leur en-tête ou dans la liste ci-dessous, et la comparaison avec le premier commit (QLC+ 4.14.4 d'origine) montre chaque changement.
+
+Modifiés sans en-tête : traductions `ui/src/qlcplus_*.ts`, fichiers `CMakeLists.txt`, `variables.cmake` et `qlcconfig.h.*`, installateurs de `platforms/` et `debian/`, icônes `resources/icons/*qlcplus*`, scène 3D de `ui/src/monitor/view3d/`.
+
+Les installateurs contiennent des logiciels tiers : voir [LICENCES-TIERCES.md](LICENCES-TIERCES.md). Le logo et le nom « EL DJ Sono » ne sont pas couverts par la licence Apache.

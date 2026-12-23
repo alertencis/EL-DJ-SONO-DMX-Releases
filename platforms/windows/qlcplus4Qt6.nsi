@@ -1,5 +1,8 @@
+Unicode true
 ; Installer of EL DJ Sono DMX, launched from the folder of the files to install
 !include "MUI2.nsh"
+!include "FileFunc.nsh"
+!include "LogicLib.nsh"
 
 !define APP "EL DJ Sono DMX"
 !define REGKEY "Software\ELDJSonoDMX"
@@ -21,7 +24,52 @@ InstallDir "$LOCALAPPDATA\Programs\EL DJ Sono DMX"
 InstallDirRegKey HKCU "${REGKEY}" "Install_Dir"
 RequestExecutionLevel user
 
+; /UPDATE: launched by the program itself, no question asked
+Var Update
+Function .onInit
+	${GetParameters} $0
+	ClearErrors
+	${GetOptions} $0 "/UPDATE" $1
+	${IfNot} ${Errors}
+		StrCpy $Update 1
+		SetAutoClose true
+	${EndIf}
+FunctionEnd
+Function SkipIfUpdate
+	${If} $Update == 1
+		Abort
+	${EndIf}
+FunctionEnd
+Function .onInstSuccess
+	${If} $Update == 1
+		Exec '"$INSTDIR\qlcplus.exe"'
+	${EndIf}
+FunctionEnd
+
+; Nothing is replaced while a program is still running
+!macro WAIT_FOR_EXIT EXE
+	${If} ${FileExists} "$INSTDIR\${EXE}"
+		StrCpy $0 0
+		${Do}
+			ClearErrors
+			FileOpen $1 "$INSTDIR\${EXE}" a
+			${IfNot} ${Errors}
+				FileClose $1
+				${Break}
+			${EndIf}
+			IntOp $0 $0 + 1
+			${If} $0 > 60
+				MessageBox MB_OK|MB_ICONSTOP "Fermez ${APP} et son éditeur de projecteurs, puis recommencez. Rien n'a été modifié." /SD IDOK
+				Abort
+			${EndIf}
+			Sleep 500
+		${Loop}
+	${EndIf}
+!macroend
+
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfUpdate
 !insertmacro MUI_PAGE_LICENSE "${SOURCE_DIR}\platforms\windows\apache_2.0.txt"
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfUpdate
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -30,6 +78,8 @@ RequestExecutionLevel user
 !insertmacro MUI_LANGUAGE "English"
 
 Section
+	!insertmacro WAIT_FOR_EXIT qlcplus.exe
+	!insertmacro WAIT_FOR_EXIT qlcplus-fixtureeditor.exe
 	SetOutPath $INSTDIR
 	File /r /x *.nsi *.*
 
@@ -66,6 +116,7 @@ Section "Uninstall"
 	!insertmacro REMOVE_DIR Fixtures
 	!insertmacro REMOVE_DIR Gobos
 	!insertmacro REMOVE_DIR InputProfiles
+	!insertmacro REMOVE_DIR Licences
 	!insertmacro REMOVE_DIR Meshes
 	!insertmacro REMOVE_DIR MidiTemplates
 	!insertmacro REMOVE_DIR ModifiersTemplates

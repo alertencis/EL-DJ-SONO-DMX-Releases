@@ -1,6 +1,6 @@
 name: Fabrication
 
-# Seulement pour une release ou a la main : les minutes d'un depot prive sont comptees
+# Seulement pour une release ou a la main
 on:
   push:
     tags: ["v*"]
@@ -63,7 +63,6 @@ jobs:
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-libsndfile
-            mingw-w64-ucrt-x86_64-fftw
             mingw-w64-ucrt-x86_64-libusb
             mingw-w64-ucrt-x86_64-tools
             mingw-w64-ucrt-x86_64-nsis
@@ -75,10 +74,10 @@ jobs:
           # Seules ces trois bibliotheques viennent de MSYS2, le reste vient de Qt
           D="$RUNNER_TEMP/deps"; D="$(cygpath -m "$D")"
           mkdir -p "$D/include" "$D/lib/pkgconfig"
-          cp /ucrt64/include/fftw3.h /ucrt64/include/sndfile.h "$D/include/"
+          cp /ucrt64/include/sndfile.h "$D/include/"
           cp -r /ucrt64/include/libusb-1.0 "$D/include/"
-          for l in fftw3 sndfile usb-1.0; do cp /ucrt64/lib/lib$l.dll.a "$D/lib/"; done
-          for p in fftw3 sndfile libusb-1.0; do
+          for l in sndfile usb-1.0; do cp /ucrt64/lib/lib$l.dll.a "$D/lib/"; done
+          for p in sndfile libusb-1.0; do
             sed -E "s|^prefix=.*|prefix=$D|; s|^exec_prefix=.*|exec_prefix=\${prefix}|; s|^libdir=.*|libdir=\${prefix}/lib|; s|^includedir=.*|includedir=\${prefix}/include|; /^Requires.private/d; /^Libs.private/d" "/ucrt64/lib/pkgconfig/$p.pc" > "$D/lib/pkgconfig/$p.pc"
           done
           cat > ~/env.sh <<EOF
@@ -118,6 +117,7 @@ jobs:
           windeployqt --qmldir "$(cygpath -m "$RUNNER_TEMP")/qml3d" qlcplus.exe qlcplus-fixtureeditor.exe qlcplusengine.dll qlcplusui.dll qlcpluswebaccess.dll Plugins/dmxusb.dll
           ls; ls Plugins
           for f in Meshes qml/Qt3D qml/QtQuick/Scene3D renderers/openglrenderer.dll geometryloaders sceneparsers platforms/qwindows.dll Plugins/dmxusb.dll qlcplus_fr_FR.qm; do test -e "$f"; done
+          mkdir Licences; cp "$(cygpath -u "$SRC")"/{COPYING,LICENCES-TIERCES.md,licences/*} Licences/
           makensis -NOCD -X"SetCompressor /SOLID lzma" -DVERSION="$VERSION" -DSOURCE_DIR="$SRC" qlcplus4Qt6.nsi
           mv EL-DJ-Sono-DMX.exe "$(cygpath -u "$SRC")/EL-DJ-Sono-DMX-$VERSION-Windows.exe"
       - name: Installer, demarrer et desinstaller
@@ -157,7 +157,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build chrpath xvfb libxml2-utils python3-lxml shared-mime-info \
-            libasound2-dev libusb-1.0-0-dev libftdi1-dev libudev-dev libmad0-dev libsndfile1-dev liblo-dev libfftw3-dev \
+            libasound2-dev libusb-1.0-0-dev libftdi1-dev libudev-dev libmad0-dev libsndfile1-dev liblo-dev \
             libgl1-mesa-dev libgl1-mesa-dri libpulse-dev libcups2 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
             libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
       - name: Qt
@@ -181,6 +181,7 @@ jobs:
           R="$PWD/install_root"
           ninja -C build install > /dev/null
           cp resources/icons/svg/qlcplus.svg platforms/linux/qlcplus.desktop "$R/"
+          mkdir -p "$R/usr/share/doc/licences"; cp COPYING LICENCES-TIERCES.md licences/* "$R/usr/share/doc/licences/"
           chrpath -r "../lib" "$R/usr/bin/qlcplus" "$R/usr/bin/qlcplus-fixtureeditor"
           find "$R/usr/bin" -name plugins.qmltypes -delete
           rm -rf "$R"/usr/bin/QtQuick/{VirtualKeyboard,Pdf,Timeline,Particles}
@@ -190,7 +191,7 @@ jobs:
           # les greffons DMX sont dans $R/lib
           find "$R" -type f \( -name '*.so*' -o -path '*/bin/qlcplus*' \) -exec ldd {} + 2>/dev/null \
             | awk '/=> \/(usr\/)?lib/ {print $3}' | sort -u \
-            | grep -E '/lib(sndfile|FLAC|vorbis|vorbisenc|ogg|opus|mad|fftw3|ftdi1|usb-1\.0|xcb-cursor|xcb-icccm|xcb-image|xcb-keysyms|xcb-render-util|xcb-util|xcb-xinerama|xcb-xkb|xkbcommon-x11|xkbcommon)\.so' \
+            | grep -E '/lib(sndfile|FLAC|vorbis|vorbisenc|ogg|opus|mad|ftdi1|usb-1\.0|xcb-cursor|xcb-icccm|xcb-image|xcb-keysyms|xcb-render-util|xcb-util|xcb-xinerama|xcb-xkb|xkbcommon-x11|xkbcommon)\.so' \
             | xargs -I{} cp -Lnv {} "$LIB/"
           echo "Manquantes :"; find "$R/usr/bin/qlcplus" "$R/usr/bin/Qt3D" "$R/usr/bin/QtQuick/Scene3D" "$R/usr/plugins/renderers" "$R/usr/plugins/geometryloaders" "$R/usr/plugins/platforms" "$R/lib" "$LIB" -type f \( -name '*.so*' -o -name qlcplus \) -exec ldd {} + 2>/dev/null | grep 'not found' | sort | uniq -c || true
           curl -fsSL -o "$R/AppRun" https://github.com/AppImage/AppImageKit/releases/download/13/obsolete-AppRun-x86_64
@@ -223,14 +224,20 @@ jobs:
         # mac : les deux fichiers, mac-intel : seulement Intel
         puce: ${{ fromJSON(inputs.systeme == 'mac-intel' && '["Intel"]' || '["Intel", "Puce-Apple"]') }}
     runs-on: ${{ matrix.puce == 'Intel' && 'macos-15-intel' || 'macos-15' }}
-    timeout-minutes: 120
+    timeout-minutes: 45
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Bibliotheques
         run: |
-          brew install fftw mad libsndfile libftdi
+          if [ "${{ matrix.puce }}" = Intel ]; then
+            # Plus de paquets tout prets pour Intel : eviter boost, inutile ici et tres long a compiler
+            brew install --ignore-dependencies libftdi
+            brew install mad libsndfile libusb
+          else
+            brew install mad libsndfile libftdi
+          fi
           pip install ninja
       - name: Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
@@ -277,6 +284,7 @@ jobs:
           [ -z "$RESTE" ] || { echo "::error::Mauvais processeur : $RESTE"; exit 1; }
           echo "macOS minimum demande par les fichiers :"
           binaires | while read -r b; do otool -l "$b" | awk '/minos|LC_VERSION_MIN/ {if ($1 == "minos") print $2}'; done | sort | uniq -c
+          mkdir "$A/Contents/Resources/Licences"; cp COPYING LICENCES-TIERCES.md licences/* "$A/Contents/Resources/Licences/"
           APP=~/"EL DJ Sono DMX.app"; mv "$A" "$APP"
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep "$APP"

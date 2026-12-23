@@ -5,6 +5,8 @@
   Copyright (c) Massimo Callegari
   based on libbeat code by Maximilian Güntner
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -67,13 +69,7 @@ AudioCapture::AudioCapture (QObject* parent)
     m_audioBuffer = new int16_t[m_captureSize];
     m_audioMixdown = new int16_t[m_bufferSize];
     m_fftInputBuffer = new double[m_bufferSize];
-#ifdef HAS_FFTW3
-    m_fftOutputBuffer = fftw_malloc(sizeof(fftw_complex) * m_bufferSize);
-
-    // Init FFTW
-    m_plan_forward = fftw_plan_dft_r2c_1d(m_bufferSize, m_fftInputBuffer,
-                                          reinterpret_cast<fftw_complex*>(m_fftOutputBuffer), 0);
-#endif
+    m_fftOutputBuffer = new std::complex<double>[m_bufferSize];
     m_beatTracker = new BeatTracker(m_sampleRate, m_bufferSize, m_channels, 86, 1.3);
     m_beatTracker->setBand(40.0, 400.0);      // bit wider band for now
     m_beatTracker->setFluxSmoothing(0.6);     // less smoothing
@@ -88,12 +84,7 @@ AudioCapture::~AudioCapture()
     delete[] m_audioBuffer;
     delete[] m_audioMixdown;
     delete[] m_fftInputBuffer;
-#ifdef HAS_FFTW3
-    fftw_destroy_plan(m_plan_forward);
-
-    if (m_fftOutputBuffer)
-        fftw_free(m_fftOutputBuffer);
-#endif
+    delete[] m_fftOutputBuffer;
 }
 
 int AudioCapture::defaultBarsNumber() const
@@ -165,8 +156,6 @@ double AudioCapture::fillBandsData(int number)
     // Consider the configured spectrum range and calculate average magnitude
     // with logarithmic bands, which better match audio perception.
     double maxMagnitude = 0.;
-#ifdef HAS_FFTW3
-    fftw_complex *fft = reinterpret_cast<fftw_complex*>(m_fftOutputBuffer);
     const int maxBin = int(m_bufferSize / 2); // r2c valid bins: 0..N/2
     const double nyquist = double(m_sampleRate) / 2.0;
     const double minFreq = qMax(1.0, double(SPECTRUM_MIN_FREQUENCY));
@@ -196,7 +185,7 @@ double AudioCapture::fillBandsData(int number)
         double magnitudeSum = 0.0;
         for (int i = startBin; i < endBin; i++)
         {
-            magnitudeSum += qSqrt((fft[i][0] * fft[i][0]) + (fft[i][1] * fft[i][1]));
+            magnitudeSum += std::abs(m_fftOutputBuffer[i]);
         }
 
         const int bandWidth = endBin - startBin;
@@ -205,9 +194,6 @@ double AudioCapture::fillBandsData(int number)
         if (maxMagnitude < bandMagnitude)
             maxMagnitude = bandMagnitude;
     }
-#else
-    Q_UNUSED(number)
-#endif
     return maxMagnitude;
 }
 
@@ -292,9 +278,8 @@ void AudioCapture::processData()
     // already filled: keep as-is
 #endif
 
-#ifdef HAS_FFTW3
     // 3) FFT
-    fftw_execute(m_plan_forward);
+    realFft(m_fftInputBuffer, m_fftOutputBuffer, m_bufferSize);
 
     // 4) Clear low-bin FFT noise
 #ifdef CLEAR_FFT_NOISE
@@ -304,11 +289,7 @@ void AudioCapture::processData()
     const int maxBin = int(m_bufferSize / 2);
     const int noiseBins = qBound(1, int(qRound((noiseFloorHz * m_bufferSize) / double(m_sampleRate))), maxBin);
     for (int n = 0; n < noiseBins; n++)
-    {
-        ((fftw_complex*)m_fftOutputBuffer)[n][0] = 0;
-        ((fftw_complex*)m_fftOutputBuffer)[n][1] = 0;
-    }
-#endif
+        m_fftOutputBuffer[n] = 0;
 #endif
 
     // 5) Fill per-band magnitudes and compute power
