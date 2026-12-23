@@ -101,7 +101,7 @@ jobs:
         run: |
           . ~/env.sh
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(cygpath -m "$QT_ROOT_DIR")/lib/cmake"
-          T="engine/src/all ui/src/all main/all webaccess/all fixtureeditor/all resources/all"
+          T="engine/src/all engine/audio/all ui/src/all main/all webaccess/all fixtureeditor/all resources/all"
           T="$T plugins/dmxusb/src/all plugins/artnet/src/all plugins/E1.31/all plugins/loopback/src/all plugins/osc/all plugins/os2l/all plugins/peperoni/all plugins/udmx/src/all plugins/midi/src/all plugins/enttecwing/src/all plugins/hid/all"
           ninja -C build $T
           cmake --install build
