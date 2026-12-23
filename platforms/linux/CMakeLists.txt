@@ -117,6 +117,8 @@ if(appimage)
         ${QT_LIBS_PATH}/libQt63DLogic.so
         ${QT_LIBS_PATH}/libQt63DAnimation.so
         ${QT_LIBS_PATH}/libQt63DQuick.so
+        ${QT_LIBS_PATH}/libQt63DQuickAnimation.so
+        ${QT_LIBS_PATH}/libQt63DQuickLogic.so
         ${QT_LIBS_PATH}/libQt63DQuickExtras.so
         ${QT_LIBS_PATH}/libQt63DQuickInput.so
         ${QT_LIBS_PATH}/libQt63DQuickRender.so

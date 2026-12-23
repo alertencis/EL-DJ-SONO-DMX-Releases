@@ -187,13 +187,15 @@ jobs:
           # Bibliotheques absentes de certaines distributions
           LIB="$(dirname "$(find "$R/usr" -name 'libQt6Core.so.6' | head -1)")"
           export LD_LIBRARY_PATH="$LIB"
-          find "$R/usr" -type f \( -name '*.so*' -o -path '*/bin/qlcplus*' \) -exec ldd {} + 2>/dev/null \
+          # les greffons DMX sont dans $R/lib
+          find "$R" -type f \( -name '*.so*' -o -path '*/bin/qlcplus*' \) -exec ldd {} + 2>/dev/null \
             | awk '/=> \/(usr\/)?lib/ {print $3}' | sort -u \
             | grep -E '/lib(sndfile|FLAC|vorbis|vorbisenc|ogg|opus|mad|fftw3|ftdi1|usb-1\.0|xcb-cursor|xcb-icccm|xcb-image|xcb-keysyms|xcb-render-util|xcb-util|xcb-xinerama|xcb-xkb|xkbcommon-x11|xkbcommon)\.so' \
             | xargs -I{} cp -Lnv {} "$LIB/"
-          echo "Manquantes :"; find "$R/usr/bin/qlcplus" "$R/usr/bin/Qt3D" "$R/usr/bin/QtQuick/Scene3D" "$R/usr/plugins/renderers" "$R/usr/plugins/geometryloaders" "$R/usr/plugins/platforms" "$LIB" -type f \( -name '*.so*' -o -name qlcplus \) -exec ldd {} + 2>/dev/null | grep 'not found' | sort | uniq -c || true
-          curl -fsSL -o "$R/AppRun" https://github.com/AppImage/AppImageKit/releases/download/13/AppRun-x86_64
-          curl -fsSL -o appimagetool https://github.com/AppImage/AppImageKit/releases/download/13/appimagetool-x86_64.AppImage
+          echo "Manquantes :"; find "$R/usr/bin/qlcplus" "$R/usr/bin/Qt3D" "$R/usr/bin/QtQuick/Scene3D" "$R/usr/plugins/renderers" "$R/usr/plugins/geometryloaders" "$R/usr/plugins/platforms" "$R/lib" "$LIB" -type f \( -name '*.so*' -o -name qlcplus \) -exec ldd {} + 2>/dev/null | grep 'not found' | sort | uniq -c || true
+          curl -fsSL -o "$R/AppRun" https://github.com/AppImage/AppImageKit/releases/download/13/obsolete-AppRun-x86_64
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          printf '%s  %s\n' fd0e2c14a135e7741ef82649558150f141a04c280ed77a5c6f9ec733627e520e "$R/AppRun" ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0 appimagetool | sha256sum -c
           chmod +x "$R/AppRun" appimagetool
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run "$R" "EL-DJ-Sono-DMX-$VERSION-Linux.AppImage"
       - name: Demarrer l'AppImage
