@@ -265,10 +265,20 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QPushButton" name="m_drawPatternButton">
+            <property name="toolTip">
+             <string>Draw your own pattern, point by point</string>
+            </property>
+            <property name="text">
+             <string>Draw a pattern...</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
-       <item row="1" column="2" rowspan="2">
+       <item row="1" column="2" rowspan="3">
         <widget class="QGroupBox" name="m_parametersGroup">
          <property name="title">
           <string>Parameters</string>
@@ -657,6 +667,102 @@
          </layout>
         </widget>
        </item>
+       <item row="3" column="0" colspan="2">
+        <widget class="QGroupBox" name="m_speedGroup">
+         <property name="title">
+          <string>Speed</string>
+         </property>
+         <layout class="QGridLayout" name="speedLayout">
+          <item row="0" column="0">
+           <widget class="QLabel" name="m_fadeInLabel">
+            <property name="text">
+             <string>Fade In</string>
+            </property>
+            <property name="buddy">
+             <cstring>m_fadeInSpin</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QDoubleSpinBox" name="m_fadeInSpin">
+            <property name="toolTip">
+             <string>Time needed by the pattern to grow to its full size when the EFX starts</string>
+            </property>
+            <property name="keyboardTracking">
+             <bool>false</bool>
+            </property>
+            <property name="suffix">
+             <string notr="true"> s</string>
+            </property>
+            <property name="maximum">
+             <double>86400.000000000000000</double>
+            </property>
+            <property name="singleStep">
+             <double>0.100000000000000</double>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QLabel" name="m_cycleLabel">
+            <property name="text">
+             <string>Cycle duration</string>
+            </property>
+            <property name="buddy">
+             <cstring>m_cycleSpin</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QDoubleSpinBox" name="m_cycleSpin">
+            <property name="toolTip">
+             <string>Time needed to run through the whole pattern once</string>
+            </property>
+            <property name="keyboardTracking">
+             <bool>false</bool>
+            </property>
+            <property name="suffix">
+             <string notr="true"> s</string>
+            </property>
+            <property name="maximum">
+             <double>86400.000000000000000</double>
+            </property>
+            <property name="singleStep">
+             <double>0.100000000000000</double>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="2">
+           <widget class="QLabel" name="m_fadeOutLabel">
+            <property name="text">
+             <string>Fade Out</string>
+            </property>
+            <property name="buddy">
+             <cstring>m_fadeOutSpin</cstring>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="2">
+           <widget class="QDoubleSpinBox" name="m_fadeOutSpin">
+            <property name="toolTip">
+             <string>Fade out time of the EFX</string>
+            </property>
+            <property name="keyboardTracking">
+             <bool>false</bool>
+            </property>
+            <property name="suffix">
+             <string notr="true"> s</string>
+            </property>
+            <property name="maximum">
+             <double>86400.000000000000000</double>
+            </property>
+            <property name="singleStep">
+             <double>0.100000000000000</double>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
       </layout>
      </widget>
     </widget>
@@ -741,6 +847,7 @@
   <tabstop>m_asymmetricRadio</tabstop>
   <tabstop>m_tree</tabstop>
   <tabstop>m_algorithmCombo</tabstop>
+  <tabstop>m_drawPatternButton</tabstop>
   <tabstop>m_widthSpin</tabstop>
   <tabstop>m_heightSpin</tabstop>
   <tabstop>m_xOffsetSpin</tabstop>
@@ -758,6 +865,9 @@
   <tabstop>m_loop</tabstop>
   <tabstop>m_pingPong</tabstop>
   <tabstop>m_singleShot</tabstop>
+  <tabstop>m_fadeInSpin</tabstop>
+  <tabstop>m_cycleSpin</tabstop>
+  <tabstop>m_fadeOutSpin</tabstop>
  </tabstops>
  <resources>
   <include location="qlcui.qrc"/>

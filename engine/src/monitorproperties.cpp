@@ -165,6 +165,37 @@ void MonitorProperties::setPointOfView(MonitorProperties::PointOfView pov)
     m_pointOfView = pov;
 }
 
+QSize MonitorProperties::gridSize2D() const
+{
+    switch (m_pointOfView)
+    {
+        case FrontView:
+            return QSize(m_gridSize.x(), m_gridSize.y());
+        case RightSideView:
+        case LeftSideView:
+            return QSize(m_gridSize.z(), m_gridSize.y());
+        default:
+            return QSize(m_gridSize.x(), m_gridSize.z());
+    }
+}
+
+void MonitorProperties::setGridSize2D(QSize size)
+{
+    switch (m_pointOfView)
+    {
+        case FrontView:
+            m_gridSize = QVector3D(size.width(), size.height(), m_gridSize.z());
+        break;
+        case RightSideView:
+        case LeftSideView:
+            m_gridSize = QVector3D(m_gridSize.x(), size.height(), size.width());
+        break;
+        default:
+            m_gridSize = QVector3D(size.width(), m_gridSize.y(), size.height());
+        break;
+    }
+}
+
 /********************************************************************
  * Fixture items
  ********************************************************************/
@@ -257,6 +288,86 @@ void MonitorProperties::setFixtureRotation(quint32 fid, quint16 head, quint16 li
         quint32 subID = fixtureSubID(head, linked);
         m_fixtureItems[fid].m_subItems[subID].m_rotation = degrees;
     }
+}
+
+QPointF MonitorProperties::fixturePosition2D(quint32 fid) const
+{
+    const QVector3D pos = fixturePosition(fid, 0, 0);
+    const float units = gridUnits() == Meters ? 1000.0 : 304.8;
+
+    switch (m_pointOfView)
+    {
+        case TopView:
+            return QPointF(pos.x(), pos.z());
+        case FrontView:
+            return QPointF(pos.x(), m_gridSize.y() * units - pos.y());
+        case RightSideView:
+            return QPointF(m_gridSize.z() * units - pos.z(), m_gridSize.y() * units - pos.y());
+        case LeftSideView:
+            return QPointF(pos.z(), m_gridSize.y() * units - pos.y());
+        default:
+            return QPointF(pos.x(), pos.y());
+    }
+}
+
+void MonitorProperties::setFixturePosition2D(quint32 fid, QPointF point)
+{
+    QVector3D pos = fixturePosition(fid, 0, 0);
+    const float units = gridUnits() == Meters ? 1000.0 : 304.8;
+
+    switch (m_pointOfView)
+    {
+        case TopView:
+            pos.setX(point.x());
+            pos.setZ(point.y());
+        break;
+        case FrontView:
+            pos.setX(point.x());
+            pos.setY(m_gridSize.y() * units - point.y());
+        break;
+        case RightSideView:
+            pos.setZ(m_gridSize.z() * units - point.x());
+            pos.setY(m_gridSize.y() * units - point.y());
+        break;
+        case LeftSideView:
+            pos.setZ(point.x());
+            pos.setY(m_gridSize.y() * units - point.y());
+        break;
+        default:
+            pos.setX(point.x());
+            pos.setY(point.y());
+        break;
+    }
+    setFixturePosition(fid, 0, 0, pos);
+}
+
+int MonitorProperties::fixtureRotation2D(quint32 fid) const
+{
+    const QVector3D rot = fixtureRotation(fid, 0, 0);
+    int degrees = 0;
+
+    switch (m_pointOfView)
+    {
+        case FrontView: degrees = qRound(rot.z()); break;
+        case RightSideView:
+        case LeftSideView: degrees = qRound(rot.x()); break;
+        default: degrees = qRound(rot.y()); break;
+    }
+    return ((degrees % 360) + 360) % 360;
+}
+
+void MonitorProperties::setFixtureRotation2D(quint32 fid, int degrees)
+{
+    QVector3D rot = fixtureRotation(fid, 0, 0);
+
+    switch (m_pointOfView)
+    {
+        case FrontView: rot.setZ(degrees); break;
+        case RightSideView:
+        case LeftSideView: rot.setX(degrees); break;
+        default: rot.setY(degrees); break;
+    }
+    setFixtureRotation(fid, 0, 0, rot);
 }
 
 QVector3D MonitorProperties::fixtureRotation(quint32 fid, quint16 head, quint16 linked) const
@@ -721,6 +832,13 @@ bool MonitorProperties::saveXML(QXmlStreamWriter *doc, const Doc *mainDocument) 
 {
     Q_ASSERT(doc != NULL);
 
+#ifdef QMLUI
+    const bool save3D = true;
+#else
+    // keep the original format until a point of view is chosen
+    const bool save3D = m_pointOfView != Undefined;
+#endif
+
     /* Create the master Monitor node */
     doc->writeStartElement(KXMLQLCMonitorProperties);
     doc->writeAttribute(KXMLQLCMonitorDisplay, QString::number(displayMode()));
@@ -763,9 +881,8 @@ bool MonitorProperties::saveXML(QXmlStreamWriter *doc, const Doc *mainDocument) 
 
     doc->writeEndElement();
 
-#ifdef QMLUI
-    doc->writeTextElement(KXMLQLCMonitorStageItem, QString::number(stageType()));
-#endif
+    if (save3D)
+        doc->writeTextElement(KXMLQLCMonitorStageItem, QString::number(stageType()));
 
     // ***********************************************************
     // *                write fixtures information               *
@@ -804,20 +921,23 @@ bool MonitorProperties::saveXML(QXmlStreamWriter *doc, const Doc *mainDocument) 
             doc->writeAttribute(KXMLQLCMonitorItemXPosition, QString::number(item.m_position.x()));
             doc->writeAttribute(KXMLQLCMonitorItemYPosition, QString::number(item.m_position.y()));
 
-#ifdef QMLUI
-            doc->writeAttribute(KXMLQLCMonitorItemZPosition, QString::number(item.m_position.z()));
+            if (save3D)
+            {
+                doc->writeAttribute(KXMLQLCMonitorItemZPosition, QString::number(item.m_position.z()));
 
-            // write rotation, if set
-            if (item.m_rotation.x() != 0)
-                doc->writeAttribute(KXMLQLCMonitorItemXRotation, QString::number(item.m_rotation.x()));
-            if (item.m_rotation.y() != 0)
-                doc->writeAttribute(KXMLQLCMonitorItemYRotation, QString::number(item.m_rotation.y()));
-            if (item.m_rotation.z() != 0)
-                doc->writeAttribute(KXMLQLCMonitorItemZRotation, QString::number(item.m_rotation.z()));
-#else
-            if (item.m_rotation != QVector3D(0, 0, 0))
+                // write rotation, if set
+                if (item.m_rotation.x() != 0)
+                    doc->writeAttribute(KXMLQLCMonitorItemXRotation, QString::number(item.m_rotation.x()));
+                if (item.m_rotation.y() != 0)
+                    doc->writeAttribute(KXMLQLCMonitorItemYRotation, QString::number(item.m_rotation.y()));
+                if (item.m_rotation.z() != 0)
+                    doc->writeAttribute(KXMLQLCMonitorItemZRotation, QString::number(item.m_rotation.z()));
+            }
+            else if (item.m_rotation != QVector3D(0, 0, 0))
+            {
                 doc->writeAttribute(KXMLQLCMonitorFixtureRotation, QString::number(item.m_rotation.y()));
-#endif
+            }
+
             if (item.m_color.isValid())
                 doc->writeAttribute(KXMLQLCMonitorFixtureGelColor, item.m_color.name());
 

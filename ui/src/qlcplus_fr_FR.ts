@@ -5,9 +5,9 @@
     <name>AboutBox</name>
     <message>
         <location filename="aboutbox.ui" line="33"/>
-        <source>About Q Light Controller Plus</source>
+        <source>About EL DJ Sono DMX</source>
         <oldsource>About Q Light Controller</oldsource>
-        <translation>À propos de Q Light Controller Plus</translation>
+        <translation>À propos de EL DJ Sono DMX</translation>
     </message>
     <message>
         <location filename="aboutbox.ui" line="275"/>
@@ -29,6 +29,10 @@
         <location filename="aboutbox.cpp" line="44"/>
         <source>Website: %1</source>
         <translation>Site internet : %1</translation>
+    </message>
+    <message>
+        <source>Modified version of %1</source>
+        <translation>Version modifiée de %1</translation>
     </message>
 </context>
 <context>
@@ -551,9 +555,9 @@
     </message>
     <message>
         <location filename="app.cpp" line="465"/>
-        <source>Starting Q Light Controller Plus</source>
+        <source>Starting EL DJ Sono DMX</source>
         <oldsource>Starting Q Light Controller</oldsource>
-        <translation>Démarrage de Q Light Controller Plus</translation>
+        <translation>Démarrage de EL DJ Sono DMX</translation>
     </message>
     <message>
         <location filename="app.cpp" line="552"/>
@@ -645,9 +649,9 @@ Voulez-vous vraiment les arrêter et basculer vers le mode Création&#xa0;?</tra
     </message>
     <message>
         <location filename="app.cpp" line="765"/>
-        <source>&amp;About QLC+</source>
+        <source>&amp;About EL DJ Sono DMX</source>
         <oldsource>&amp;About QLC</oldsource>
-        <translation>&amp;À propos de QLC+</translation>
+        <translation>&amp;À propos de EL DJ Sono DMX</translation>
     </message>
     <message>
         <location filename="app.cpp" line="287"/>
@@ -741,8 +745,8 @@ Voulez-vous vraiment les arrêter et basculer vers le mode Création&#xa0;?</tra
     </message>
     <message>
         <location filename="app.cpp" line="770"/>
-        <source>Quit QLC+</source>
-        <translation>Quitter QLC+</translation>
+        <source>Quit EL DJ Sono DMX</source>
+        <translation>Quitter EL DJ Sono DMX</translation>
     </message>
     <message>
         <location filename="app.cpp" line="778"/>
@@ -1767,7 +1771,7 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     <name>DebugBox</name>
     <message>
         <location filename="debugbox.ui" line="39"/>
-        <source>QLC+ debug window</source>
+        <source>EL DJ Sono DMX debug window</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1857,7 +1861,233 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     </message>
 </context>
 <context>
+    <name>ColorToolDialog</name>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Color tool</source>
+        <translation>Outil couleur</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>White</source>
+        <translation>Blanc</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Amber</source>
+        <translation>Ambre</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>UV</source>
+        <translation>UV</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Filters</source>
+        <translation>Filtres</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Palettes</source>
+        <translation>Palettes</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Filters collection</source>
+        <translation>Collection de filtres</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Search a filter</source>
+        <translation>Rechercher un filtre</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Save the current color...</source>
+        <translation>Enregistrer la couleur actuelle...</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Save the current color</source>
+        <translation>Enregistrer la couleur actuelle</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Palette name</source>
+        <translation>Nom de la palette</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Delete a palette</source>
+        <translation>Supprimer une palette</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>Do you want to delete the palette &quot;%1&quot;?</source>
+        <translation>Voulez-vous supprimer la palette « %1 » ?</translation>
+    </message>
+    <message>
+        <location filename="colortooldialog.cpp"/>
+        <source>It is used by the scene &quot;%1&quot;, which will lose this color.</source>
+        <translation>Elle est utilisée par la scène « %1 », qui perdra cette couleur.</translation>
+    </message>
+</context>
+<context>
+    <name>EFXPatternDialog</name>
+    <message>
+        <location filename="efxpatterndialog.cpp"/>
+        <source>Draw a pattern</source>
+        <translation>Dessiner un motif</translation>
+    </message>
+    <message>
+        <location filename="efxpatterndialog.cpp"/>
+        <source>Click to add a point, or click on a line to insert one. Drag a point to move it, right click on it to remove it.</source>
+        <translation>Cliquez pour ajouter un point, ou sur une ligne pour en insérer un. Faites glisser un point pour le déplacer, clic droit dessus pour le supprimer.</translation>
+    </message>
+    <message>
+        <location filename="efxpatterndialog.cpp"/>
+        <source>Pattern drawing area</source>
+        <translation>Zone de dessin du motif</translation>
+    </message>
+    <message>
+        <location filename="efxpatterndialog.cpp"/>
+        <source>Clear</source>
+        <translation>Effacer</translation>
+    </message>
+</context>
+<context>
     <name>EFXEditor</name>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Circle</source>
+        <translation>Cercle</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Eight</source>
+        <translation>Huit</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Line</source>
+        <translation>Ligne</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Line2</source>
+        <translation>Ligne 2</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Diamond</source>
+        <translation>Losange</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Square</source>
+        <translation>Carré</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>SquareChoppy</source>
+        <translation>Carré saccadé</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>SquareTrue</source>
+        <translation>Carré par angles</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Leaf</source>
+        <translation>Feuille</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Lissajous</source>
+        <translation>Lissajous</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Triangle</source>
+        <translation>Triangle</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Star</source>
+        <translation>Étoile</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Spiral</source>
+        <translation>Spirale</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Wave</source>
+        <translation>Vague</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Heart</source>
+        <translation>Cœur</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.cpp"/>
+        <source>Custom</source>
+        <translation>Personnalisé</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.ui"/>
+        <source>Draw a pattern...</source>
+        <translation>Dessiner un motif...</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.ui"/>
+        <source>Draw your own pattern, point by point</source>
+        <translation>Dessiner votre propre motif, point par point</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.ui"/>
+        <source>Speed</source>
+        <translation>Vitesse</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.ui"/>
+        <source>Fade In</source>
+        <translation>Montée</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.ui"/>
+        <source>Cycle duration</source>
+        <translation>Durée du cycle</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.ui"/>
+        <source>Fade Out</source>
+        <translation>Descente</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.ui"/>
+        <source>Time needed by the pattern to grow to its full size when the EFX starts</source>
+        <translation>Temps que met le motif à atteindre sa taille complète au démarrage de l&apos;EFX</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.ui"/>
+        <source>Time needed to run through the whole pattern once</source>
+        <translation>Temps nécessaire pour parcourir le motif une fois en entier</translation>
+    </message>
+    <message>
+        <location filename="efxeditor.ui"/>
+        <source>Fade out time of the EFX</source>
+        <translation>Temps de descente de l&apos;EFX</translation>
+    </message>
     <message>
         <location filename="efxeditor.ui" line="33"/>
         <source>EFX Editor</source>
@@ -2957,8 +3187,8 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     </message>
     <message>
         <location filename="functionmanager.cpp" line="457"/>
-        <source>This audio file cannot be played with QLC+. Sorry.</source>
-        <translation>Ce fichier audio ne peut pas être lu par QLC+, désolé.</translation>
+        <source>This audio file cannot be played with EL DJ Sono DMX. Sorry.</source>
+        <translation>Ce fichier audio ne peut pas être lu par EL DJ Sono DMX, désolé.</translation>
     </message>
     <message>
         <location filename="functionmanager.cpp" line="477"/>
@@ -2977,8 +3207,8 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     </message>
     <message>
         <location filename="functionmanager.cpp" line="510"/>
-        <source>This video file cannot be played with QLC+. Sorry.</source>
-        <translation>Ce fichier vidéo ne peut pas être lu par QLC+, désolé.</translation>
+        <source>This video file cannot be played with EL DJ Sono DMX. Sorry.</source>
+        <translation>Ce fichier vidéo ne peut pas être lu par EL DJ Sono DMX, désolé.</translation>
     </message>
     <message>
         <location filename="functionmanager.cpp" line="583"/>
@@ -3148,9 +3378,9 @@ hr { height: 1px; border-width: 0; }
 li.unchecked::marker { content: &quot;\2610&quot;; }
 li.checked::marker { content: &quot;\2612&quot;; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Welcome to the QLC+ wizard!&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Welcome to the EL DJ Sono DMX wizard!&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;This is a guided procedure that will allow you to start using QLC+ in a few minutes.&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;This is a guided procedure that will allow you to start using EL DJ Sono DMX in a few minutes.&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;It basically consists in three simple steps:&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;1- add fixtures&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;2- select capabilities to create functions&lt;/p&gt;
@@ -3243,9 +3473,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Welcome to the QLC+ wizard!&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Welcome to the EL DJ Sono DMX wizard!&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;This is a guided procedure that will allow you to start using QLC+ in a few minutes.&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;This is a guided procedure that will allow you to start using EL DJ Sono DMX in a few minutes.&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;It basically consists in three simple steps:&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;1- add fixtures&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;2- select capabilities to create functions&lt;/p&gt;
@@ -3256,9 +3486,9 @@ p, li { white-space: pre-wrap; }
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Bienvenue dans l&apos;assistant QLC+&#xa0;!&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Bienvenue dans l&apos;assistant EL DJ Sono DMX&#xa0;!&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Cette procédure guidée va vous permettre de commencer à utiliser QLC+ en quelques minutes.&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Cette procédure guidée va vous permettre de commencer à utiliser EL DJ Sono DMX en quelques minutes.&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Elle est composée de 3 étapes :&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;1. Ajouter un ou plusieurs appareils ;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;2. Choisir les fonctions à créer parmis celles supportées ;&lt;/p&gt;
@@ -4119,7 +4349,157 @@ Notez que l&apos;assistant ne peut pas différencier un bouton rotatif d&apos;un
     </message>
 </context>
 <context>
+    <name>Monitor3DView</name>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Click: select - Drag: move - Shift + drag: depth - Right button: turn around - Middle button: shift the view - Wheel: zoom</source>
+        <translation>Clic : sélectionner - Glisser : déplacer - Maj + glisser : profondeur - Bouton droit : tourner - Bouton du milieu : décaler la vue - Molette : zoomer</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>OpenGL 3.3 is not available.</source>
+        <translation>OpenGL 3.3 n'est pas disponible.</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>The 3D view cannot be displayed on this computer. The other views are still available.</source>
+        <translation>La vue 3D ne peut pas s'afficher sur cet ordinateur. Les autres vues restent disponibles.</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Simple ground</source>
+        <translation>Sol simple</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Box</source>
+        <translation>Boîte</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Rock stage</source>
+        <translation>Scène rock</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Theatre</source>
+        <translation>Théâtre</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Type of stage</source>
+        <translation>Type de scène</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Low quality (no beams)</source>
+        <translation>Qualité basse (sans faisceaux)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Medium quality</source>
+        <translation>Qualité moyenne</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>High quality</source>
+        <translation>Qualité haute</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Ultra quality</source>
+        <translation>Qualité ultra</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Choose a lower quality if the picture is not smooth</source>
+        <translation>Choisissez une qualité plus basse si l'image n'est pas fluide</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Quality</source>
+        <translation>Qualité</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Smoke</source>
+        <translation>Fumée</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Amount of smoke in the beams</source>
+        <translation>Quantité de fumée dans les faisceaux</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Light</source>
+        <translation>Lumière</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Ambient light</source>
+        <translation>Lumière ambiante</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Reset the view</source>
+        <translation>Recentrer la vue</translation>
+    </message>
+</context>
+<context>
     <name>Monitor</name>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>3D View</source>
+        <translation>Vue 3D</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>Before opening the 3D view, please choose in the 2D view from where your layout is seen.</source>
+        <translation>Avant d'ouvrir la vue 3D, choisissez dans la vue 2D d'où votre disposition est vue.</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>Top view</source>
+        <translation>Vue de dessus</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>Front view</source>
+        <translation>Vue de face</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>Left side view</source>
+        <translation>Vue du côté gauche</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>Right side view</source>
+        <translation>Vue du côté droit</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>Choose from where the stage is seen</source>
+        <translation>Choisissez d'où la scène est vue</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>Point of view</source>
+        <translation>Point de vue</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>Choose a view</source>
+        <translation>Choisir une vue</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor.cpp"/>
+        <source>Your current layout will become the &quot;%1&quot;. The other views will be built from it, and this cannot be undone.
+Do you want to continue?</source>
+        <translation>Votre disposition actuelle deviendra la « %1 ». Les autres vues seront construites à partir d&apos;elle, sans retour en arrière possible.
+Voulez-vous continuer ?</translation>
+    </message>
     <message>
         <location filename="monitor/monitor.cpp" line="337"/>
         <source>Fixture Monitor</source>
@@ -5706,8 +6086,8 @@ Durée : %3
     </message>
     <message>
         <location filename="showmanager/showmanager.cpp" line="919"/>
-        <source>This audio file cannot be played with QLC+. Sorry.</source>
-        <translation>Ce fichier audio ne peut pas être lu par QLC+, désolé.</translation>
+        <source>This audio file cannot be played with EL DJ Sono DMX. Sorry.</source>
+        <translation>Ce fichier audio ne peut pas être lu par EL DJ Sono DMX, désolé.</translation>
     </message>
     <message>
         <location filename="showmanager/showmanager.cpp" line="942"/>
@@ -5726,8 +6106,8 @@ Durée : %3
     </message>
     <message>
         <location filename="showmanager/showmanager.cpp" line="977"/>
-        <source>This video file cannot be played with QLC+. Sorry.</source>
-        <translation>Ce fichier vidéo ne peut pas être lu par QLC+, désolé.</translation>
+        <source>This video file cannot be played with EL DJ Sono DMX. Sorry.</source>
+        <translation>Ce fichier vidéo ne peut pas être lu par EL DJ Sono DMX, désolé.</translation>
     </message>
     <message>
         <location filename="showmanager/showmanager.cpp" line="1019"/>

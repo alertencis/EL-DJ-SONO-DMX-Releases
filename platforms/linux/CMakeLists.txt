@@ -91,54 +91,52 @@ if(appimage)
             ${QT_LIBS_PATH}/libQt5WebSockets.so.5)
     endif()
 
-    if(qmlui)
-        list(APPEND qtlibs_FILES
-            ${QT_LIBS_PATH}/libQt6LabsFolderListModel.so
-            ${QT_LIBS_PATH}/libQt6MultimediaQuick.so
-            ${QT_LIBS_PATH}/libQt6MultimediaGstTools.so
-            ${QT_LIBS_PATH}/libQt6QmlModels.so
-            ${QT_LIBS_PATH}/libQt6QmlMeta.so
-            ${QT_LIBS_PATH}/libQt6QmlWorkerScript.so
-            ${QT_LIBS_PATH}/libQt6Quick.so
-            ${QT_LIBS_PATH}/libQt6QuickLayouts.so
-            ${QT_LIBS_PATH}/libQt6QuickControls2.so
-            ${QT_LIBS_PATH}/libQt6QuickControls2Impl.so
-            ${QT_LIBS_PATH}/libQt6QuickControls2Basic.so
-            ${QT_LIBS_PATH}/libQt6QuickControls2BasicStyleImpl.so
-            ${QT_LIBS_PATH}/libQt6QuickControls2Fusion.so
-            ${QT_LIBS_PATH}/libQt6QuickControls2FusionStyleImpl.so
-            ${QT_LIBS_PATH}/libQt6QuickTemplates2.so
-            ${QT_LIBS_PATH}/libQt6QuickDialogs2.so
-            ${QT_LIBS_PATH}/libQt6QuickDialogs2QuickImpl.so
-            ${QT_LIBS_PATH}/libQt6QuickDialogs2Utils.so
-            ${QT_LIBS_PATH}/libQt63DCore.so
-            ${QT_LIBS_PATH}/libQt63DExtras.so
-            ${QT_LIBS_PATH}/libQt63DInput.so
-            ${QT_LIBS_PATH}/libQt63DLogic.so
-            ${QT_LIBS_PATH}/libQt63DAnimation.so
-            ${QT_LIBS_PATH}/libQt63DQuick.so
-            ${QT_LIBS_PATH}/libQt63DQuickExtras.so
-            ${QT_LIBS_PATH}/libQt63DQuickInput.so
-            ${QT_LIBS_PATH}/libQt63DQuickRender.so
-            ${QT_LIBS_PATH}/libQt63DQuickScene3D.so
-            ${QT_LIBS_PATH}/libQt63DRender.so
-            ${QT_LIBS_PATH}/libQt6Concurrent.so
-            ${QT_LIBS_PATH}/libQt6Gamepad.so
-            ${QT_LIBS_PATH}/libQt6PrintSupport.so)
+    # also needed by the 3D view of the monitor
+    list(APPEND qtlibs_FILES
+        ${QT_LIBS_PATH}/libQt6LabsFolderListModel.so
+        ${QT_LIBS_PATH}/libQt6MultimediaQuick.so
+        ${QT_LIBS_PATH}/libQt6MultimediaGstTools.so
+        ${QT_LIBS_PATH}/libQt6QmlModels.so
+        ${QT_LIBS_PATH}/libQt6QmlMeta.so
+        ${QT_LIBS_PATH}/libQt6QmlWorkerScript.so
+        ${QT_LIBS_PATH}/libQt6Quick.so
+        ${QT_LIBS_PATH}/libQt6QuickLayouts.so
+        ${QT_LIBS_PATH}/libQt6QuickControls2.so
+        ${QT_LIBS_PATH}/libQt6QuickControls2Impl.so
+        ${QT_LIBS_PATH}/libQt6QuickControls2Basic.so
+        ${QT_LIBS_PATH}/libQt6QuickControls2BasicStyleImpl.so
+        ${QT_LIBS_PATH}/libQt6QuickControls2Fusion.so
+        ${QT_LIBS_PATH}/libQt6QuickControls2FusionStyleImpl.so
+        ${QT_LIBS_PATH}/libQt6QuickTemplates2.so
+        ${QT_LIBS_PATH}/libQt6QuickDialogs2.so
+        ${QT_LIBS_PATH}/libQt6QuickDialogs2QuickImpl.so
+        ${QT_LIBS_PATH}/libQt6QuickDialogs2Utils.so
+        ${QT_LIBS_PATH}/libQt63DCore.so
+        ${QT_LIBS_PATH}/libQt63DExtras.so
+        ${QT_LIBS_PATH}/libQt63DInput.so
+        ${QT_LIBS_PATH}/libQt63DLogic.so
+        ${QT_LIBS_PATH}/libQt63DAnimation.so
+        ${QT_LIBS_PATH}/libQt63DQuick.so
+        ${QT_LIBS_PATH}/libQt63DQuickExtras.so
+        ${QT_LIBS_PATH}/libQt63DQuickInput.so
+        ${QT_LIBS_PATH}/libQt63DQuickRender.so
+        ${QT_LIBS_PATH}/libQt63DQuickScene3D.so
+        ${QT_LIBS_PATH}/libQt63DRender.so
+        ${QT_LIBS_PATH}/libQt6Concurrent.so
+        ${QT_LIBS_PATH}/libQt6Gamepad.so
+        ${QT_LIBS_PATH}/libQt6PrintSupport.so)
 
-        list(APPEND qtlibs_FILES
-            ${QT_LIBS_PATH}/libavcodec.so
-            ${QT_LIBS_PATH}/libavformat.so
-            ${QT_LIBS_PATH}/libavutil.so
-            ${QT_LIBS_PATH}/libswresample.so
-            ${QT_LIBS_PATH}/libswscale.so
-            ${QT_LIBS_PATH}/libQt6FFmpegStub-crypto.so.3
-            ${QT_LIBS_PATH}/libQt6FFmpegStub-ssl.so.3
-            ${QT_LIBS_PATH}/libQt6FFmpegStub-va-drm.so.2
-            ${QT_LIBS_PATH}/libQt6FFmpegStub-va-x11.so.2
-            ${QT_LIBS_PATH}/libQt6FFmpegStub-va.so.2)
-
-    endif()
+    list(APPEND qtlibs_FILES
+        ${QT_LIBS_PATH}/libavcodec.so
+        ${QT_LIBS_PATH}/libavformat.so
+        ${QT_LIBS_PATH}/libavutil.so
+        ${QT_LIBS_PATH}/libswresample.so
+        ${QT_LIBS_PATH}/libswscale.so
+        ${QT_LIBS_PATH}/libQt6FFmpegStub-crypto.so.3
+        ${QT_LIBS_PATH}/libQt6FFmpegStub-ssl.so.3
+        ${QT_LIBS_PATH}/libQt6FFmpegStub-va-drm.so.2
+        ${QT_LIBS_PATH}/libQt6FFmpegStub-va-x11.so.2
+        ${QT_LIBS_PATH}/libQt6FFmpegStub-va.so.2)
     
     set(_resolved_qtlibs_FILES "")
     foreach (_file ${qtlibs_FILES})
@@ -203,38 +201,36 @@ if(appimage)
         DESTINATION ${PLUGINS_DESTINATION}/imageformats
     )
 
-    if(qmlui)
-        install(
-            FILES
-                ${QT_PLUGINS_PATH}/printsupport/libcupsprintersupport.so
-            DESTINATION ${PLUGINS_DESTINATION}/printsupport
-        )
+    # also needed by the 3D view of the monitor
+    install(
+        FILES
+            ${QT_PLUGINS_PATH}/printsupport/libcupsprintersupport.so
+        DESTINATION ${PLUGINS_DESTINATION}/printsupport
+    )
 
-        install(
-            FILES
-                ${QT_PLUGINS_PATH}/sceneparsers/libassimpsceneimport.so
-            OPTIONAL DESTINATION ${PLUGINS_DESTINATION}/sceneparsers
-        )
+    install(
+        FILES
+            ${QT_PLUGINS_PATH}/sceneparsers/libassimpsceneimport.so
+        OPTIONAL DESTINATION ${PLUGINS_DESTINATION}/sceneparsers
+    )
 
-        install(
-            FILES
-                ${QT_PLUGINS_PATH}/geometryloaders/libdefaultgeometryloader.so
-            DESTINATION ${PLUGINS_DESTINATION}/geometryloaders
-        )
+    install(
+        FILES
+            ${QT_PLUGINS_PATH}/geometryloaders/libdefaultgeometryloader.so
+        DESTINATION ${PLUGINS_DESTINATION}/geometryloaders
+    )
 
-        if(QT_VERSION VERSION_GREATER_EQUAL 5.15.0)
-            install(FILES ${QT_PLUGINS_PATH}/renderers/libopenglrenderer.so DESTINATION ${PLUGINS_DESTINATION}/renderers)
-        endif()
-
-        set(qmldeps_files
-            ${QT_QML_PATH}/Qt
-            ${QT_QML_PATH}/QtQml
-            ${QT_QML_PATH}/QtQuick
-            ${QT_QML_PATH}/Qt3D
-            ${QT_QML_PATH}/QtMultimedia
-        )
-        install(DIRECTORY ${qmldeps_files} DESTINATION ${INSTALLROOT}/bin)
-
+    if(QT_VERSION VERSION_GREATER_EQUAL 5.15.0)
+        install(FILES ${QT_PLUGINS_PATH}/renderers/libopenglrenderer.so DESTINATION ${PLUGINS_DESTINATION}/renderers)
     endif()
+
+    set(qmldeps_files
+        ${QT_QML_PATH}/Qt
+        ${QT_QML_PATH}/QtQml
+        ${QT_QML_PATH}/QtQuick
+        ${QT_QML_PATH}/Qt3D
+        ${QT_QML_PATH}/QtMultimedia
+    )
+    install(DIRECTORY ${qmldeps_files} DESTINATION ${INSTALLROOT}/bin)
 
 endif()

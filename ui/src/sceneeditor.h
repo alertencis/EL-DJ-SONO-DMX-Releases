@@ -31,6 +31,7 @@
 
 class GenericDMXSource;
 class SpeedDialWidget;
+class ConsoleChannel;
 class FixtureConsole;
 class MasterTimer;
 class QComboBox;
@@ -97,7 +98,7 @@ private slots:
     void slotCopyToAll();
     void slotColorTool();
     void slotPositionTool();
-    QColor slotColorSelectorChanged(const QColor &color);
+    void slotColorSelectorChanged(const QColor &rgb, const QColor &wauv);
     void slotPositionSelectorChanged(const QPointF &position);
     void slotSpeedDialToggle(bool state);
     void slotBlindToggled(bool state);
@@ -107,7 +108,8 @@ private slots:
     void slotViewModeChanged(bool tabbed, bool applyValues = true);
 
 private:
-    bool isColorToolAvailable() const;
+    /** Channels of the current tab that the color tool can change */
+    QList<ConsoleChannel*> colorChannels() const;
     bool isPositionToolAvailable() const;
     void createSpeedDials();
     Chaser* selectedChaser() const;

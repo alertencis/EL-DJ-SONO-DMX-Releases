@@ -36,6 +36,9 @@ private slots:
     void initial();
     void algorithmNames();
     void stringToAlgorithm();
+    void newPatterns();
+    void customPattern();
+    void customPatternXML();
     void width();
     void height();
     void rotation();

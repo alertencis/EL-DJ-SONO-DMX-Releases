@@ -1,628 +1,294 @@
-name: QLCplus Github Actions CI Build
+name: Fabrication
 
-on: ["push", "pull_request"]
+# Seulement pour une release ou a la main : les minutes d'un depot prive sont comptees
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      systeme:
+        description: "Système à fabriquer"
+        type: choice
+        options: [tous, windows, linux, mac]
+        default: tous
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: "6.10.2"
+  QT_MODULES: "qt3d qtimageformats qtmultimedia qtserialport qtwebsockets"
 
 jobs:
-  build-linux:
-    #if: false
-    runs-on: ubuntu-22.04
-    name: QLCplus Linux ${{matrix.task}}
-    strategy:
-      #fail-fast: false
-      matrix:
-        task: [build-v4, build-v5, coverage-build-v4]
-    env:
-      CI_REPO_SLUG: ${{ github.repository }}
-      CI_BRANCH: ${{ github.head_ref }}
-      CI_PULL_REQUEST: ${{ github.event.number }}
-      CC: gcc
-      CXX: g++
-      PACKAGES_BASE:
-        gdb
-        libasound2-dev
-        libusb-1.0-0-dev
-        libftdi1-dev
-        shared-mime-info
-        libudev-dev
-        libmad0-dev
-        libsndfile1-dev
-        liblo-dev
-        libfftw3-dev
-        libgl1-mesa-dev
-        libxml2-utils
-        xvfb
-        chrpath
-        libfuse2
-        wget
-      PACKAGES_V5_BASE:
-        libpulse-dev
-      PACKAGES_COVERAGE_BASE:
-        lcov
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - id: v
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then V="${GITHUB_REF_NAME#v}"
+          else V=$(sed -n 's/^    set(APPVERSION "\([0-9.]*\)") # based on.*/\1/p' variables.cmake); fi
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version attendue : v1.2.3"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
 
+  windows:
+    needs: version
+    if: github.event_name == 'push' || inputs.systeme == 'tous' || inputs.systeme == 'windows'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     defaults:
       run:
-        shell: bash
-
+        shell: msys2 {0}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: false
-
-      - name: Set General ENV variables
-        run: |
-          echo "PACKAGES_V4=$(echo ${PACKAGES_BASE})" >> $GITHUB_ENV
-          echo "PACKAGES_V5=$(echo ${PACKAGES_BASE} ${PACKAGES_V5_BASE})" >> $GITHUB_ENV
-          echo "PACKAGES_COVERAGE=$(echo ${PACKAGES_BASE} ${PACKAGES_V4_BASE} ${PACKAGES_COVERAGE_BASE})" >> $GITHUB_ENV
-          echo "PACKAGES_ALL=$(echo ${PACKAGES_BASE} ${PACKAGES_V5_BASE} ${PACKAGES_COVERAGE_BASE})" >> $GITHUB_ENV
-          echo "CI_BRANCH=$(echo $GITHUB_REF | cut -d '/' -f 3)" >> $GITHUB_ENV
-          echo "CI_SECURE_ENV_VARS=$(if [ -z '${{ secrets.something }}' ]; then echo 'false'; else echo 'true'; fi)" >> $GITHUB_ENV
-          echo "CI_EVENT_TYPE=$(if [ 'schedule' == '${{ github.event_name }}' ]; then echo 'cron'; else echo '${{ github.event_name }}'; fi)" >> $GITHUB_ENV
-          echo "NPROC=$(nproc)" >> $GITHUB_ENV
-          echo "TASK=$(echo '${{matrix.task}}' | cut -d '-' -f 2)" >> $GITHUB_ENV
-          echo "INSTALL_ROOT=`pwd`/install_root" >> $GITHUB_ENV
-          echo "BUILD_DATE=`date -u '+%Y%m%d'`" >> $GITHUB_ENV
-          echo "GIT_REV=`git rev-parse --short HEAD`" >> $GITHUB_ENV
-
-      - name: Set Qt ENV variables (v4)
-        if: ${{ endsWith( matrix.task, 'v4') }}
-        run: |
-          echo "QT=${QT:-$(echo '${{matrix.task}}' | cut -d '-' -f 2)}" >> $GITHUB_ENV
-          echo "QT_INSTALL_DIR=/opt" >> $GITHUB_ENV
-          echo "QT_VERSION=6.10.2" >> $GITHUB_ENV
-          source $GITHUB_ENV && echo "QTDIR=${QT_INSTALL_DIR}/Qt/${QT_VERSION}/gcc_64" >> $GITHUB_ENV
-          source $GITHUB_ENV && echo "QMAKE=${QTDIR}/bin/qmake" >> $GITHUB_ENV
-
-      - name: Set Qt ENV variables (v5)
-        if: ${{ endsWith( matrix.task, 'v5') }}
-        run: |
-          echo "QT=${QT:-$(echo '${{matrix.task}}' | cut -d '-' -f 2)}" >> $GITHUB_ENV
-          echo "QT_INSTALL_DIR=/opt" >> $GITHUB_ENV
-          echo "QT_VERSION=6.8.1" >> $GITHUB_ENV
-          source $GITHUB_ENV && echo "QTDIR=${QT_INSTALL_DIR}/Qt/${QT_VERSION}/gcc_64" >> $GITHUB_ENV
-          source $GITHUB_ENV && echo "QMAKE=${QTDIR}/bin/qmake" >> $GITHUB_ENV
-
-      - name: Print ENV vars
-        run: |
-          echo "CI_BRANCH: ${CI_BRANCH}"
-          echo "CI_PULL_REQUEST: ${CI_PULL_REQUEST}"
-          echo "CI_REPO_SLUG: ${CI_REPO_SLUG}"
-          echo "CI_EVENT_TYPE: ${CI_EVENT_TYPE}"
-          echo "CI_SECURE_ENV_VARS: ${CI_SECURE_ENV_VARS}"
-          echo "PACKAGES_V4: ${PACKAGES_V4}"
-          echo "PACKAGES_V5: ${PACKAGES_V5}"
-          echo "PACKAGES_COVERAGE: ${PACKAGES_COVERAGE}"
-          echo "TASK: ${TASK}"
-          echo "QT: ${QT}"
-          echo "NPROC: ${NPROC}"
-
-      - name: Download, cache and install packages
-        uses: awalsh128/cache-apt-pkgs-action@v1.4.3
-        with:
-          packages: ${{env.PACKAGES_ALL}}
-          version: ${{runner.os}}-apt
-
-      - name: Install Qt through aqt (and python)
-        uses: jurplel/install-qt-action@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
           version: ${{ env.QT_VERSION }}
+          arch: win64_mingw
+          modules: ${{ env.QT_MODULES }}
+          tools: tools_mingw1310
           cache: true
-          dir: ${{ env.QT_INSTALL_DIR }}
-          modules: 'qt3d qtimageformats qtmultimedia qtserialport qtwebsockets'
-
-      - name: Install python-lxml for fixtures-tool # with the now-registered aqt python
-        run: pip install lxml
-
-      - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
-          key: ${{ github.job }}-${{ matrix.task }}
-
-      - name: Setup ruby cache
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '2.7'
-          bundler-cache: true
-
-      - name: Install coveralls-lcov
-        if: ${{ startsWith( matrix.task, 'coverage') }}
-        run: sudo gem install coveralls-lcov
-
-      - name: Print program versions and username
-        run: |
-          echo "CXX:"
-          ${CXX} --version
-          echo "QMAKE:"
-          ${QMAKE} -v
-          echo "Python:"
-          python --version
-          echo "WHOAMI:"
-          whoami
-
-      - name: Configure for v4 build
-        if: ${{ matrix.task == 'build-v4' }}
-        run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QTDIR/lib/cmake/" -Dappimage=ON -DINSTALL_ROOT=${INSTALL_ROOT} -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-
-      - name: Configure for v5 build
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QTDIR/lib/cmake/" -Dqmlui=ON -Dappimage=ON -DINSTALL_ROOT=${INSTALL_ROOT} -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-
-      - name: Configure for coverage build
-        if: ${{ matrix.task == 'coverage-build-v4' }}
-        run: |
-          cmake -DCMAKE_PREFIX_PATH="/opt/Qt/$QT_VERSION/gcc_64/lib/cmake" -Dcoverage=ON -DINSTALL_ROOT=${INSTALL_ROOT} -B build
-
-      - name: Build
-        run: |
-          sed -i "s/\(#define APPVERSION \".*\)\"/\1 ${{env.GIT_REV}}\"/" engine/src/qlcconfig.h
-          cmake --build build --parallel `nproc`
-
-      - name: Test
-        if: ${{ ! startsWith( matrix.task, 'coverage') }}
-        run: cmake --build build --target check
-
-      - name: Test with Coverage
-        if: ${{ startsWith( matrix.task, 'coverage') }}
-        run: cmake --build build --target lcov
-
-      - name: Coveralls
-        if: ${{ startsWith( matrix.task, 'coverage') }}
-        uses: coverallsapp/github-action@v2
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          file: coverage/coverage.info
-          format: lcov
-
-      - name: Install
-        if: ${{ ! startsWith( matrix.task, 'coverage') }}
-        run: |
-          cmake --build build --target install
-          cp -v resources/icons/svg/qlcplus.svg ${INSTALL_ROOT}
-          cp -v platforms/linux/qlcplus.desktop ${INSTALL_ROOT}
-
-      - name: Set APPVERSION
-        if: ${{ ! startsWith( matrix.task, 'coverage') }}
-        run: |
-          APPVERSION=$(awk -F\" '/^#define APPVERSION/ {gsub(/ /,"-",$2); print $2}' engine/src/qlcconfig.h)
-          echo "APPVERSION=$APPVERSION" >> $GITHUB_ENV
-
-      - name: Adapt qlcplus for AppImage (v4)
-        if: ${{ matrix.task == 'build-v4' }}
-        run: |
-          chrpath -r "../lib" ${INSTALL_ROOT}/usr/bin/qlcplus
-
-      - name: Adapt qlcplus for AppImage (v5)
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |
-          chrpath -r "../lib" ${INSTALL_ROOT}/usr/bin/qlcplus-qml
-          sed -i -e 's/Exec=qlcplus --open %f/Exec=qlcplus-qml/g' ${INSTALL_ROOT}/qlcplus.desktop
-
-      - name: Store original install artifacts before stripping and AppImage
-        # Activate for debugging
-        if: ${{ false && ! startsWith( matrix.task, 'coverage') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.task }}-files
-          path: ${{ env.INSTALL_ROOT }}
-
-      - name: Strip Binaries (v4)
-        if: ${{ matrix.task == 'build-v4' }}
-        run: |
-          strip -v ${INSTALL_ROOT}/usr/bin/qlcplus
-          find ${INSTALL_ROOT}/usr/lib/ -name libqlcplusengine.so.1.0.0 -exec strip -v {} \;
-
-      - name: Strip Binaries (v5)
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |
-          strip -v ${INSTALL_ROOT}/usr/bin/qlcplus-qml
-          find ${INSTALL_ROOT}/usr/lib/ -name libqlcplusengine.so.1.0.0 -exec strip -v {} \;
-
-      - name: Delete unused files for AppImage
-        if: ${{ ! startsWith( matrix.task, 'coverage') }}
-        run: |
-          find ${INSTALL_ROOT}/usr/bin/ -name plugins.qmltypes -type f -delete
-          find ${INSTALL_ROOT}/usr/bin -name *.qmlc -type f -delete
-          rm -rf ${INSTALL_ROOT}/usr/bin/QtQuick/Extras QtQuick/Particles.2 QtQuick/XmlListModel
-          rm -rf ${INSTALL_ROOT}/usr/bin/QtQuick/Controls.2/designer QtQuick/Controls.2/Material
-          rm -rf ${INSTALL_ROOT}/usr/bin/QtQuick/Controls.2/Universal QtQuick/Controls.2/Fusion
-          rm -rf ${INSTALL_ROOT}/usr/bin/QtQuick/Controls.2/Imagine QtQuick/Controls.2/Scene2D
-
-      - name: Build AppImage
-        if: ${{ ! startsWith( matrix.task, 'coverage') }}
-        run: |
-          wget -c https://github.com/AppImage/AppImageKit/releases/download/continuous/AppRun-x86_64 -O ${INSTALL_ROOT}/AppRun
-          chmod a+x ${INSTALL_ROOT}/AppRun
-          wget -c https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O ./appimagetool-x86_64.AppImage
-          chmod a+x ./appimagetool-x86_64.AppImage
-          ./appimagetool-x86_64.AppImage -v ${INSTALL_ROOT}
-          mv -v Q_Light_Controller_Plus_-_QLC+-x86_64.AppImage qlcplus-${{env.TASK}}-${{env.APPVERSION}}-${{env.BUILD_DATE}}-${{env.GIT_REV}}.AppImage
-
-      - name: Test Load AppImage
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |
-          ./qlcplus-${{env.TASK}}-${{env.APPVERSION}}-${{env.BUILD_DATE}}-${{env.GIT_REV}}.AppImage --platform offscreen --version
-
-      - name: Store AppImage artifacts
-        if: ${{ ! startsWith( matrix.task, 'coverage') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.task }}-AppImage
-          path: qlcplus-${{env.TASK}}-${{env.APPVERSION}}-${{env.BUILD_DATE}}-${{env.GIT_REV}}.AppImage
-
-  build-windows:
-    runs-on: windows-latest
-    name: QLCplus Windows ${{matrix.task}}
-    strategy:
-      fail-fast: false
-      matrix:
-        task: [build-v4, build-v5]
-    env:
-      CI_REPO_SLUG: ${{ github.repository }}
-      CI_BRANCH: ${{ github.head_ref }}
-      CI_PULL_REQUEST: ${{ github.event.number }}
-      QT_VERSION: "6.10.2"
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: false
-
-      - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          key: ${{ github.job }}-${{ matrix.task }}
-
-      - name: Set ENV variables
-        shell: bash
-        run: |
-          echo "CI_BRANCH=$(echo $GITHUB_REF | cut -d '/' -f 3)" >> $GITHUB_ENV
-          echo "CI_SECURE_ENV_VARS=$(if [ -z '${{ secrets.something }}' ]; then echo 'false'; else echo 'true'; fi)" >> $GITHUB_ENV
-          echo "CI_EVENT_TYPE=$(if [ 'schedule' == '${{ github.event_name }}' ]; then echo 'cron'; else echo '${{ github.event_name }}'; fi)" >> $GITHUB_ENV
-          echo "NPROC=$(nproc)" >> $GITHUB_ENV
-          echo "TASK=$(echo '${{matrix.task}}' | cut -d '-' -f 2)" >> $GITHUB_ENV
-          echo "QT=${QT:-$(echo '${{matrix.task}}' | cut -d '-' -f 2)}" >> $GITHUB_ENV
-          echo "QTDIR=/d/a/qlcplus/qlcplus/qt/Qt/${{ env.QT_VERSION }}/mingw_64" >> $GITHUB_ENV
-          echo "BUILD_DATE=`date -u '+%Y%m%d'`" >> $GITHUB_ENV
-          echo "GIT_REV=`git rev-parse --short HEAD`" >> $GITHUB_ENV
-
-      - name: Set v4 ENV variables
-        shell: bash
-        if: ${{ matrix.task == 'build-v4' }}
-        run: |
-          echo "OUTFILE=`grep 'OutFile' platforms/windows/qlcplus4Qt6.nsi | cut -d'"' -f 2`" >> $GITHUB_ENV
-          echo "NSIS_SCRIPT=qlcplus4Qt6.nsi" >> $GITHUB_ENV
-
-      - name: Set v5 ENV variables
-        shell: bash
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |
-          echo "OUTFILE=`grep 'OutFile' platforms/windows/qlcplus5Qt6.nsi | cut -d'"' -f 2`" >> $GITHUB_ENV
-          echo "NSIS_SCRIPT=qlcplus5Qt6.nsi" >> $GITHUB_ENV
-
-      - name: Print ENV vars
-        shell: bash
-        run: |
-          echo "CI_BRANCH: ${CI_BRANCH}"
-          echo "CI_PULL_REQUEST: ${CI_PULL_REQUEST}"
-          echo "CI_REPO_SLUG: ${CI_REPO_SLUG}"
-          echo "CI_EVENT_TYPE: ${CI_EVENT_TYPE}"
-          echo "CI_SECURE_ENV_VARS: ${CI_SECURE_ENV_VARS}"
-          echo "TASK: ${TASK}"
-          echo "QT: ${QT}"
-          echo "NPROC: ${NPROC}"
-
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: ${{ env.QT_VERSION }}
-          host: 'windows'
-          target: 'desktop'
-          arch: 'win64_mingw'
-          dir: "${{ github.workspace }}/qt/"
-          modules: 'qt3d qtimageformats qtmultimedia qtserialport qtwebsockets'
-
-      - name: Update and install MSYS2 (64bit)
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: mingw64
-          release: true
-          update: false
-          path-type: inherit
+          msystem: MINGW64
           install: >-
-            wget
             unzip
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-gcc-libs
             mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-libmad
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-pkgconf
             mingw-w64-x86_64-libsndfile
-            mingw-w64-x86_64-flac
             mingw-w64-x86_64-fftw
             mingw-w64-x86_64-libusb
-            mingw-w64-x86_64-python-lxml
+            mingw-w64-x86_64-tools-git
             mingw-w64-x86_64-nsis
-
-      - name: D2XX SDK (64 bit)
-        shell: msys2 {0}
+      - name: Preparer les outils
         run: |
-          mkdir -p /c/projects/D2XXSDK
-          wget https://qlcplus.org/misc/CDM-v2.12.36.20-WHQL-Certified.zip -O /c/projects/D2XXSDK/cdm.zip
-          cd /c/projects/D2XXSDK
-          unzip cdm.zip
-          cd amd64
-          gendef.exe - ftd2xx64.dll > ftd2xx.def
+          set -eu
+          QT="$(cygpath -u "$QT_ROOT_DIR")"
+          GCC="$(ls -d "$QT"/../../Tools/mingw1310_64/bin)"
+          # Seules ces trois bibliotheques viennent de MSYS2, le reste vient de Qt
+          D="$RUNNER_TEMP/deps"; D="$(cygpath -m "$D")"
+          mkdir -p "$D/include" "$D/lib/pkgconfig"
+          cp /mingw64/include/fftw3.h /mingw64/include/sndfile.h "$D/include/"
+          cp -r /mingw64/include/libusb-1.0 "$D/include/"
+          for l in fftw3 sndfile usb-1.0; do cp /mingw64/lib/lib$l.dll.a "$D/lib/"; done
+          for p in fftw3 sndfile libusb-1.0; do
+            sed -E "s|^prefix=.*|prefix=$D|; s|^exec_prefix=.*|exec_prefix=\${prefix}|; s|^libdir=.*|libdir=\${prefix}/lib|; s|^includedir=.*|includedir=\${prefix}/include|; /^Requires.private/d; /^Libs.private/d" "/mingw64/lib/pkgconfig/$p.pc" > "$D/lib/pkgconfig/$p.pc"
+          done
+          cat > ~/env.sh <<EOF
+          set -eu
+          export PATH="$GCC:$QT/bin:\$PATH:/mingw64/bin"
+          export PKG_CONFIG_LIBDIR="$D/lib/pkgconfig"
+          EOF
+          sed -i "s|\$ENV{SystemDrive}/msys64|$(cygpath -m /)|" platforms/windows/CMakeLists.txt
+          sed -i "s|^    set(APPVERSION \".*\") # based.*|    set(APPVERSION \"$VERSION\")|" variables.cmake
+      - name: Pilote FTDI (boitiers USB-DMX)
+        run: |
+          set -eu
+          mkdir -p /c/projects/D2XXSDK; cd /c/projects/D2XXSDK
+          curl -fsSL -o cdm.zip https://qlcplus.org/misc/CDM-v2.12.36.20-WHQL-Certified.zip
+          echo "e8ebf401d06994183694d78e5855ed5ab026bdfa8c3d4e4ccde09ec238a0eaf1  cdm.zip" | sha256sum -c
+          unzip -q cdm.zip; cd amd64
+          gendef - ftd2xx64.dll > ftd2xx.def
           dlltool -k --input-def ftd2xx.def --dllname ftd2xx64.dll --output-lib libftd2xx.a
-
-      - name: Print program versions
-        shell: msys2 {0}
+      - name: Compiler
         run: |
-          echo "pwd:"
-          pwd
-          echo "CXX:"
-          which ${CXX} || true
-          ${CXX} -v || true
-          echo "cmake:"
-          which cmake || true
-          cmake --version || true
-          pkg-config --modversion libusb-1.0
-          echo "ccache:"
-          ccache --version || true
-
-      - name: Fix build
-        shell: msys2 {0}
+          . ~/env.sh
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(cygpath -m "$QT_ROOT_DIR")/lib/cmake"
+          T="engine/src/all ui/src/all main/all webaccess/all fixtureeditor/all resources/all"
+          for p in dmxusb artnet E1.31 loopback osc os2l peperoni udmx midi enttecwing hid; do T="$T plugins/$p/src/all"; done
+          ninja -C build $T
+          cmake --install build
+      - name: Assembler
         run: |
-          # force a release build
-          sed -i -e 's/Debug/Release/g' CMakeLists.txt
-          # disable Velleman plugin
-          sed -i -e 's/    add_subdirectory(velleman)/#    add_subdirectory(velleman)/g' plugins/CMakeLists.txt
-          # fix MSYS2 system path
-          sed -i -e 's/$ENV{SystemDrive}\/msys64/D:\/a\/_temp\/msys64/g' platforms/windows/CMakeLists.txt
-          # fix project path in NSIS script
-          sed -i -e 's/c\:\\projects/d:\\a\\qlcplus/g' platforms/windows/${{env.NSIS_SCRIPT}}
-
-      - name: Configure v4 build for Windows
-        shell: msys2 {0}
-        if: ${{ matrix.task == 'build-v4' }}
-        run: |
-          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-
-      - name: Configure v5 build for Windows
-        shell: msys2 {0}
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |
-          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -Dqmlui=ON
-
-      - name: Build for Windows
-        shell: msys2 {0}
-        run: |
-          sed -i "s/\(#define APPVERSION \".*\)\"/\1 ${{env.GIT_REV}}\"/" engine/src/qlcconfig.h
-          cd build
-          ninja
-
-      - name: Install on Windows
-        shell: msys2 {0}
-        run: |
-          cd build
-          ninja install
-
-      - name: Set APPVERSION
-        shell: msys2 {0}
-        run: |
-          APPVERSION=$(awk -F\" '/^#define APPVERSION/ {gsub(/ /,"-",$2); print $2}' engine/src/qlcconfig.h)
-          echo "APPVERSION=$APPVERSION" >> $GITHUB_ENV
-
-      - name: Run windeployqt for v4
-        shell: msys2 {0}
-        if: ${{ matrix.task == 'build-v4' }}
-        run: |-
+          . ~/env.sh
           ./translate.sh release ui
-          cp *.qm /c/qlcplus
+          cp ./*.qm /c/qlcplus/
+          mkdir "$RUNNER_TEMP/qml3d"
+          cp qmlui/qml/fixturesfunctions/3DView/*.qml "$RUNNER_TEMP/qml3d/"
+          rm "$RUNNER_TEMP/qml3d/SettingsView3D.qml" "$RUNNER_TEMP/qml3d/3DViewUnsupported.qml"
+          SRC="$(cygpath -w "$PWD")"
           cd /c/qlcplus
-          ${{ env.QTDIR }}/bin/windeployqt qlcplus.exe qlcplusengine.dll qlcplusui.dll qlcpluswebaccess.dll plugins/dmxusb.dll
-
-      - name: Run windeployqt for v5
-        shell: msys2 {0}
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |-
-          SRC_DIR=$PWD
-          ./translate.sh release qmlui
-          cp *.qm /c/qlcplus
-          cd /c/qlcplus
-          ${{ env.QTDIR }}/bin/windeployqt --qmldir $SRC_DIR/qmlui/qml qlcplus-qml.exe qlcplusengine.dll plugins/dmxusb.dll
-
-      - name: Build installation package
-        shell: msys2 {0}
+          windeployqt --qmldir "$(cygpath -m "$RUNNER_TEMP")/qml3d" qlcplus.exe qlcplus-fixtureeditor.exe qlcplusengine.dll qlcplusui.dll qlcpluswebaccess.dll Plugins/dmxusb.dll
+          ls; ls Plugins
+          for f in Meshes qml/Qt3D qml/QtQuick/Scene3D renderers/openglrenderer.dll geometryloaders sceneparsers platforms/qwindows.dll Plugins/dmxusb.dll qlcplus_fr_FR.qm; do test -e "$f"; done
+          makensis -NOCD -X"SetCompressor /SOLID lzma" -DVERSION="$VERSION" -DSOURCE_DIR="$SRC" qlcplus4Qt6.nsi
+          mv EL-DJ-Sono-DMX.exe "$(cygpath -u "$SRC")/EL-DJ-Sono-DMX-$VERSION-Windows.exe"
+      - name: Installer, demarrer et desinstaller
+        shell: pwsh
         run: |
-          cd /c/qlcplus
-          echo 'Creating package...'
-          makensis -X'SetCompressor /FINAL lzma' ${{env.NSIS_SCRIPT}}
-          mv /c/qlcplus/${{env.OUTFILE}} /d/a/qlcplus/qlcplus/${{matrix.task}}-${{env.OUTFILE}}
-
-      - name: Store executable artifact
-        uses: actions/upload-artifact@v4
+          $ErrorActionPreference = 'Stop'
+          $dir = "$env:LOCALAPPDATA\Programs\EL DJ Sono DMX"
+          Start-Process ".\EL-DJ-Sono-DMX-$env:VERSION-Windows.exe" -ArgumentList '/S' -Wait
+          $env:PATH = 'C:\Windows\System32;C:\Windows'
+          $p = Start-Process "$dir\qlcplus.exe" -PassThru
+          Start-Sleep 15
+          if ($p.HasExited) { throw "Le logiciel s'est ferme, code $($p.ExitCode)" }
+          $n = @($p.Modules | Where-Object FileName -like '*\Plugins\*').Count
+          "Greffons charges : $n"
+          Stop-Process -Id $p.Id; $p.WaitForExit()
+          if ($n -lt 11) { throw 'Il manque des greffons' }
+          Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait
+          Start-Sleep 10
+          if (Test-Path "$dir\qlcplus.exe") { throw 'Desinstallation incomplete' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: QLC+-${{matrix.task}}-${{env.APPVERSION}}-${{env.BUILD_DATE}}-${{env.GIT_REV}}.exe
-          path: ${{matrix.task}}-${{env.OUTFILE}}
+          name: windows
+          path: EL-DJ-Sono-DMX-*.exe
+          if-no-files-found: error
+          retention-days: 7
 
-  build-macos:
-    runs-on: macos-15
-    name: QLCplus macOS ${{matrix.task}}
-    strategy:
-      fail-fast: false
-      matrix:
-        task: [build-v4, build-v5]
+  linux:
+    needs: version
+    if: github.event_name == 'push' || inputs.systeme == 'tous' || inputs.systeme == 'linux'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
     env:
-      CI_REPO_SLUG: ${{ github.repository }}
-      CI_BRANCH: ${{ github.head_ref }}
-      CI_PULL_REQUEST: ${{ github.event.number }}
-      QT_VERSION: "6.10.2"
-      MACOS_KEYCHAIN: build.keychain
-      MACOS_KEYCHAIN_PASSWORD: ${{ secrets.MACOS_KEYCHAIN_PASSWORD }}
-      MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
-      MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
-      MACOS_CODESIGN_IDENTITY: ${{ secrets.MACOS_CODESIGN_IDENTITY }}
-      MACOS_NOTARY_KEY_P8: ${{ secrets.MACOS_NOTARY_KEY_P8 }}
-      MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
-      MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
-
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: false
-
-      - name: Set ENV variables
-        shell: bash
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Bibliotheques
         run: |
-          echo "BUILD_DATE=`date -u '+%Y%m%d'`" >> $GITHUB_ENV
-          echo "GIT_REV=`git rev-parse --short HEAD`" >> $GITHUB_ENV
-          echo "QTDIR=${{ github.workspace }}/qt/Qt/${{ env.QT_VERSION }}/macos" >> $GITHUB_ENV
-          echo "NPROC=`sysctl -n hw.ncpu`" >> $GITHUB_ENV
-
-      - name: Set v4 ENV variables
-        shell: bash
-        if: ${{ matrix.task == 'build-v4' }}
-        run: |
-
-      - name: Set v5 ENV variables
-        shell: bash
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |
-
-      - name: Print ENV vars
-        shell: bash
-        run: |
-          echo "CI_BRANCH: ${CI_BRANCH}"
-          echo "CI_PULL_REQUEST: ${CI_PULL_REQUEST}"
-          echo "CI_REPO_SLUG: ${CI_REPO_SLUG}"
-          echo "CI_EVENT_TYPE: ${CI_EVENT_TYPE}"
-          echo "CI_SECURE_ENV_VARS: ${CI_SECURE_ENV_VARS}"
-          echo "TASK: ${TASK}"
-          echo "QTDIR: ${QTDIR}"
-          echo "NPROC: ${NPROC}"
-
-      - name: Dependencies
-        run: | 
-          brew update
-          brew install fftw mad libsndfile libftdi
-          brew link --overwrite python@3.13
-    
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build chrpath xvfb libxml2-utils python3-lxml shared-mime-info \
+            libasound2-dev libusb-1.0-0-dev libftdi1-dev libudev-dev libmad0-dev libsndfile1-dev liblo-dev libfftw3-dev \
+            libgl1-mesa-dev libgl1-mesa-dri libpulse-dev libcups2 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
+      - name: Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
           version: ${{ env.QT_VERSION }}
-          dir: "${{ github.workspace }}/qt/"
-          target: 'desktop'
-          arch: 'clang_64'
-          modules: 'qt3d qtimageformats qtmultimedia qtserialport qtwebsockets'
-
-      - name: Import macOS signing certificate
-        shell: bash
-        if: false # ${{ env.MACOS_CERT_P12 != '' && env.MACOS_CODESIGN_IDENTITY != '' }}
+          modules: ${{ env.QT_MODULES }}
+          cache: true
+      - name: Compiler
         run: |
-          echo "${MACOS_CERT_P12}" | base64 --decode > /tmp/macos_cert.p12
-          security create-keychain -p "${MACOS_KEYCHAIN_PASSWORD}" "${MACOS_KEYCHAIN}"
-          security default-keychain -s "${MACOS_KEYCHAIN}"
-          security unlock-keychain -p "${MACOS_KEYCHAIN_PASSWORD}" "${MACOS_KEYCHAIN}"
-          security import /tmp/macos_cert.p12 -k "${MACOS_KEYCHAIN}" -P "${MACOS_CERT_PASSWORD}" -T /usr/bin/codesign -T /usr/bin/security
-          security set-key-partition-list -S apple-tool:,apple: -s -k "${MACOS_KEYCHAIN_PASSWORD}" "${MACOS_KEYCHAIN}"
-          rm -f /tmp/macos_cert.p12
-
-      - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+          sed -i "s|^    set(APPVERSION \".*\") # based.*|    set(APPVERSION \"$VERSION\")|" variables.cmake
+          cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR/lib/cmake" -Dappimage=ON -DINSTALL_ROOT="$PWD/install_root"
+          ninja -C build
+      - name: Tests
+        run: |
+          pip install lxml
+          ninja -C build check
+      - name: AppImage
+        run: |
+          set -eu
+          R="$PWD/install_root"
+          ninja -C build install > /dev/null
+          cp resources/icons/svg/qlcplus.svg platforms/linux/qlcplus.desktop "$R/"
+          chrpath -r "../lib" "$R/usr/bin/qlcplus" "$R/usr/bin/qlcplus-fixtureeditor"
+          find "$R/usr/bin" -name plugins.qmltypes -delete
+          rm -rf "$R"/usr/bin/QtQuick/{VirtualKeyboard,Pdf,Timeline,Particles}
+          # Bibliotheques absentes de certaines distributions
+          LIB="$(dirname "$(find "$R/usr" -name 'libQt6Core.so.6' | head -1)")"
+          export LD_LIBRARY_PATH="$LIB"
+          find "$R/usr" -type f \( -name '*.so*' -o -path '*/bin/qlcplus*' \) -exec ldd {} + 2>/dev/null \
+            | awk '/=> \/(usr\/)?lib/ {print $3}' | sort -u \
+            | grep -E '/lib(sndfile|FLAC|vorbis|vorbisenc|ogg|opus|mad|fftw3|ftdi1|usb-1\.0|xcb-cursor|xcb-icccm|xcb-image|xcb-keysyms|xcb-render-util|xcb-util|xcb-xinerama|xcb-xkb|xkbcommon-x11|xkbcommon)\.so' \
+            | xargs -I{} cp -Lnv {} "$LIB/"
+          echo "Manquantes :"; find "$R/usr/bin/qlcplus" "$R/usr/bin/Qt3D" "$R/usr/bin/QtQuick/Scene3D" "$R/usr/plugins/renderers" "$R/usr/plugins/geometryloaders" "$R/usr/plugins/platforms" "$LIB" -type f \( -name '*.so*' -o -name qlcplus \) -exec ldd {} + 2>/dev/null | grep 'not found' | sort | uniq -c || true
+          curl -fsSL -o "$R/AppRun" https://github.com/AppImage/AppImageKit/releases/download/13/AppRun-x86_64
+          curl -fsSL -o appimagetool https://github.com/AppImage/AppImageKit/releases/download/13/appimagetool-x86_64.AppImage
+          chmod +x "$R/AppRun" appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run "$R" "EL-DJ-Sono-DMX-$VERSION-Linux.AppImage"
+      - name: Demarrer l'AppImage
+        env:
+          LD_LIBRARY_PATH: ""
+          QT_PLUGIN_PATH: ""
+          QML2_IMPORT_PATH: ""
+        run: |
+          code=0
+          timeout 15 xvfb-run -a "./EL-DJ-Sono-DMX-$VERSION-Linux.AppImage" --appimage-extract-and-run || code=$?
+          echo "code $code"; [ "$code" = 124 ]
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          key: ${{ github.job }}-${{ matrix.task }}
+          name: linux
+          path: EL-DJ-Sono-DMX-*.AppImage
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Configure v4 build
-        shell: bash
-        if: ${{ matrix.task == 'build-v4' }}
-        run: |-
-          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-
-      - name: Configure v5 build
-        shell: bash
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |-
-          cmake -S . -B build -DCMAKE_PREFIX_PATH="${{ env.QTDIR }}/lib/cmake" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -Dqmlui=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-
-      - name: Build
-        shell: bash
-        run: |-
-          sed -i '' "s/\(#define APPVERSION \".*\)\"/\1 ${{env.GIT_REV}}\"/" engine/src/qlcconfig.h
-          cd build
-          make -j${{ env.NPROC }}
-
-      - name: Install
-        shell: bash
-        run: |-
-          cd build
-          make install/fast
-
-      - name: Set APPVERSION
-        shell: bash
-        run: |-
-          APPVERSION=$(awk -F\" '/^#define APPVERSION/ {gsub(/ /,"-",$2); print $2}' engine/src/qlcconfig.h)
-          echo "APPVERSION=$APPVERSION" >> $GITHUB_ENV
-
-      - name: Fix v4 dylib dependencies
-        shell: bash
-        if: ${{ matrix.task == 'build-v4' }}
-        run: |-
-          platforms/macos/fix_dylib_deps.sh ~/QLC+.app/Contents/Frameworks/libsndfile.1.dylib
-          platforms/macos/fix_dylib_deps.sh ~/QLC+.app/Contents/MacOS/qlcplus
-          platforms/macos/fix_dylib_deps.sh ~/QLC+.app/Contents/MacOS/qlcplus-fixtureeditor
-          ${{ env.QTDIR }}/bin/macdeployqt ~/QLC+.app
-
-      - name: Fix v5 dylib dependencies
-        shell: bash
-        if: ${{ matrix.task == 'build-v5' }}
-        run: |-
-          platforms/macos/fix_dylib_deps.sh ~/QLC+.app/Contents/Frameworks/libsndfile.1.dylib
-          platforms/macos/fix_dylib_deps.sh ~/QLC+.app/Contents/MacOS/qlcplus-qml
-          ${{ env.QTDIR }}/bin/macdeployqt ~/QLC+.app -qmldir=qmlui/qml
-
-      - name: Create DMG
-        # Use retry loop to work around a race condition on macOS causing
-        # 'Resource busy' errors with 'hdiutil'. See
-        # https://github.com/actions/runner-images/issues/7522
-        uses: nick-fields/retry@v3
+  mac:
+    needs: version
+    if: github.event_name == 'push' || inputs.systeme == 'tous' || inputs.systeme == 'mac'
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Bibliotheques
+        run: brew install fftw mad libsndfile libftdi ninja
+      - name: Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
-          timeout_minutes: 30
-          max_attempts: 12
-          retry_wait_seconds: 1
-          command: |
-            OUTDIR=$PWD
-            cd platforms/macos/dmg
-            ./create-dmg --volname "Q Light Controller Plus ${{env.APPVERSION}}" \
-            --volicon $OUTDIR/resources/icons/qlcplus.icns \
-            --background background.png \
-            --window-size 400 300 \
-            --window-pos 200 100 \
-            --icon-size 64 \
-            --icon "QLC+" 0 150 \
-            --app-drop-link 200 150 \
-            $OUTDIR/QLC+_${{ matrix.task }}.dmg \
-            ~/QLC+.app
-
-      - name: Notarize and staple DMG
-        shell: bash
-        if: false # ${{ env.MACOS_NOTARY_KEY_P8 != '' }}
-        run: |-
-          DMG_PATH="QLC+_${{ matrix.task }}.dmg"
-          echo "${MACOS_NOTARY_KEY_P8}" > /tmp/AuthKey.p8
-          xcrun notarytool submit \
-            --key /tmp/AuthKey.p8 \
-            --key-id "${MACOS_NOTARY_KEY_ID}" \
-            --issuer "${MACOS_NOTARY_ISSUER}" \
-            --wait "${DMG_PATH}"
-          xcrun stapler staple "${DMG_PATH}"
-          rm -f /tmp/AuthKey.p8
-
-      - name: Store DMG artifact
-        uses: actions/upload-artifact@v4
+          version: ${{ env.QT_VERSION }}
+          modules: ${{ env.QT_MODULES }}
+          cache: true
+      - name: Compiler
+        run: |
+          export QTDIR="$QT_ROOT_DIR"
+          sed -i '' "s|^    set(APPVERSION \".*\") # based.*|    set(APPVERSION \"$VERSION\")|" variables.cmake
+          cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR/lib/cmake" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+          ninja -C build
+          ninja -C build install > /dev/null
+      - name: Assembler
+        run: |
+          set -eu
+          A=~/QLC+.app
+          mkdir qml3d; cp qmlui/qml/fixturesfunctions/3DView/*.qml qml3d/
+          rm qml3d/SettingsView3D.qml qml3d/3DViewUnsupported.qml
+          for f in Frameworks/libsndfile.1.dylib MacOS/qlcplus MacOS/qlcplus-fixtureeditor; do platforms/macos/fix_dylib_deps.sh "$A/Contents/$f"; done
+          "$QT_ROOT_DIR/bin/macdeployqt" "$A" -qmldir=qml3d
+          for f in Resources/Meshes Resources/qml/Qt3D Resources/qml/QtQuick/Scene3D PlugIns/renderers PlugIns/geometryloaders; do test -e "$A/Contents/$f"; done
+          APP=~/"EL DJ Sono DMX.app"; mv "$A" "$APP"
+          codesign --force --deep --sign - "$APP"
+          echo "Liens vers Homebrew :"; find "$APP" -type f \( -name '*.dylib' -o -path '*/MacOS/*' \) -exec otool -L {} + | grep '^[[:space:]]*/opt/homebrew' | sort | uniq -c || true
+      - name: Demarrer le logiciel
+        run: |
+          ~/"EL DJ Sono DMX.app/Contents/MacOS/qlcplus" & P=$!
+          sleep 15; kill -0 $P; kill $P
+      - name: DMG
+        run: |
+          cd platforms/macos/dmg
+          # hdiutil repond parfois « Resource busy »
+          for i in 1 2 3 4 5; do
+            ./create-dmg --volname "EL DJ Sono DMX $VERSION" --volicon "$GITHUB_WORKSPACE/resources/icons/qlcplus.icns" \
+              --background background.png --window-size 400 300 --window-pos 200 100 --icon-size 64 \
+              --icon "EL DJ Sono DMX" 0 150 --app-drop-link 200 150 \
+              "$GITHUB_WORKSPACE/EL-DJ-Sono-DMX-$VERSION-Mac.dmg" ~/"EL DJ Sono DMX.app" && exit 0
+            sleep 5
+          done
+          exit 1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: QLC+-${{env.APPVERSION}}-${{env.BUILD_DATE}}-${{env.GIT_REV}}.dmg
-          path: QLC+_${{ matrix.task }}.dmg
+          name: mac
+          path: EL-DJ-Sono-DMX-*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: [version, windows, linux, mac]
+    # Un systeme en echec ne bloque pas les autres
+    if: always() && github.ref_type == 'tag' && needs.version.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: fichiers
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -la fichiers
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --title "EL DJ Sono DMX ${TAG#v}" --generate-notes
+          gh release upload "$TAG" fichiers/* --clobber

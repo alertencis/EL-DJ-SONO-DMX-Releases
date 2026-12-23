@@ -27,6 +27,7 @@
 #include "monitorproperties.h"
 
 class MonitorGraphicsView;
+class Monitor3DView;
 class MonitorFixture;
 class MonitorLayout;
 class QScrollArea;
@@ -174,7 +175,13 @@ protected:
     /** Shows the Fixture Item editor on the right side of the view */
     void showFixtureItemEditor();
 
+    /** Apply the size of the grid to the current point of view */
+    void updateGridSize();
+
 protected slots:
+    /** Slot called when the user chooses a point of view */
+    void slotPointOfViewChanged(int index);
+
     /** Slot called when the grid width changes */
     void slotGridWidthChanged(int value);
 
@@ -214,7 +221,25 @@ protected:
     QSpinBox* m_gridWSpin;
     QSpinBox *m_gridHSpin;
     QComboBox *m_unitsCombo;
+    QComboBox *m_viewCombo;
     QAction *m_labelsAction;
+
+    /********************************************************************
+     * 3D View
+     ********************************************************************/
+protected slots:
+    /** Show the 3D view. It exists only while it is displayed */
+    void slotShow3DView();
+
+    /** Slot called when the user wants to add a fixture from the 3D view */
+    void slotAddFixture3D();
+
+protected:
+    /** Destroy the 3D view, if any, and show its changes in the 2D view */
+    void close3DView();
+
+protected:
+    Monitor3DView *m_view3D;
 };
 
 /** @} */

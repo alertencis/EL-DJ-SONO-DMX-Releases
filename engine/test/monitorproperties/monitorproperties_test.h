@@ -31,6 +31,9 @@ private slots:
     void fixtureItems();
     void genericItems();
     void reset();
+    void view2D();
+    void saveLoad3D();
+    void saveLoadFlat();
 };
 
 #endif

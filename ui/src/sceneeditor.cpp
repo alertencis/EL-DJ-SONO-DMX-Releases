@@ -18,7 +18,6 @@
 */
 
 #include <QTreeWidgetItem>
-#include <QColorDialog>
 #include <QTreeWidget>
 #include <QMessageBox>
 #include <QToolButton>
@@ -36,6 +35,8 @@
 #include "genericdmxsource.h"
 #include "fixtureselection.h"
 #include "speeddialwidget.h"
+#include "colortooldialog.h"
+#include "consolechannel.h"
 #include "functionmanager.h"
 #include "fixtureconsole.h"
 #include "groupsconsole.h"
@@ -440,7 +441,7 @@ void SceneEditor::slotTabChanged(int tab)
             m_copyToAllAction->setEnabled(true);
         else
             m_copyToAllAction->setEnabled(false);
-        m_colorToolAction->setEnabled(isColorToolAvailable());
+        m_colorToolAction->setEnabled(colorChannels().isEmpty() == false);
         m_positionToolAction->setEnabled(isPositionToolAvailable());
     }
 }
@@ -579,16 +580,50 @@ void SceneEditor::slotCopyToAll()
 
 void SceneEditor::slotColorTool()
 {
-    QColor color = slotColorSelectorChanged(QColor());
+    const QList<ConsoleChannel*> channels = colorChannels();
 
-    QColorDialog dialog(color, this);
-    connect(&dialog, SIGNAL(currentColorChanged(const QColor&)),
-            this, SLOT(slotColorSelectorChanged(const QColor&)));
-
-    int result = dialog.exec();
-    if (result == QDialog::Rejected)
+    /* Get the current color and what is needed to restore it */
+    int components = 0;
+    QMap<int, int> current;
+    QList<QPair<uchar, bool>> original;
+    foreach (ConsoleChannel *cc, channels)
     {
-        slotColorSelectorChanged(color); // reset color to what it previously was
+        const int colour = cc->channel()->colour();
+        original << qMakePair(cc->value(), cc->isChecked());
+        if (current.contains(colour) == false)
+            current[colour] = cc->value();
+
+        if (colour == QLCChannel::White)
+            components |= ColorToolDialog::White;
+        else if (colour == QLCChannel::Amber)
+            components |= ColorToolDialog::Amber;
+        else if (colour == QLCChannel::UV)
+            components |= ColorToolDialog::UV;
+        else
+            components |= ColorToolDialog::RGB;
+    }
+
+    QColor rgb(current.value(QLCChannel::Red), current.value(QLCChannel::Green),
+               current.value(QLCChannel::Blue));
+    if (current.contains(QLCChannel::Cyan))
+        rgb = QColor(255 - current.value(QLCChannel::Cyan), 255 - current.value(QLCChannel::Magenta, 255),
+                     255 - current.value(QLCChannel::Yellow, 255));
+    const QColor wauv(current.value(QLCChannel::White), current.value(QLCChannel::Amber),
+                      current.value(QLCChannel::UV));
+
+    ColorToolDialog dialog(m_doc, components, rgb, wauv, this);
+    connect(&dialog, SIGNAL(colorChanged(const QColor&, const QColor&)),
+            this, SLOT(slotColorSelectorChanged(const QColor&, const QColor&)));
+
+    if (dialog.exec() == QDialog::Rejected)
+    {
+        // reset the channels to what they previously were
+        for (int i = 0; i < channels.count(); i++)
+        {
+            channels.at(i)->setValue(original.at(i).first);
+            if (channels.at(i)->isCheckable())
+                channels.at(i)->setChecked(original.at(i).second);
+        }
     }
 }
 
@@ -662,110 +697,34 @@ void SceneEditor::slotPositionTool()
     }
 }
 
-QColor SceneEditor::slotColorSelectorChanged(const QColor& color)
+void SceneEditor::slotColorSelectorChanged(const QColor& rgb, const QColor& wauv)
 {
-    QColor returnColor = QColor();
-
-    /* QObject cast fails unless the widget is a FixtureConsole */
-    FixtureConsole* fc = fixtureConsoleTab(m_currentTab);
-    if (fc != NULL)
+    foreach (ConsoleChannel *cc, colorChannels())
     {
-        Fixture* fxi = m_doc->fixture(fc->fixture());
-        Q_ASSERT(fxi != NULL);
-
-        QSet <quint32> cyan    = fxi->channels(QLCChannel::Intensity, QLCChannel::Cyan);
-        QSet <quint32> magenta = fxi->channels(QLCChannel::Intensity, QLCChannel::Magenta);
-        QSet <quint32> yellow  = fxi->channels(QLCChannel::Intensity, QLCChannel::Yellow);
-        QSet <quint32> red     = fxi->channels(QLCChannel::Intensity, QLCChannel::Red);
-        QSet <quint32> green   = fxi->channels(QLCChannel::Intensity, QLCChannel::Green);
-        QSet <quint32> blue    = fxi->channels(QLCChannel::Intensity, QLCChannel::Blue);
-
-        if (!cyan.isEmpty() && !magenta.isEmpty() && !yellow.isEmpty())
+        int value = 0;
+        bool extra = false;
+        switch (cc->channel()->colour())
         {
-            returnColor.setCmyk(fc->value(*cyan.begin()),
-                                fc->value(*magenta.begin()),
-                                fc->value(*yellow.begin()),
-                                0);
-            if (color.isValid() == true)
-            {
-                foreach (quint32 ch, cyan)
-                {
-                    fc->setChecked(true, ch);
-                    fc->setValue(ch, color.cyan());
-                }
-
-                foreach (quint32 ch, magenta)
-                {
-                    fc->setChecked(true, ch);
-                    fc->setValue(ch, color.magenta());
-                }
-
-                foreach (quint32 ch, yellow)
-                {
-                    fc->setChecked(true, ch);
-                    fc->setValue(ch, color.yellow());
-                }
-            }
+            case QLCChannel::Red: value = rgb.red(); break;
+            case QLCChannel::Green: value = rgb.green(); break;
+            case QLCChannel::Blue: value = rgb.blue(); break;
+            case QLCChannel::Cyan: value = 255 - rgb.red(); break;
+            case QLCChannel::Magenta: value = 255 - rgb.green(); break;
+            case QLCChannel::Yellow: value = 255 - rgb.blue(); break;
+            case QLCChannel::White: value = wauv.red(); extra = true; break;
+            case QLCChannel::Amber: value = wauv.green(); extra = true; break;
+            case QLCChannel::UV: value = wauv.blue(); extra = true; break;
+            default: continue;
         }
-        else if (!red.isEmpty() && !green.isEmpty() && !blue.isEmpty())
-        {
-            returnColor.setRgb(fc->value(*red.begin()),
-                               fc->value(*green.begin()),
-                               fc->value(*blue.begin()),
-                               0);
 
-            if (color.isValid() == true)
-            {
-                foreach (quint32 ch, red)
-                {
-                    fc->setChecked(true, ch);
-                    fc->setValue(ch, color.red());
-                }
+        // do not add White/Amber/UV to the scene when they are not used
+        if (extra && value == 0 && cc->value() == 0)
+            continue;
 
-                foreach (quint32 ch, green)
-                {
-                    fc->setChecked(true, ch);
-                    fc->setValue(ch, color.green());
-                }
-
-                foreach (quint32 ch, blue)
-                {
-                    fc->setChecked(true, ch);
-                    fc->setValue(ch, color.blue());
-                }
-            }
-        }
-        return returnColor;
+        if (cc->isCheckable())
+            cc->setChecked(true);
+        cc->setValue(value);
     }
-
-    /* QObject cast fails unless the widget is a GroupsConsole */
-    GroupsConsole* gc = groupConsoleTab(m_currentTab);
-    if (gc != NULL)
-    {
-        foreach (ConsoleChannel *cc, gc->groups())
-        {
-            Fixture* fxi = m_doc->fixture(cc->fixture());
-            Q_ASSERT(fxi != NULL);
-            const QLCChannel *ch = fxi->channel(cc->channelIndex());
-            if (ch->group() == QLCChannel::Intensity)
-            {
-                if (ch->colour() == QLCChannel::Red)
-                    cc->setValue(color.red());
-                else if (ch->colour() == QLCChannel::Green)
-                    cc->setValue(color.green());
-                else if (ch->colour() == QLCChannel::Blue)
-                    cc->setValue(color.blue());
-                else if (ch->colour() == QLCChannel::Magenta)
-                    cc->setValue(color.magenta());
-                else if (ch->colour() == QLCChannel::Yellow)
-                    cc->setValue(color.yellow());
-                else if (ch->colour() == QLCChannel::Cyan)
-                    cc->setValue(color.cyan());
-            }
-        }
-    }
-
-    return returnColor;
 }
 
 void SceneEditor::slotPositionSelectorChanged(const QPointF& position)
@@ -1036,68 +995,48 @@ void SceneEditor::slotChaserComboActivated(int index)
         m_recordAction->setEnabled(true);
 }
 
-bool SceneEditor::isColorToolAvailable() const
+QList<ConsoleChannel*> SceneEditor::colorChannels() const
 {
-    Fixture* fxi = NULL;
-    quint32 cyan = QLCChannel::invalid(), magenta = QLCChannel::invalid(), yellow = QLCChannel::invalid();
-    quint32 red = QLCChannel::invalid(), green = QLCChannel::invalid(), blue = QLCChannel::invalid();
+    QList<ConsoleChannel*> list;
 
     /* QObject cast fails unless the widget is a FixtureConsole */
     FixtureConsole* fc = fixtureConsoleTab(m_currentTab);
     if (fc != NULL)
-    {
-        fxi = m_doc->fixture(fc->fixture());
-        Q_ASSERT(fxi != NULL);
-
-        cyan = fxi->channel(QLCChannel::Intensity, QLCChannel::Cyan);
-        magenta = fxi->channel(QLCChannel::Intensity, QLCChannel::Magenta);
-        yellow = fxi->channel(QLCChannel::Intensity, QLCChannel::Yellow);
-        red = fxi->channel(QLCChannel::Intensity, QLCChannel::Red);
-        green = fxi->channel(QLCChannel::Intensity, QLCChannel::Green);
-        blue = fxi->channel(QLCChannel::Intensity, QLCChannel::Blue);
-    }
+        list = fc->findChildren<ConsoleChannel*>();
 
     GroupsConsole* gc = groupConsoleTab(m_currentTab);
     if (gc != NULL)
+        list = gc->groups();
+
+    QMutableListIterator<ConsoleChannel*> it(list);
+    while (it.hasNext())
     {
-        cyan = magenta = yellow = red = green = blue = QLCChannel::invalid();
-        foreach (ConsoleChannel *cc, gc->groups())
+        const QLCChannel *ch = it.next()->channel();
+        if (ch == NULL || ch->group() != QLCChannel::Intensity)
         {
-            fxi = m_doc->fixture(cc->fixture());
-            Q_ASSERT(fxi != NULL);
-            const QLCChannel *ch = fxi->channel(cc->channelIndex());
-            if (ch->group() == QLCChannel::Intensity)
-            {
-                if (ch->colour() == QLCChannel::Red)
-                    red = 1;
-                else if (ch->colour() == QLCChannel::Green)
-                    green = 1;
-                else if (ch->colour() == QLCChannel::Blue)
-                    blue = 1;
-                else if (ch->colour() == QLCChannel::Magenta)
-                    magenta = 1;
-                else if (ch->colour() == QLCChannel::Yellow)
-                    yellow = 1;
-                else if (ch->colour() == QLCChannel::Cyan)
-                    cyan = 1;
-            }
+            it.remove();
+            continue;
+        }
+
+        switch (ch->colour())
+        {
+            case QLCChannel::Red:
+            case QLCChannel::Green:
+            case QLCChannel::Blue:
+            case QLCChannel::Cyan:
+            case QLCChannel::Magenta:
+            case QLCChannel::Yellow:
+            case QLCChannel::White:
+            case QLCChannel::Amber:
+            case QLCChannel::UV:
+            break;
+            default:
+                it.remove();
+            break;
         }
     }
 
-    if (cyan != QLCChannel::invalid() && magenta != QLCChannel::invalid() &&
-        yellow != QLCChannel::invalid())
-    {
-        return true;
-    }
-    else if (red != QLCChannel::invalid() && green != QLCChannel::invalid() &&
-             blue != QLCChannel::invalid())
-    {
-        return true;
-    }
-    else
-    {
-        return false;
-    }
+    return list;
 }
 
 bool SceneEditor::isPositionToolAvailable() const

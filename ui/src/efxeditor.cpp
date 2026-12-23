@@ -34,6 +34,7 @@
 
 #include "fixtureselection.h"
 #include "speeddialwidget.h"
+#include "efxpatterndialog.h"
 #include "efxpreviewarea.h"
 #include "efxeditor.h"
 #include "fixture.h"
@@ -57,6 +58,34 @@
 /*****************************************************************************
  * Initialization
  *****************************************************************************/
+
+/** Points used when no custom pattern has been drawn yet */
+static QPolygonF defaultCustomPoints()
+{
+    return QPolygonF({ QPointF(-0.7, -0.7), QPointF(0.7, -0.7),
+                       QPointF(0.7, 0.7), QPointF(-0.7, 0.7) });
+}
+
+/* Pattern names displayed to the user, in the same order as EFX::Algorithm */
+static const char *patternNames[] =
+{
+    QT_TRANSLATE_NOOP("EFXEditor", "Circle"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Eight"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Line"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Line2"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Diamond"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Square"),
+    QT_TRANSLATE_NOOP("EFXEditor", "SquareChoppy"),
+    QT_TRANSLATE_NOOP("EFXEditor", "SquareTrue"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Leaf"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Lissajous"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Triangle"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Star"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Spiral"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Wave"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Heart"),
+    QT_TRANSLATE_NOOP("EFXEditor", "Custom")
+};
 
 EFXEditor::EFXEditor(QWidget* parent, EFX* efx, Doc* doc)
     : QWidget(parent)
@@ -200,20 +229,12 @@ void EFXEditor::initMovementPage()
     m_previewFrame->layout()->addWidget(m_previewArea);
 
     /* Get supported algorithms and fill the algorithm combo with them */
-    m_algorithmCombo->addItems(EFX::algorithmList());
+    for (const char *name : patternNames)
+        m_algorithmCombo->addItem(tr(name));
 
-    QString algo(EFX::algorithmToString(m_efx->algorithm()));
-    int algoIndex = 0;
     /* Select the EFX's algorithm from the algorithm combo */
-    for (int i = 0; i < m_algorithmCombo->count(); i++)
-    {
-        if (m_algorithmCombo->itemText(i) == algo)
-        {
-            m_algorithmCombo->setCurrentIndex(i);
-            algoIndex = i;
-            break;
-        }
-    }
+    const int algoIndex = m_efx->algorithm();
+    m_algorithmCombo->setCurrentIndex(algoIndex);
 
     /* Causes the EFX function to update the preview point array */
     slotAlgorithmSelected(algoIndex);
@@ -273,6 +294,8 @@ void EFXEditor::initMovementPage()
 
     connect(m_algorithmCombo, SIGNAL(activated(int)),
             this, SLOT(slotAlgorithmSelected(int)));
+    connect(m_drawPatternButton, SIGNAL(clicked()),
+            this, SLOT(slotDrawPatternClicked()));
     connect(m_widthSpin, SIGNAL(valueChanged(int)),
             this, SLOT(slotWidthSpinChanged(int)));
     connect(m_heightSpin, SIGNAL(valueChanged(int)),
@@ -299,6 +322,24 @@ void EFXEditor::initMovementPage()
 
     connect(m_colorCheck, SIGNAL(toggled(bool)),
             this, SLOT(slotSetColorBackground(bool)));
+
+    updateSpeedSpins();
+
+    connect(m_fadeInSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double sec)
+    {
+        slotFadeInChanged(qRound(sec * 1000));
+        updateSpeedDials();
+    });
+    connect(m_cycleSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double sec)
+    {
+        slotHoldChanged(qRound(sec * 1000));
+        updateSpeedDials();
+    });
+    connect(m_fadeOutSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double sec)
+    {
+        slotFadeOutChanged(qRound(sec * 1000));
+        updateSpeedDials();
+    });
 
     redrawPreview();
 }
@@ -569,10 +610,29 @@ void EFXEditor::updateSpeedDials()
     m_speedDials->setWindowTitle(m_efx->name());
     m_speedDials->setFadeInSpeed(m_efx->fadeInSpeed());
     m_speedDials->setFadeOutSpeed(m_efx->fadeOutSpeed());
-    if ((int)m_efx->duration() < 0)
-        m_speedDials->setDuration(m_efx->duration());
-    else
-        m_speedDials->setDuration(m_efx->duration() - m_efx->fadeInSpeed() - m_efx->fadeOutSpeed());
+    m_speedDials->setDuration(cycleDuration());
+}
+
+void EFXEditor::updateSpeedSpins()
+{
+    auto updateSpin = [](QDoubleSpinBox *spin, uint ms)
+    {
+        const bool infinite = (ms == Function::infiniteSpeed());
+        QSignalBlocker blocker(spin);
+        spin->setSpecialValueText(infinite ? QString(QChar(0x221E)) : QString());
+        spin->setValue(infinite ? 0 : ms / 1000.0);
+        // an infinite time can be changed only from the speed dials
+        spin->setEnabled(!infinite);
+    };
+
+    updateSpin(m_fadeInSpin, m_efx->fadeInSpeed());
+    updateSpin(m_cycleSpin, cycleDuration());
+    updateSpin(m_fadeOutSpin, m_efx->fadeOutSpeed());
+}
+
+uint EFXEditor::cycleDuration() const
+{
+    return Function::speedSubtract(m_efx->duration(), m_efx->fadeInSpeed());
 }
 
 void EFXEditor::slotNameEdited(const QString &text)
@@ -860,23 +920,27 @@ void EFXEditor::slotAsymmetricRadioToggled(bool state)
 
 void EFXEditor::slotFadeInChanged(int ms)
 {
+    const uint cycle = cycleDuration();
+    const bool finite = ms >= 0 && m_efx->fadeInSpeed() != Function::infiniteSpeed();
+
     m_efx->setFadeInSpeed(ms);
+    // the duration includes the fade in: adjust it to keep the same cycle time
+    if (finite)
+        m_efx->setDuration(Function::speedAdd(ms, cycle));
+    updateSpeedSpins();
     slotRestartTest();
 }
 
 void EFXEditor::slotFadeOutChanged(int ms)
 {
     m_efx->setFadeOutSpeed(ms);
+    updateSpeedSpins();
 }
 
 void EFXEditor::slotHoldChanged(int ms)
 {
-    uint duration = 0;
-    if (ms < 0)
-        duration = ms;
-    else
-        duration = m_efx->fadeInSpeed() + ms + m_efx->fadeOutSpeed();
-    m_efx->setDuration(duration);
+    m_efx->setDuration(Function::speedAdd(m_efx->fadeInSpeed(), ms));
+    updateSpeedSpins();
     redrawPreview();
 }
 
@@ -900,6 +964,10 @@ void EFXEditor::slotFixtureChanged()
 void EFXEditor::slotAlgorithmSelected(int algoIndex)
 {
     Q_ASSERT(m_efx != NULL);
+
+    // nothing has been drawn yet: start with a square
+    if (algoIndex == EFX::Custom && m_efx->customPoints().isEmpty())
+        m_efx->setCustomPoints(defaultCustomPoints());
 
     m_efx->setAlgorithm(EFX::Algorithm(algoIndex));
 
@@ -938,6 +1006,21 @@ void EFXEditor::slotAlgorithmSelected(int algoIndex)
     }
 
     redrawPreview();
+}
+
+void EFXEditor::slotDrawPatternClicked()
+{
+    QPolygonF points = m_efx->customPoints();
+    if (points.isEmpty())
+        points = defaultCustomPoints();
+
+    EFXPatternDialog dialog(points, this);
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+
+    m_efx->setCustomPoints(dialog.points());
+    m_algorithmCombo->setCurrentIndex(EFX::Custom);
+    slotAlgorithmSelected(EFX::Custom);
 }
 
 void EFXEditor::slotWidthSpinChanged(int value)

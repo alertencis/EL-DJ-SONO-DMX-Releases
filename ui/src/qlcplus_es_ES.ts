@@ -5,9 +5,9 @@
     <name>AboutBox</name>
     <message>
         <location filename="aboutbox.ui" line="33"/>
-        <source>About Q Light Controller Plus</source>
+        <source>About EL DJ Sono DMX</source>
         <oldsource>About Q Light Controller</oldsource>
-        <translation>Acerca Q Light Controller Plus</translation>
+        <translation>Acerca EL DJ Sono DMX</translation>
     </message>
     <message>
         <location filename="aboutbox.ui" line="275"/>
@@ -551,9 +551,9 @@
     </message>
     <message>
         <location filename="app.cpp" line="465"/>
-        <source>Starting Q Light Controller Plus</source>
+        <source>Starting EL DJ Sono DMX</source>
         <oldsource>Starting Q Light Controller</oldsource>
-        <translation>Iniciando Q Light Controller Plus</translation>
+        <translation>Iniciando EL DJ Sono DMX</translation>
     </message>
     <message>
         <location filename="app.cpp" line="552"/>
@@ -650,9 +650,9 @@ Really stop them and switch back to Design mode?</source>
     </message>
     <message>
         <location filename="app.cpp" line="765"/>
-        <source>&amp;About QLC+</source>
+        <source>&amp;About EL DJ Sono DMX</source>
         <oldsource>&amp;About QLC</oldsource>
-        <translation>Acerca &amp;QLC+</translation>
+        <translation>Acerca &amp;EL DJ Sono DMX</translation>
     </message>
     <message>
         <location filename="app.cpp" line="287"/>
@@ -741,8 +741,8 @@ Really stop them and switch back to Design mode?</source>
     </message>
     <message>
         <location filename="app.cpp" line="770"/>
-        <source>Quit QLC+</source>
-        <translation>Salir de QLC+</translation>
+        <source>Quit EL DJ Sono DMX</source>
+        <translation>Salir de EL DJ Sono DMX</translation>
     </message>
     <message>
         <location filename="app.cpp" line="778"/>
@@ -1764,8 +1764,8 @@ El archivo seleccionado ha sido movido o borrado.</translation>
     <name>DebugBox</name>
     <message>
         <location filename="debugbox.ui" line="39"/>
-        <source>QLC+ debug window</source>
-        <translation>Ventana de depuración QLC+</translation>
+        <source>EL DJ Sono DMX debug window</source>
+        <translation>Ventana de depuración EL DJ Sono DMX</translation>
     </message>
 </context>
 <context>
@@ -2963,8 +2963,8 @@ El archivo seleccionado ha sido movido o borrado.</translation>
     </message>
     <message>
         <location filename="functionmanager.cpp" line="457"/>
-        <source>This audio file cannot be played with QLC+. Sorry.</source>
-        <translation>Este archivo de audio no puede ser reproducido con QLC+. Mil disculpas.</translation>
+        <source>This audio file cannot be played with EL DJ Sono DMX. Sorry.</source>
+        <translation>Este archivo de audio no puede ser reproducido con EL DJ Sono DMX. Mil disculpas.</translation>
     </message>
     <message>
         <location filename="functionmanager.cpp" line="477"/>
@@ -2983,8 +2983,8 @@ El archivo seleccionado ha sido movido o borrado.</translation>
     </message>
     <message>
         <location filename="functionmanager.cpp" line="510"/>
-        <source>This video file cannot be played with QLC+. Sorry.</source>
-        <translation>Este archivo de video no puede ser reproducido con QLC+. Mil disculpas.</translation>
+        <source>This video file cannot be played with EL DJ Sono DMX. Sorry.</source>
+        <translation>Este archivo de video no puede ser reproducido con EL DJ Sono DMX. Mil disculpas.</translation>
     </message>
     <message>
         <location filename="functionmanager.cpp" line="583"/>
@@ -3154,9 +3154,9 @@ hr { height: 1px; border-width: 0; }
 li.unchecked::marker { content: &quot;\2610&quot;; }
 li.checked::marker { content: &quot;\2612&quot;; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Welcome to the QLC+ wizard!&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Welcome to the EL DJ Sono DMX wizard!&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;This is a guided procedure that will allow you to start using QLC+ in a few minutes.&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;This is a guided procedure that will allow you to start using EL DJ Sono DMX in a few minutes.&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;It basically consists in three simple steps:&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;1- add fixtures&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;2- select capabilities to create functions&lt;/p&gt;
@@ -3172,7 +3172,7 @@ li.checked::marker { contenido: &quot;\2612&quot;; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; fuente-family:&apos;Sans Serif&apos;; fuente-size:9pt; fuente-weight:400; fuente-style:normal;&quot;&gt;
 &lt;p style=&quot;margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; fuente-weight:600;&quot;&gt;Bienvenido al asistente QLC
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=&quot;margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Este es un procedimiento guiado que le permitirá empezar a utilizar QLC+ en unos minutos.&lt;/p&gt;
+&lt;p style=&quot;margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Este es un procedimiento guiado que le permitirá empezar a utilizar EL DJ Sono DMX en unos minutos.&lt;/p&gt;
 &lt;p style=&quot;margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Básicamente consta de tres sencillos pasos:&lt;/p&gt;
 &lt;p style=&quot;margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;1- añade fixturas&lt;/p&gt;
 &lt;p style=&quot;margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;2- selecciona capacidades para crear funciones&lt;/p&gt;
@@ -3278,9 +3278,9 @@ li.checked::marker { contenido: &quot;\2612&quot;; }
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Welcome to the QLC+ wizard!&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Welcome to the EL DJ Sono DMX wizard!&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;This is a guided procedure that will allow you to start using QLC+ in a few minutes.&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;This is a guided procedure that will allow you to start using EL DJ Sono DMX in a few minutes.&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;It basically consists in three simple steps:&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;1- add fixtures&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;2- select capabilities to create functions&lt;/p&gt;
@@ -3291,9 +3291,9 @@ p, li { white-space: pre-wrap; }
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Sans Serif&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;¡Bienvenido al Asistente de QLC+!&lt;/span&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;¡Bienvenido al Asistente de EL DJ Sono DMX!&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Esta es una quía que le permitirá empezar a usar QLC+ en unos pocos minutos.&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Esta es una quía que le permitirá empezar a usar EL DJ Sono DMX en unos pocos minutos.&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Básicamente consiste en tres simples pasos:&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;1- añadir fixtures&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;2- elegir capacidades para crear funciones&lt;/p&gt;
@@ -5745,8 +5745,8 @@ Duración: %3
     </message>
     <message>
         <location filename="showmanager/showmanager.cpp" line="919"/>
-        <source>This audio file cannot be played with QLC+. Sorry.</source>
-        <translation>Este archivo de audio no puede ser rerpoducido con QLC+. Mil disculpas.</translation>
+        <source>This audio file cannot be played with EL DJ Sono DMX. Sorry.</source>
+        <translation>Este archivo de audio no puede ser rerpoducido con EL DJ Sono DMX. Mil disculpas.</translation>
     </message>
     <message>
         <location filename="showmanager/showmanager.cpp" line="942"/>
@@ -5765,8 +5765,8 @@ Duración: %3
     </message>
     <message>
         <location filename="showmanager/showmanager.cpp" line="977"/>
-        <source>This video file cannot be played with QLC+. Sorry.</source>
-        <translation>Este archivo de video no puede ser rerpoducido con QLC+. Mil disculpas.</translation>
+        <source>This video file cannot be played with EL DJ Sono DMX. Sorry.</source>
+        <translation>Este archivo de video no puede ser rerpoducido con EL DJ Sono DMX. Mil disculpas.</translation>
     </message>
     <message>
         <location filename="showmanager/showmanager.cpp" line="1019"/>

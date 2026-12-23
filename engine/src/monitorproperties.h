@@ -27,6 +27,9 @@
 #include <QSize>
 #include <QMap>
 
+#include <QPointF>
+#include <QSize>
+
 class QXmlStreamReader;
 class QXmlStreamWriter;
 
@@ -119,6 +122,10 @@ public:
     void setPointOfView(PointOfView pov);
     inline PointOfView pointOfView() const { return m_pointOfView; }
 
+    /** Get/Set the size of the grid as seen from the current point of view */
+    QSize gridSize2D() const;
+    void setGridSize2D(QSize size);
+
     /** Get/Set the type of stage to render in the 3D preview */
     inline void setStageType(StageType type) { m_stageType = type; }
     inline StageType stageType() const { return m_stageType; }
@@ -175,6 +182,14 @@ public:
     /** Get/Set the rotation of a Fixture with with the given $fid, $head and $linked index */
     void setFixtureRotation(quint32 fid, quint16 head, quint16 linked, QVector3D degrees);
     QVector3D fixtureRotation(quint32 fid, quint16 head, quint16 linked) const;
+
+    /** Get/Set the position (in millimeters, from the top-left corner) and the rotation (0-359)
+     *  of a Fixture as seen from the current point of view. What cannot be seen from
+     *  there (e.g. the height from the top) is left untouched */
+    QPointF fixturePosition2D(quint32 fid) const;
+    void setFixturePosition2D(quint32 fid, QPointF pos);
+    int fixtureRotation2D(quint32 fid) const;
+    void setFixtureRotation2D(quint32 fid, int degrees);
 
     /** Get/Set the color of a gel used to render a Fixture with with the given $fid, $head and $linked index */
     void setFixtureGelColor(quint32 fid, quint16 head, quint16 linked, QColor col);

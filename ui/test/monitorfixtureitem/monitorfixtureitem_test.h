@@ -35,6 +35,10 @@ private slots:
     void computeAlpha();
     void computeAlpha_data();
 
+    void gobo();
+    void chooseView();
+    void view3D();
+
 private:
     Doc* m_doc;
 };

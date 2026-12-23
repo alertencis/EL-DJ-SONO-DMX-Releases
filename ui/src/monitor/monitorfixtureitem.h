@@ -34,6 +34,13 @@ struct FixtureHead
     QGraphicsEllipseItem *m_item;
     QGraphicsEllipseItem *m_back;
 
+    //! the gobo picture, drawn over the head color. NULL if the head has no gobos
+    QGraphicsEllipseItem *m_gobo;
+    QString m_goboFile;
+
+    //! cached gobo channels (channel indices)
+    QList <quint32> m_goboChannels;
+
     //! cached rgb channels (channel indices)
     QList <quint32> m_rgb;
 
@@ -136,6 +143,15 @@ private:
     void computePanPosition(FixtureHead *h, uchar value);
 
     QColor computeColor(const FixtureHead *head, const QByteArray & values);
+    /** Return the path of the gobo picture to display, or an empty string */
+    QString computeGobo(const FixtureHead *head, const QByteArray & values) const;
+
+    /** Draw the picture of the current gobo at the size of the head */
+    void updateGoboPicture(FixtureHead *head);
+
+    /** Set the color of a head. A transparent color hides the gobo too */
+    void setHeadColor(FixtureHead *head, const QColor& color);
+
     uchar computeAlpha(const FixtureHead *head, const QByteArray & values);
     FixtureHead::ShutterState computeShutter(const FixtureHead *head, const QByteArray & values);
 

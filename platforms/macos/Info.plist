@@ -21,7 +21,7 @@
 	<string>qlcplus-launcher</string>
 
 	<key>CFBundleName</key>
-	<string>Q Light Controller Plus</string>
+	<string>EL DJ Sono DMX</string>
 
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
@@ -41,7 +41,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>qlcplus.icns</string>
 			<key>CFBundleTypeName</key>
-			<string>QLC+ Workspace</string>
+			<string>EL DJ Sono DMX Workspace</string>
 			<key>CFBundleTypeExtensions</key>
 			<array>
 				<string>qxw</string>
@@ -53,7 +53,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>qlcplus.icns</string>
 			<key>CFBundleTypeName</key>
-			<string>QLC+ Fixture Definition</string>
+			<string>EL DJ Sono DMX Fixture Definition</string>
 			<key>CFBundleTypeExtensions</key>
 			<array>
 				<string>qxf</string>

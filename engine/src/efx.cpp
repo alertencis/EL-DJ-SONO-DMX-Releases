@@ -126,6 +126,7 @@ bool EFX::copyFrom(const Function* function)
     m_xPhase = efx->m_xPhase;
     m_yPhase = efx->m_yPhase;
 
+    setCustomPoints(efx->customPoints());
     m_algorithm = efx->m_algorithm;
 
     return Function::copyFrom(function);
@@ -162,7 +163,7 @@ void EFX::setAlgorithm(EFX::Algorithm algo)
     if (algo == m_algorithm)
         return;
 
-    if (algo >= EFX::Circle && algo <= EFX::Lissajous)
+    if (algo >= EFX::Circle && algo <= EFX::Custom)
         m_algorithm = algo;
     else
         m_algorithm = EFX::Circle;
@@ -183,6 +184,12 @@ QStringList EFX::algorithmList()
 	list << algorithmToString(EFX::SquareTrue);
     list << algorithmToString(EFX::Leaf);
     list << algorithmToString(EFX::Lissajous);
+    list << algorithmToString(EFX::Triangle);
+    list << algorithmToString(EFX::Star);
+    list << algorithmToString(EFX::Spiral);
+    list << algorithmToString(EFX::Wave);
+    list << algorithmToString(EFX::Heart);
+    list << algorithmToString(EFX::Custom);
     return list;
 }
 
@@ -211,6 +218,18 @@ QString EFX::algorithmToString(EFX::Algorithm algo)
             return QString(KXMLQLCEFXLeafAlgorithmName);
         case EFX::Lissajous:
             return QString(KXMLQLCEFXLissajousAlgorithmName);
+        case EFX::Triangle:
+            return QString(KXMLQLCEFXTriangleAlgorithmName);
+        case EFX::Star:
+            return QString(KXMLQLCEFXStarAlgorithmName);
+        case EFX::Spiral:
+            return QString(KXMLQLCEFXSpiralAlgorithmName);
+        case EFX::Wave:
+            return QString(KXMLQLCEFXWaveAlgorithmName);
+        case EFX::Heart:
+            return QString(KXMLQLCEFXHeartAlgorithmName);
+        case EFX::Custom:
+            return QString(KXMLQLCEFXCustomAlgorithmName);
     }
 }
 
@@ -234,6 +253,18 @@ EFX::Algorithm EFX::stringToAlgorithm(const QString& str)
         return EFX::Leaf;
     else if (str == QString(KXMLQLCEFXLissajousAlgorithmName))
         return EFX::Lissajous;
+    else if (str == QString(KXMLQLCEFXTriangleAlgorithmName))
+        return EFX::Triangle;
+    else if (str == QString(KXMLQLCEFXStarAlgorithmName))
+        return EFX::Star;
+    else if (str == QString(KXMLQLCEFXSpiralAlgorithmName))
+        return EFX::Spiral;
+    else if (str == QString(KXMLQLCEFXWaveAlgorithmName))
+        return EFX::Wave;
+    else if (str == QString(KXMLQLCEFXHeartAlgorithmName))
+        return EFX::Heart;
+    else if (str == QString(KXMLQLCEFXCustomAlgorithmName))
+        return EFX::Custom;
     else
         return EFX::Circle;
 }
@@ -331,10 +362,73 @@ float EFX::calculateDirection(Function::Direction direction, float iterator) con
 	case SquareTrue:
     case Leaf:
     case Lissajous:
+    case Triangle:
+    case Star:
+    case Spiral:
+    case Wave:
+    case Heart:
+    case Custom:
         return (M_PI * 2.0) - iterator;
     case Line:
         return (iterator > M_PI) ? (iterator - M_PI) : (iterator + M_PI);
     }
+}
+
+/** Get the point of a closed path at the given position (0.0 - 1.0),
+ *  moving at a constant speed whatever the length of the segments is */
+static QPointF pointOnPath(const QPolygonF &path, qreal position)
+{
+    if (path.isEmpty())
+        return QPointF(0, 0);
+
+    qreal length = 0;
+    for (int i = 0; i < path.size(); i++)
+        length += QLineF(path.at(i), path.at((i + 1) % path.size())).length();
+
+    qreal distance = qBound(qreal(0), position, qreal(1)) * length;
+    for (int i = 0; i < path.size(); i++)
+    {
+        const QLineF segment(path.at(i), path.at((i + 1) % path.size()));
+        const qreal segmentLength = segment.length();
+        if (segmentLength > 0 && distance <= segmentLength)
+            return segment.pointAt(distance / segmentLength);
+        distance -= segmentLength;
+    }
+
+    return path.first();
+}
+
+static QPolygonF starPath()
+{
+    QPolygonF path;
+    for (int i = 0; i < 10; i++)
+    {
+        const qreal radius = i % 2 ? 0.4 : 1.0;
+        path << QPointF(radius * sin(i * M_PI / 5), -radius * cos(i * M_PI / 5));
+    }
+    return path;
+}
+
+void EFX::setCustomPoints(const QPolygonF& points)
+{
+    QPolygonF bounded;
+    for (const QPointF &pt : points)
+        bounded << QPointF(qBound(-1.0, pt.x(), 1.0), qBound(-1.0, pt.y(), 1.0));
+
+    {
+        QMutexLocker locker(&m_customPointsMutex);
+        if (bounded == m_customPoints)
+            return;
+        m_customPoints = bounded;
+    }
+
+    emit changed(this->id());
+}
+
+QPolygonF EFX::customPoints() const
+{
+    QMutexLocker locker(&m_customPointsMutex);
+    return m_customPoints;
 }
 
 // this function should map from 0..M_PI * 2 -> -1..1
@@ -422,6 +516,42 @@ void EFX::calculatePoint(float iterator, float *x, float *y) const
     case Leaf:
         *x = pow(cos(iterator + M_PI_2), 5);
         *y = cos(iterator);
+        break;
+
+    case Triangle:
+    case Star:
+    case Custom:
+        {
+            static const QPolygonF triangle({ QPointF(0, -1), QPointF(1, 1), QPointF(-1, 1) });
+            static const QPolygonF star = starPath();
+            const QPointF pt = pointOnPath(algorithm() == Triangle ? triangle :
+                                           algorithm() == Star ? star : customPoints(),
+                                           iterator / (M_PI * 2.0));
+            *x = pt.x();
+            *y = pt.y();
+        }
+        break;
+
+    case Spiral:
+        {
+            // from the center to the outside in 3 turns, then back on the same path
+            const float radius = 1.0 - fabs(iterator / M_PI - 1.0);
+            *x = radius * cos(radius * M_PI * 6.0);
+            *y = radius * sin(radius * M_PI * 6.0);
+        }
+        break;
+
+    case Wave:
+        // from left to right, then back on the same path
+        *x = -cos(iterator);
+        *y = sin(*x * M_PI * 2.0);
+        break;
+
+    case Heart:
+        *x = pow(sin(iterator), 3);
+        // the curve goes from -17 to 12: center it and scale it to -1..1
+        *y = -(13 * cos(iterator) - 5 * cos(2 * iterator) - 2 * cos(3 * iterator)
+               - cos(4 * iterator) + 2.5) / 14.5;
         break;
 
     case Lissajous:
@@ -860,6 +990,15 @@ bool EFX::saveXML(QXmlStreamWriter *doc) const
 
     /* Algorithm */
     doc->writeTextElement(KXMLQLCEFXAlgorithm, algorithmToString(algorithm()));
+    /* Custom pattern */
+    const QPolygonF points = customPoints();
+    if (points.isEmpty() == false)
+    {
+        QStringList list;
+        for (const QPointF &pt : points)
+            list << QString("%1,%2").arg(pt.x(), 0, 'g', 4).arg(pt.y(), 0, 'g', 4);
+        doc->writeTextElement(KXMLQLCEFXCustomPoints, list.join(' '));
+    }
     /* Width */
     doc->writeTextElement(KXMLQLCEFXWidth, QString::number(width()));
     /* Height */
@@ -962,6 +1101,23 @@ bool EFX::loadXML(QXmlStreamReader &root)
         {
             /* Algorithm */
             setAlgorithm(stringToAlgorithm(root.readElementText()));
+        }
+        else if (root.name() == KXMLQLCEFXCustomPoints)
+        {
+            /* Custom pattern */
+            QPolygonF points;
+            const QStringList list = root.readElementText().split(' ');
+            for (const QString &str : list)
+            {
+                const QStringList xy = str.split(',');
+                bool xOk = false, yOk = false;
+                const QPointF pt(xy.value(0).toDouble(&xOk), xy.value(1).toDouble(&yOk));
+                if (xOk && yOk && qIsFinite(pt.x()) && qIsFinite(pt.y()))
+                    points << pt;
+                else
+                    qWarning() << "Invalid EFX custom point:" << str;
+            }
+            setCustomPoints(points);
         }
         else if (root.name() == KXMLQLCFunctionDirection)
         {

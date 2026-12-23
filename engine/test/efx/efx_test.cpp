@@ -102,7 +102,7 @@ void EFX_Test::initial()
 void EFX_Test::algorithmNames()
 {
     QStringList list = EFX::algorithmList();
-    QCOMPARE(list.size(), 10);
+    QCOMPARE(list.size(), 16);
     QVERIFY(list.contains("Circle"));
     QVERIFY(list.contains("Eight"));
     QVERIFY(list.contains("Line"));
@@ -161,6 +161,101 @@ void EFX_Test::stringToAlgorithm()
     QCOMPARE(EFX::stringToAlgorithm("Leaf"), EFX::Leaf);
     QCOMPARE(EFX::stringToAlgorithm("Lissajous"), EFX::Lissajous);
     QCOMPARE(EFX::stringToAlgorithm("Foobar"), EFX::Circle);
+
+    // The UI uses the position in the list as algorithm
+    const QStringList list = EFX::algorithmList();
+    QCOMPARE(list.size(), int(EFX::Custom) + 1);
+    for (int i = 0; i < list.size(); i++)
+        QCOMPARE(EFX::stringToAlgorithm(list.at(i)), EFX::Algorithm(i));
+}
+
+void EFX_Test::newPatterns()
+{
+    EFX e(m_doc);
+    e.setCustomPoints(QPolygonF({ QPointF(-1, -1), QPointF(1, 0), QPointF(0, 1) }));
+
+    for (int algo = EFX::Triangle; algo <= EFX::Custom; algo++)
+    {
+        e.setAlgorithm(EFX::Algorithm(algo));
+        for (int dir = 0; dir < 2; dir++)
+        {
+            float px, py, x, y;
+            float minX = 1000, maxX = -1000, minY = 1000, maxY = -1000;
+            const Function::Direction direction = dir ? Function::Backward : Function::Forward;
+            e.calculatePoint(direction, 0, 0, &px, &py);
+            for (int i = 1; i <= 1000; i++)
+            {
+                e.calculatePoint(direction, 0, M_PI * 2.0 * i / 1000, &x, &y);
+                // no jumps, not even when the pattern restarts
+                QVERIFY2(QLineF(px, py, x, y).length() < 6, qPrintable(EFX::algorithmToString(e.algorithm())));
+                minX = qMin(minX, x); maxX = qMax(maxX, x);
+                minY = qMin(minY, y); maxY = qMax(maxY, y);
+                px = x; py = y;
+            }
+            QVERIFY(minX >= -0.01 && maxX <= 254.01 && minY >= -0.01 && maxY <= 254.01);
+            QVERIFY(maxX - minX > 200 && maxY - minY > 200);
+        }
+    }
+}
+
+void EFX_Test::customPattern()
+{
+    EFX e(m_doc);
+    e.setAlgorithm(EFX::Custom);
+    float x = 0, y = 0;
+
+    // no points: stay in the center
+    e.calculatePoint(Function::Forward, 0, 1, &x, &y);
+    QCOMPARE(x, 127.0f);
+    QCOMPARE(y, 127.0f);
+
+    // out of range values are limited
+    e.setCustomPoints(QPolygonF({ QPointF(-5, 0), QPointF(0, 0), QPointF(1, 0) }));
+    QCOMPARE(e.customPoints().first(), QPointF(-1, 0));
+
+    // constant speed: a quarter of the time is a quarter of the path
+    e.calculatePoint(Function::Forward, 0, M_PI / 2, &x, &y);
+    QVERIFY(qAbs(x - 127) < 0.01);
+    e.calculatePoint(Function::Forward, 0, M_PI, &x, &y);
+    QVERIFY(qAbs(x - 254) < 0.01);
+
+    // points on the same place must not cause a division by zero
+    e.setCustomPoints(QPolygonF({ QPointF(1, 1), QPointF(1, 1) }));
+    e.calculatePoint(Function::Forward, 0, 1, &x, &y);
+    QCOMPARE(x, 254.0f);
+
+    EFX copy(m_doc);
+    QVERIFY(copy.copyFrom(&e));
+    QCOMPARE(copy.algorithm(), EFX::Custom);
+    QCOMPARE(copy.customPoints(), e.customPoints());
+}
+
+void EFX_Test::customPatternXML()
+{
+    EFX e(m_doc);
+    e.setAlgorithm(EFX::Custom);
+    e.setCustomPoints(QPolygonF({ QPointF(-0.25, 1), QPointF(0.123, -0.5), QPointF(1, 0) }));
+
+    QBuffer buffer;
+    buffer.open(QIODevice::ReadWrite | QIODevice::Text);
+    QXmlStreamWriter writer(&buffer);
+    QVERIFY(e.saveXML(&writer));
+
+    buffer.seek(0);
+    QXmlStreamReader reader(&buffer);
+    reader.readNextStartElement();
+    EFX loaded(m_doc);
+    QVERIFY(loaded.loadXML(reader));
+    QCOMPARE(loaded.algorithm(), EFX::Custom);
+    QCOMPARE(loaded.customPoints(), e.customPoints());
+
+    // invalid points are skipped
+    QXmlStreamReader broken(QString("<Function Type=\"EFX\"><Algorithm>Custom</Algorithm>"
+                                    "<CustomPoints>0,1 foo 1 nan,0 1,1</CustomPoints></Function>"));
+    broken.readNextStartElement();
+    EFX other(m_doc);
+    QVERIFY(other.loadXML(broken));
+    QCOMPARE(other.customPoints(), QPolygonF({ QPointF(0, 1), QPointF(1, 1) }));
 }
 
 void EFX_Test::width()

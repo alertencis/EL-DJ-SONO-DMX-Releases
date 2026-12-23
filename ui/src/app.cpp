@@ -134,7 +134,8 @@ App::App()
 {
     QCoreApplication::setOrganizationName("qlcplus");
     QCoreApplication::setOrganizationDomain("qlcplus.org");
-    QCoreApplication::setApplicationName(APPNAME);
+    // Name of QLC+, unchanged to keep the settings already saved on the computer
+    QCoreApplication::setApplicationName("Q Light Controller Plus");
 }
 
 App::~App()
@@ -762,12 +763,12 @@ void App::initActions()
     m_helpIndexAction->setShortcut(QKeySequence("SHIFT+F1"));
     connect(m_helpIndexAction, SIGNAL(triggered(bool)), this, SLOT(slotHelpIndex()));
 
-    m_helpAboutAction = new QAction(QIcon(":/qlcplus.png"), tr("&About QLC+"), this);
+    m_helpAboutAction = new QAction(QIcon(":/qlcplus.png"), tr("&About EL DJ Sono DMX"), this);
     connect(m_helpAboutAction, SIGNAL(triggered(bool)), this, SLOT(slotHelpAbout()));
 
     if (QLCFile::hasWindowManager() == false)
     {
-        m_quitAction = new QAction(QIcon(":/exit.png"), tr("Quit QLC+"), this);
+        m_quitAction = new QAction(QIcon(":/exit.png"), tr("Quit EL DJ Sono DMX"), this);
         m_quitAction->setShortcut(QKeySequence("CTRL+ALT+Backspace"));
         connect(m_quitAction, SIGNAL(triggered(bool)), this, SLOT(close()));
     }

@@ -454,7 +454,7 @@ void FunctionManager::slotAddAudio()
         Audio *audio = qobject_cast<Audio*> (f);
         if (audio->setSourceFileName(fn) == false)
         {
-            QMessageBox::warning(this, tr("Unsupported audio file"), tr("This audio file cannot be played with QLC+. Sorry."));
+            QMessageBox::warning(this, tr("Unsupported audio file"), tr("This audio file cannot be played with EL DJ Sono DMX. Sorry."));
             return;
         }
         if (m_doc->addFunction(f) == true)
@@ -507,7 +507,7 @@ void FunctionManager::slotAddVideo()
         Video *video = qobject_cast<Video*> (f);
         if (video->setSourceUrl(fn) == false)
         {
-            QMessageBox::warning(this, tr("Unsupported video file"), tr("This video file cannot be played with QLC+. Sorry."));
+            QMessageBox::warning(this, tr("Unsupported video file"), tr("This video file cannot be played with EL DJ Sono DMX. Sorry."));
             return;
         }
         if (m_doc->addFunction(f) == true)

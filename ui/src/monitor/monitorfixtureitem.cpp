@@ -20,6 +20,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QApplication>
 #include <QPainter>
+#include <QIcon>
 #include <qmath.h>
 #include <QCursor>
 #include <QDebug>
@@ -97,6 +98,28 @@ MonitorFixtureItem::MonitorFixtureItem(Doc *doc, quint32 fid)
         else
         {
             fxiItem->m_back = NULL;
+        }
+
+        fxiItem->m_gobo = NULL;
+        if (fxi->fixtureMode() != NULL)
+        {
+            for (quint32 ch = 0; ch < fxi->channels(); ch++)
+            {
+                const QLCChannel *channel = fxi->channel(ch);
+                if (channel == NULL || channel->group() != QLCChannel::Gobo)
+                    continue;
+
+                // a gobo wheel that doesn't belong to a specific head is common to all of them
+                const int owner = fxi->fixtureMode()->headForChannel(ch);
+                if (owner == -1 || owner == i)
+                    fxiItem->m_goboChannels << ch;
+            }
+        }
+        if (fxiItem->m_goboChannels.isEmpty() == false)
+        {
+            fxiItem->m_gobo = new QGraphicsEllipseItem(this);
+            fxiItem->m_gobo->setPen(QPen(Qt::NoPen));
+            fxiItem->m_gobo->setZValue(3);
         }
 
         fxiItem->m_panChannel = head.channelNumber(QLCChannel::Pan, QLCChannel::MSB);
@@ -326,6 +349,7 @@ void MonitorFixtureItem::setSize(QSize size)
                 }
 
                 head->setZValue(2);
+                updateGoboPicture(h);
                 QGraphicsEllipseItem *back = m_heads.at(index)->m_back;
                 if (back != NULL)
                 {
@@ -381,6 +405,64 @@ QColor MonitorFixtureItem::computeColor(const FixtureHead *head, const QByteArra
 
     return QColor(255,255,255);
 }
+
+QString MonitorFixtureItem::computeGobo(const FixtureHead *head, const QByteArray & values) const
+{
+    const Fixture *fxi = m_doc->fixture(m_fid);
+    if (fxi == NULL)
+        return QString();
+
+    foreach (quint32 c, head->m_goboChannels)
+    {
+        const QLCChannel *channel = fxi->channel(c);
+        if (channel == NULL)
+            continue;
+
+        const QLCCapability *cap = channel->searchCapability(static_cast<uchar>(values.at(c)));
+        if (cap == NULL || (cap->preset() != QLCCapability::GoboMacro &&
+                            cap->preset() != QLCCapability::GoboShakeMacro))
+            continue;
+
+        // with several wheels, show the first one which is not open
+        const QString file = cap->resource(0).toString();
+        if (file.isEmpty() == false && file.endsWith("open.svg") == false)
+            return file;
+    }
+
+    return QString();
+}
+
+void MonitorFixtureItem::updateGoboPicture(FixtureHead *head)
+{
+    if (head->m_gobo == NULL)
+        return;
+
+    const QRectF rect = head->m_item->rect();
+    head->m_gobo->setRect(rect);
+
+    QBrush brush(Qt::NoBrush);
+    if (head->m_goboFile.isEmpty() == false && rect.width() >= 1)
+    {
+        const int side = qCeil(rect.width());
+        const QPixmap picture = QIcon(head->m_goboFile).pixmap(QSize(side, side));
+        if (picture.isNull() == false)
+        {
+            // do not rely on the size of the picture: small ones are not enlarged by QIcon
+            brush = QBrush(picture);
+            brush.setTransform(QTransform::fromTranslate(rect.x(), rect.y())
+                               .scale(rect.width() / picture.width(), rect.height() / picture.height()));
+        }
+    }
+    head->m_gobo->setBrush(brush);
+}
+
+void MonitorFixtureItem::setHeadColor(FixtureHead *head, const QColor& color)
+{
+    head->m_item->setBrush(QBrush(color));
+    if (head->m_gobo != NULL)
+        head->m_gobo->setVisible(color.alpha() > 0);
+}
+
 uchar MonitorFixtureItem::computeAlpha(const FixtureHead *head, const QByteArray & values)
 {
     // postpone division as late as possible to improve accuracy
@@ -477,7 +559,14 @@ void MonitorFixtureItem::slotUpdateValues()
             head->m_strobeTimer->stop();
         }
 
-        head->m_item->setBrush(QBrush(col));
+        setHeadColor(head, col);
+
+        const QString gobo = computeGobo(head, fxValues);
+        if (gobo != head->m_goboFile)
+        {
+            head->m_goboFile = gobo;
+            updateGoboPicture(head);
+        }
 
         if (head->m_panChannel != UINT_MAX /*QLCChannel::invalid()*/)
         {
@@ -512,7 +601,7 @@ void MonitorFixtureItem::slotStrobeTimer()
         col.setAlpha(head->m_dimmerValue);
         if (head->m_strobePhase != 0)
             col.setAlpha(0);
-        head->m_item->setBrush(QBrush(col));
+        setHeadColor(head, col);
         update();
         return;
     }

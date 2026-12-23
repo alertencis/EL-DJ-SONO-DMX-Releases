@@ -24,6 +24,7 @@
 #include <QScrollArea>
 #include <QSpacerItem>
 #include <QByteArray>
+#include <QMessageBox>
 #include <QComboBox>
 #include <QSplitter>
 #include <QSettings>
@@ -39,6 +40,7 @@
 #include "monitorfixturepropertieseditor.h"
 #include "monitorbackgroundselection.h"
 #include "monitorgraphicsview.h"
+#include "monitor3dview.h"
 #include "fixtureselection.h"
 #include "monitorfixture.h"
 #include "monitorlayout.h"
@@ -74,7 +76,9 @@ Monitor::Monitor(QWidget* parent, Doc* doc, Qt::WindowFlags f)
     , m_gridWSpin(NULL)
     , m_gridHSpin(NULL)
     , m_unitsCombo(NULL)
+    , m_viewCombo(NULL)
     , m_labelsAction(NULL)
+    , m_view3D(NULL)
 {
     Q_ASSERT(doc != NULL);
 
@@ -169,6 +173,7 @@ void Monitor::showDMXView()
 {
     qDebug() << Q_FUNC_INFO;
 
+    close3DView();
     hideFixtureItemEditor();
 
     m_graphicsView->hide();
@@ -243,13 +248,14 @@ void Monitor::fillGraphicsView()
         m_unitsCombo->setCurrentIndex(1);
     }
 
-    m_gridWSpin->setValue(m_props->gridSize().x());
-    m_gridHSpin->setValue(m_props->gridSize().z());
+    m_viewCombo->setCurrentIndex(m_viewCombo->findData(m_props->pointOfView()));
+    m_gridWSpin->setValue(m_props->gridSize2D().width());
+    m_gridHSpin->setValue(m_props->gridSize2D().height());
     m_gridWSpin->blockSignals(false);
     m_gridHSpin->blockSignals(false);
     m_unitsCombo->blockSignals(false);
 
-    m_graphicsView->setGridSize(QSize(m_props->gridSize().x(), m_props->gridSize().z()));
+    m_graphicsView->setGridSize(m_props->gridSize2D());
     m_graphicsView->setBackgroundImage(m_props->commonBackgroundImage());
 
     foreach (quint32 fid, m_props->fixtureItemsID())
@@ -257,10 +263,10 @@ void Monitor::fillGraphicsView()
         if (m_doc->fixture(fid) != NULL)
         {
             PreviewItem item = m_props->fixtureItem(fid, 0, 0);
-            m_graphicsView->addFixture(fid, QPointF(item.m_position.x(), item.m_position.y()));
+            m_graphicsView->addFixture(fid, m_props->fixturePosition2D(fid));
             qDebug() << "Gel color:" << item.m_color;
             m_graphicsView->setFixtureGelColor(fid, item.m_color);
-            m_graphicsView->setFixtureRotation(fid, item.m_rotation.y());
+            m_graphicsView->setFixtureRotation(fid, m_props->fixtureRotation2D(fid));
         }
     }
 
@@ -271,6 +277,7 @@ void Monitor::showGraphicsView()
 {
     qDebug() << Q_FUNC_INFO;
 
+    close3DView();
     m_DMXToolBar->hide();
     m_scrollArea->hide();
 
@@ -376,6 +383,7 @@ void Monitor::initDMXToolbar()
     layout()->setMenuBar(m_DMXToolBar);
 
     action = m_DMXToolBar->addAction(tr("2D View"));
+    m_DMXToolBar->addAction(tr("3D View"), this, SLOT(slotShow3DView()));
     m_DMXToolBar->addSeparator();
     action->setData(MonitorProperties::Graphics);
     connect(action, SIGNAL(triggered(bool)),
@@ -487,20 +495,36 @@ void Monitor::initGraphicsToolbar()
     layout()->setMenuBar(m_graphicsToolBar);
 
     action = m_graphicsToolBar->addAction(tr("DMX View"));
+    m_graphicsToolBar->addAction(tr("3D View"), this, SLOT(slotShow3DView()));
     m_graphicsToolBar->addSeparator();
     action->setData(MonitorProperties::DMX);
     connect(action, SIGNAL(triggered(bool)),
             this, SLOT(slotSwitchMode()));
 
+    m_viewCombo = new QComboBox();
+    m_viewCombo->addItem(tr("Top view"), MonitorProperties::TopView);
+    m_viewCombo->addItem(tr("Front view"), MonitorProperties::FrontView);
+    m_viewCombo->addItem(tr("Left side view"), MonitorProperties::LeftSideView);
+    m_viewCombo->addItem(tr("Right side view"), MonitorProperties::RightSideView);
+    m_viewCombo->setToolTip(tr("Choose from where the stage is seen"));
+    m_viewCombo->setAccessibleName(tr("Point of view"));
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+    m_viewCombo->setPlaceholderText(tr("Choose a view"));
+#endif
+    m_viewCombo->setCurrentIndex(m_viewCombo->findData(m_props->pointOfView()));
+    m_graphicsToolBar->addWidget(m_viewCombo);
+    connect(m_viewCombo, SIGNAL(activated(int)), this, SLOT(slotPointOfViewChanged(int)));
+    m_graphicsToolBar->addSeparator();
+
     QLabel *label = new QLabel(tr("Size"));
     label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     m_graphicsToolBar->addWidget(label);
 
-    QVector3D gridSize = m_props->gridSize();
+    const QSize gridSize = m_props->gridSize2D();
 
     m_gridWSpin = new QSpinBox();
     m_gridWSpin->setMinimum(1);
-    m_gridWSpin->setValue(gridSize.x());
+    m_gridWSpin->setValue(gridSize.width());
     m_graphicsToolBar->addWidget(m_gridWSpin);
     connect(m_gridWSpin, SIGNAL(valueChanged(int)),
             this, SLOT(slotGridWidthChanged(int)));
@@ -510,7 +534,7 @@ void Monitor::initGraphicsToolbar()
     m_graphicsToolBar->addWidget(xlabel);
     m_gridHSpin = new QSpinBox();
     m_gridHSpin->setMinimum(1);
-    m_gridHSpin->setValue(gridSize.z());
+    m_gridHSpin->setValue(gridSize.height());
     m_graphicsToolBar->addWidget(m_gridHSpin);
     connect(m_gridHSpin, SIGNAL(valueChanged(int)),
             this, SLOT(slotGridHeightChanged(int)));
@@ -646,6 +670,8 @@ void Monitor::slotFixtureChanged(quint32 fxi_id)
     m_monitorWidget->updateGeometry();
 
     m_graphicsView->updateFixture(fxi_id);
+    if (m_view3D != NULL)
+        m_view3D->refresh();
 }
 
 void Monitor::slotFixtureRemoved(quint32 fxi_id)
@@ -662,6 +688,8 @@ void Monitor::slotFixtureRemoved(quint32 fxi_id)
     }
 
     m_graphicsView->removeFixture(fxi_id);
+    if (m_view3D != NULL)
+        m_view3D->refresh();
 }
 
 void Monitor::slotUniverseSelected(int index)
@@ -685,20 +713,59 @@ void Monitor::slotUniverseSelected(int index)
  * Graphics View
  ********************************************************************/
 
-void Monitor::slotGridWidthChanged(int value)
+void Monitor::slotPointOfViewChanged(int index)
 {
-    Q_ASSERT(m_graphicsView != NULL);
+    const MonitorProperties::PointOfView pov =
+        MonitorProperties::PointOfView(m_viewCombo->itemData(index).toInt());
+    if (pov == m_props->pointOfView())
+        return;
 
-    m_graphicsView->setGridSize(QSize(value, m_gridHSpin->value()));
-    m_props->setGridSize(QVector3D(value, m_props->gridSize().y(), m_gridHSpin->value()));
+    if (m_props->pointOfView() == MonitorProperties::Undefined)
+    {
+        // The project has a flat layout: it becomes the chosen view
+        if (m_props->fixtureItemsID().isEmpty() == false &&
+            QMessageBox::question(this, tr("Choose a view"),
+                                  tr("Your current layout will become the \"%1\". "
+                                     "The other views will be built from it, and this cannot be undone.\n"
+                                     "Do you want to continue?").arg(m_viewCombo->itemText(index)),
+                                  QMessageBox::Yes, QMessageBox::No) != QMessageBox::Yes)
+        {
+            m_viewCombo->setCurrentIndex(-1);
+            return;
+        }
+
+        // keep the size of the current grid
+        const QVector3D size = m_props->gridSize();
+        if (pov == MonitorProperties::FrontView)
+            m_props->setGridSize(QVector3D(size.x(), size.z(), size.z()));
+        else if (pov != MonitorProperties::TopView)
+            m_props->setGridSize(QVector3D(size.x(), size.z(), size.x()));
+        m_doc->setModified();
+    }
+
+    m_props->setPointOfView(pov);
+    hideFixtureItemEditor();
+    fillGraphicsView();
 }
 
-void Monitor::slotGridHeightChanged(int value)
+void Monitor::updateGridSize()
 {
     Q_ASSERT(m_graphicsView != NULL);
 
-    m_graphicsView->setGridSize(QSize(m_gridWSpin->value(), value));
-    m_props->setGridSize(QVector3D(m_gridWSpin->value(), m_props->gridSize().y(), value));
+    // positions can be relative to the floor or to the right side
+    m_props->setGridSize2D(QSize(m_gridWSpin->value(), m_gridHSpin->value()));
+    hideFixtureItemEditor();
+    fillGraphicsView();
+}
+
+void Monitor::slotGridWidthChanged(int)
+{
+    updateGridSize();
+}
+
+void Monitor::slotGridHeightChanged(int)
+{
+    updateGridSize();
 }
 
 void Monitor::slotGridUnitsChanged(int index)
@@ -711,12 +778,9 @@ void Monitor::slotGridUnitsChanged(int index)
     if (var.isValid())
         units = MonitorProperties::GridUnits(var.toInt());
 
-    if (units == MonitorProperties::Meters)
-        m_graphicsView->setGridMetrics(1000.0);
-    else if (units == MonitorProperties::Feet)
-        m_graphicsView->setGridMetrics(304.8);
-
     m_props->setGridUnits(units);
+    hideFixtureItemEditor();
+    fillGraphicsView();
 }
 
 void Monitor::slotAddFixture()
@@ -735,8 +799,10 @@ void Monitor::slotAddFixture()
         while (it.hasNext() == true)
         {
             quint32 fid = it.next();
+            m_props->setFixturePosition(fid, 0, 0, m_props->pointOfView() == MonitorProperties::Undefined ?
+                                        QVector3D(0, 0, 0) : QVector3D(1000, 1000, 1000));
+            m_props->setFixturePosition2D(fid, QPointF(0, 0));
             m_graphicsView->addFixture(fid);
-            m_props->setFixturePosition(fid, 0, 0, QVector3D(0, 0, 0));
             m_props->setFixtureFlags(fid, 0, 0, 0);
             m_doc->setModified();
         }
@@ -784,7 +850,7 @@ void Monitor::slotFixtureMoved(quint32 fid, QPointF pos)
     Q_ASSERT(m_graphicsView != NULL);
 
     showFixtureItemEditor();
-    m_props->setFixturePosition(fid, 0, 0, QVector3D(pos.x(), pos.y(), 0));
+    m_props->setFixturePosition2D(fid, pos);
     m_doc->setModified();
 }
 
@@ -820,4 +886,69 @@ void Monitor::showFixtureItemEditor()
         m_splitter->widget(1)->show();
         m_fixtureItemEditor->show();
     }
+}
+
+/********************************************************************
+ * 3D View
+ ********************************************************************/
+
+void Monitor::slotShow3DView()
+{
+    if (m_props->pointOfView() == MonitorProperties::Undefined)
+    {
+        if (m_props->fixtureItemsID().isEmpty() == false)
+        {
+            // a flat layout has no height or no depth: only the user knows which one
+            QMessageBox::information(this, tr("Choose a view"),
+                                     tr("Before opening the 3D view, please choose in the 2D view "
+                                        "from where your layout is seen."));
+            m_props->setDisplayMode(MonitorProperties::Graphics);
+            showCurrentView();
+            return;
+        }
+        slotPointOfViewChanged(m_viewCombo->findData(MonitorProperties::TopView));
+    }
+
+    showGraphicsView(); // monitors all the universes
+    hideFixtureItemEditor();
+    m_graphicsToolBar->hide();
+    m_splitter->hide();
+
+    m_view3D = new Monitor3DView(m_doc, this);
+
+    QToolBar *toolBar = m_view3D->toolBar();
+    QAction *first = toolBar->actions().first();
+    QAction *dmxAction = new QAction(tr("DMX View"), toolBar);
+    dmxAction->setData(MonitorProperties::DMX);
+    connect(dmxAction, SIGNAL(triggered(bool)), this, SLOT(slotSwitchMode()));
+    QAction *graphicsAction = new QAction(tr("2D View"), toolBar);
+    graphicsAction->setData(MonitorProperties::Graphics);
+    connect(graphicsAction, SIGNAL(triggered(bool)), this, SLOT(slotSwitchMode()));
+    QAction *addAction = new QAction(QIcon(":/edit_add.png"), tr("Add fixture"), toolBar);
+    connect(addAction, SIGNAL(triggered(bool)), this, SLOT(slotAddFixture3D()));
+    toolBar->insertActions(first, QList<QAction*>() << dmxAction << graphicsAction);
+    toolBar->insertSeparator(first);
+    toolBar->insertAction(first, addAction);
+    toolBar->insertSeparator(first);
+
+    layout()->addWidget(m_view3D);
+}
+
+void Monitor::slotAddFixture3D()
+{
+    slotAddFixture();
+    m_view3D->refresh();
+}
+
+void Monitor::close3DView()
+{
+    if (m_view3D == NULL)
+        return;
+
+    // called from its own toolbar
+    m_view3D->hide();
+    m_view3D->deleteLater();
+    m_view3D = NULL;
+    m_splitter->show();
+    fillGraphicsView();
 }

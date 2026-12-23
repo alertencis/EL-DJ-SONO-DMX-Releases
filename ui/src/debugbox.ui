@@ -36,7 +36,7 @@
    <enum>Qt::NoContextMenu</enum>
   </property>
   <property name="windowTitle">
-   <string>QLC+ debug window</string>
+   <string>EL DJ Sono DMX debug window</string>
   </property>
   <property name="windowIcon">
    <iconset resource="qlcui.qrc">

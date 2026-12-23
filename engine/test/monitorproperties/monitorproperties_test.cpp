@@ -18,6 +18,9 @@
 */
 
 #include <QtTest>
+#include <QXmlStreamReader>
+#include <QXmlStreamWriter>
+#include "doc.h"
 #define private public
 #include "monitorproperties.h"
 #undef private
@@ -106,6 +109,102 @@ void MonitorProperties_Test::reset()
     QCOMPARE(mp.fixtureItemsID().count(), 0);
     QCOMPARE(mp.genericItemsID().count(), 0);
     QVERIFY(mp.commonBackgroundImage().isEmpty());
+}
+
+void MonitorProperties_Test::view2D()
+{
+    MonitorProperties mp;
+    mp.setGridSize(QVector3D(6, 4, 5));
+    mp.setPointOfView(MonitorProperties::TopView);
+    mp.setFixturePosition(1, 0, 0, QVector3D(1000, 3000, 2000));
+    mp.setFixtureRotation(1, 0, 0, QVector3D(10, 20, -90));
+
+    QCOMPARE(mp.gridSize2D(), QSize(6, 5));
+    QCOMPARE(mp.fixturePosition2D(1), QPointF(1000, 2000));
+    QCOMPARE(mp.fixtureRotation2D(1), 20);
+
+    mp.setPointOfView(MonitorProperties::FrontView);
+    QCOMPARE(mp.gridSize2D(), QSize(6, 4));
+    QCOMPARE(mp.fixturePosition2D(1), QPointF(1000, 1000));
+    QCOMPARE(mp.fixtureRotation2D(1), 270);
+
+    mp.setPointOfView(MonitorProperties::LeftSideView);
+    QCOMPARE(mp.gridSize2D(), QSize(5, 4));
+    QCOMPARE(mp.fixturePosition2D(1), QPointF(2000, 1000));
+    QCOMPARE(mp.fixtureRotation2D(1), 10);
+
+    mp.setPointOfView(MonitorProperties::RightSideView);
+    QCOMPARE(mp.fixturePosition2D(1), QPointF(3000, 1000));
+
+    // in every view: what is set is read back, and the hidden axis is kept
+    const QVector3D pos(1000, 3000, 2000);
+    for (int v = MonitorProperties::TopView; v <= MonitorProperties::LeftSideView; v++)
+    {
+        mp.setPointOfView(MonitorProperties::PointOfView(v));
+        mp.setFixturePosition(1, 0, 0, pos);
+        mp.setFixturePosition2D(1, QPointF(500, 700));
+        QCOMPARE(mp.fixturePosition2D(1), QPointF(500, 700));
+        const QVector3D now = mp.fixturePosition(1, 0, 0);
+        QCOMPARE(int(now.x() == pos.x()) + int(now.y() == pos.y()) + int(now.z() == pos.z()), 1);
+
+        const QSize size = mp.gridSize2D();
+        mp.setGridSize2D(size);
+        QCOMPARE(mp.gridSize(), QVector3D(6, 4, 5));
+    }
+
+    mp.setPointOfView(MonitorProperties::FrontView);
+    mp.setFixtureRotation(1, 0, 0, QVector3D(10, 20, 30));
+    mp.setFixtureRotation2D(1, 45);
+    QCOMPARE(mp.fixtureRotation(1, 0, 0), QVector3D(10, 20, 45));
+}
+
+static QString toXML(const MonitorProperties &mp, const Doc *doc)
+{
+    QString xml;
+    QXmlStreamWriter writer(&xml);
+    mp.saveXML(&writer, doc);
+    return xml;
+}
+
+static bool fromXML(MonitorProperties &mp, const QString &xml, const Doc *doc)
+{
+    QXmlStreamReader reader(xml);
+    reader.readNextStartElement();
+    return mp.loadXML(reader, doc);
+}
+
+void MonitorProperties_Test::saveLoad3D()
+{
+    Doc doc(this);
+    MonitorProperties mp;
+    mp.setPointOfView(MonitorProperties::FrontView);
+    mp.setStageType(MonitorProperties::StageRock);
+    mp.setFixturePosition(1, 0, 0, QVector3D(1000, 3000, 2000));
+    mp.setFixtureRotation(1, 0, 0, QVector3D(10, 20, 30));
+    mp.setFixtureFlags(1, 0, 0, 0);
+
+    MonitorProperties loaded;
+    QVERIFY(fromXML(loaded, toXML(mp, &doc), &doc));
+    QCOMPARE(loaded.pointOfView(), MonitorProperties::FrontView);
+    QCOMPARE(loaded.stageType(), MonitorProperties::StageRock);
+    QCOMPARE(loaded.fixturePosition(1, 0, 0), QVector3D(1000, 3000, 2000));
+    QCOMPARE(loaded.fixtureRotation(1, 0, 0), QVector3D(10, 20, 30));
+}
+
+void MonitorProperties_Test::saveLoadFlat()
+{
+    // without a point of view, the file format doesn't change
+    Doc doc(this);
+    MonitorProperties mp;
+    mp.setFixturePosition(1, 0, 0, QVector3D(1000, 3000, 0));
+    mp.setFixtureRotation2D(1, 20);
+    mp.setFixtureFlags(1, 0, 0, 0);
+    QCOMPARE(mp.fixturePosition2D(1), QPointF(1000, 3000));
+
+    const QString xml = toXML(mp, &doc);
+    QVERIFY(xml.contains("Rotation=\"20\""));
+    QVERIFY(xml.contains("ZPos") == false);
+    QVERIFY(xml.contains("StageItem") == false);
 }
 
 QTEST_APPLESS_MAIN(MonitorProperties_Test)

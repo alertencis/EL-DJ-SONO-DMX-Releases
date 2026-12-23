@@ -21,6 +21,37 @@ else()
     qt5_add_translation(QM_FILES ${TS_FILES})
 endif()
 
+# The 3D view of the monitor, with the scene shared with QLC+ 5.
+# Kept apart since some Qt3D classes have the same names as Qt ones
+add_library(monitor3d OBJECT
+    monitor/monitor3dview.cpp monitor/monitor3dview.h
+    ../../qmlui/fixtureutils.cpp ../../qmlui/fixtureutils.h
+    ../../qmlui/listmodel.cpp ../../qmlui/listmodel.h
+    ../../qmlui/mainview3d.cpp ../../qmlui/mainview3d.h
+    ../../qmlui/previewcontext.cpp ../../qmlui/previewcontext.h
+)
+
+set_target_properties(monitor3d PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+target_include_directories(monitor3d PRIVATE
+    ../../engine/audio/src
+    ../../engine/src
+    ../../plugins/interfaces
+    monitor/view3d
+)
+
+target_link_libraries(monitor3d PRIVATE
+    Qt${QT_MAJOR_VERSION}::Core
+    Qt${QT_MAJOR_VERSION}::Widgets
+    Qt${QT_MAJOR_VERSION}::Quick
+    Qt${QT_MAJOR_VERSION}::Svg
+    Qt${QT_MAJOR_VERSION}::3DCore
+    Qt${QT_MAJOR_VERSION}::3DExtras
+    Qt${QT_MAJOR_VERSION}::3DLogic
+    Qt${QT_MAJOR_VERSION}::3DRender
+    qlcplusengine
+)
+
 add_library(${module_name}
     SHARED
     ../../plugins/interfaces/rdmprotocol.cpp ../../plugins/interfaces/rdmprotocol.h
@@ -42,6 +73,7 @@ add_library(${module_name}
     clickandgoslider.cpp clickandgoslider.h
     clickandgowidget.cpp clickandgowidget.h
     collectioneditor.cpp collectioneditor.h collectioneditor.ui
+    colortooldialog.cpp colortooldialog.h
     consolechannel.cpp consolechannel.h
     createfixturegroup.cpp createfixturegroup.h createfixturegroup.ui
     ctkrangeslider.cpp ctkrangeslider.h
@@ -49,6 +81,7 @@ add_library(${module_name}
     customfeedbackdialog.cpp customfeedbackdialog.h customfeedbackdialog.ui
     dmxdumpfactory.cpp dmxdumpfactory.h dmxdumpfactory.ui
     efxeditor.cpp efxeditor.h efxeditor.ui
+    efxpatterndialog.cpp efxpatterndialog.h
     efxpreviewarea.cpp efxpreviewarea.h
     fixtureconsole.cpp fixtureconsole.h
     fixturegroupeditor.cpp fixturegroupeditor.h fixturegroupeditor.ui
@@ -145,6 +178,7 @@ add_library(${module_name}
     virtualconsole/vcxypadpreset.cpp virtualconsole/vcxypadpreset.h
     virtualconsole/vcxypadproperties.cpp virtualconsole/vcxypadproperties.h virtualconsole/vcxypadproperties.ui
     virtualconsole/virtualconsole.cpp virtualconsole/virtualconsole.h
+    $<TARGET_OBJECTS:monitor3d>
     ${QM_FILES}
 )
 
@@ -169,13 +203,22 @@ target_link_libraries(${module_name} PUBLIC
     qlcplusengine
 )
 
+target_link_libraries(${module_name} PRIVATE
+    $<LINK_ONLY:Qt${QT_MAJOR_VERSION}::Quick>
+    $<LINK_ONLY:Qt${QT_MAJOR_VERSION}::Svg>
+    $<LINK_ONLY:Qt${QT_MAJOR_VERSION}::3DCore>
+    $<LINK_ONLY:Qt${QT_MAJOR_VERSION}::3DExtras>
+    $<LINK_ONLY:Qt${QT_MAJOR_VERSION}::3DLogic>
+    $<LINK_ONLY:Qt${QT_MAJOR_VERSION}::3DRender>
+)
+
 # Add resources and RGB Script deps
 if(QT_VERSION_MAJOR GREATER 5)
     target_link_libraries(${module_name} PUBLIC Qt${QT_MAJOR_VERSION}::Qml)
-    qt_add_resources(qlcplusui_resource_files "qlcui.qrc")
+    qt_add_resources(qlcplusui_resource_files "qlcui.qrc" "monitor/view3d/view3d.qrc")
 else()
     target_link_libraries(${module_name} PUBLIC Qt${QT_MAJOR_VERSION}::Script)
-    qt5_add_resources(qlcplusui_resource_files "qlcui.qrc")
+    qt5_add_resources(qlcplusui_resource_files "qlcui.qrc" "monitor/view3d/view3d.qrc")
 endif()
 
 target_sources(${module_name} PRIVATE ${qlcplusui_resource_files})

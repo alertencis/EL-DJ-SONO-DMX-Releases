@@ -19,20 +19,30 @@
 
 #include <QLabel>
 #include <QtTest>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QToolBar>
+#include <QComboBox>
+#include <QSpinBox>
 
 #define protected public
 #define private public
+#include "monitorgraphicsview.h"
 #include "monitorfixtureitem.h"
+#include "monitor3dview.h"
+#include "monitor.h"
 #undef protected
 #undef private
 
 #include "monitorfixtureitem_test.h"
 #include "qlcfixturedefcache.h"
+#include "qlccapability.h"
 #include "qlcfixturedef.h"
 #include "qlcfile.h"
 #include "qlcmacros.h"
 #include "doc.h"
 
+#include "../../../qmlui/fixtureutils.h"
 #include "../../../engine/test/common/resource_paths.h"
 
 void MonitorFixtureItem_Test::initTestCase()
@@ -290,6 +300,182 @@ void MonitorFixtureItem_Test::computeAlpha_data()
         << QLCChannel::invalid()
         << QLCChannel::invalid()
         << QLCChannel::invalid();
+}
+
+void MonitorFixtureItem_Test::gobo()
+{
+    QLCFixtureDef* def = m_doc->fixtureDefCache()->fixtureDef("Chauvet", "Intimidator Barrel 300");
+    QVERIFY(def != NULL);
+    Fixture* fxi = new Fixture(m_doc);
+    fxi->setFixtureDefinition(def, def->modes().first());
+    m_doc->addFixture(fxi);
+
+    MonitorFixtureItem item(m_doc, fxi->id());
+    item.setSize(QSize(80, 80));
+    FixtureHead *head = item.m_heads.at(0);
+    QVERIFY(head->m_gobo != NULL);
+    QVERIFY(head->m_goboChannels.isEmpty() == false);
+
+    const quint32 ch = head->m_goboChannels.first();
+    QLCCapability *cap = NULL;
+    foreach (QLCCapability *c, fxi->channel(ch)->capabilities())
+    {
+        if (c->preset() == QLCCapability::GoboMacro && c->resource(0).toString().endsWith("open.svg") == false)
+        {
+            cap = c;
+            break;
+        }
+    }
+    QVERIFY(cap != NULL);
+    cap->setResource(0, QDir(INTERNAL_FIXTUREDIR).filePath("../gobos/Others/gobo00002.png"));
+
+    QByteArray values(fxi->channels(), 0);
+    values[ch] = cap->middle();
+    QCOMPARE(item.computeGobo(head, values), cap->resource(0).toString());
+
+    fxi->setChannelValues(values);
+    item.slotUpdateValues();
+    QCOMPARE(head->m_gobo->brush().style(), Qt::TexturePattern);
+    QCOMPARE(head->m_gobo->rect(), head->m_item->rect());
+
+    // the gobo is visible only when there is some light
+    item.setHeadColor(head, QColor(255, 0, 0, 0));
+    QVERIFY(head->m_gobo->isVisible() == false);
+    item.setHeadColor(head, QColor(255, 0, 0, 255));
+    QVERIFY(head->m_gobo->isVisible());
+}
+
+void MonitorFixtureItem_Test::chooseView()
+{
+    MonitorProperties *props = m_doc->monitorProperties();
+    props->reset();
+    props->setGridSize(QVector3D(5, 3, 6));
+
+    Fixture* fxi = new Fixture(m_doc);
+    fxi->setChannels(1);
+    m_doc->addFixture(fxi);
+    const quint32 id = fxi->id();
+    props->setFixturePosition(id, 0, 0, QVector3D(1000, 5000, 0));
+
+    Monitor monitor(NULL, m_doc);
+    monitor.resize(800, 600);
+    QCOMPARE(monitor.m_viewCombo->currentIndex(), -1);
+    const int front = monitor.m_viewCombo->findData(MonitorProperties::FrontView);
+    const int top = monitor.m_viewCombo->findData(MonitorProperties::TopView);
+
+    auto answer = [this](QMessageBox::StandardButton button)
+    {
+        QTimer::singleShot(0, this, [button]()
+        {
+            QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            QVERIFY(box != NULL);
+            box->button(button)->click();
+        });
+    };
+
+    // refused: nothing changes
+    answer(QMessageBox::No);
+    monitor.slotPointOfViewChanged(front);
+    QCOMPARE(props->pointOfView(), MonitorProperties::Undefined);
+    QCOMPARE(props->fixturePosition(id, 0, 0), QVector3D(1000, 5000, 0));
+
+    // accepted: same layout, same grid
+    answer(QMessageBox::Yes);
+    monitor.slotPointOfViewChanged(front);
+    QCOMPARE(props->pointOfView(), MonitorProperties::FrontView);
+    QCOMPARE(props->gridSize2D(), QSize(5, 6));
+    QCOMPARE(props->fixturePosition2D(id), QPointF(1000, 5000));
+    QCOMPARE(props->fixturePosition(id, 0, 0), QVector3D(1000, 1000, 1000));
+
+    // no more questions, and moving from the top keeps the height
+    monitor.slotPointOfViewChanged(top);
+    monitor.slotFixtureMoved(id, QPointF(2000, 3000));
+    QCOMPARE(props->fixturePosition(id, 0, 0), QVector3D(2000, 1000, 3000));
+
+    // from the front, a higher grid doesn't change the height
+    monitor.slotPointOfViewChanged(front);
+    monitor.m_gridHSpin->setValue(8);
+    QCOMPARE(props->gridSize(), QVector3D(5, 8, 6));
+    QCOMPARE(props->fixturePosition(id, 0, 0), QVector3D(2000, 1000, 3000));
+    QCOMPARE(monitor.m_graphicsView->m_fixtures[id]->realPosition(), QPointF(2000, 7000));
+
+    props->reset();
+}
+
+void MonitorFixtureItem_Test::view3D()
+{
+    MonitorProperties *props = m_doc->monitorProperties();
+    props->reset();
+    props->setGridSize(QVector3D(5, 3, 5));
+
+    QList<quint32> ids;
+    for (int i = 0; i < 3; i++)
+    {
+        Fixture* fxi = new Fixture(m_doc);
+        fxi->setAddress(i);
+        fxi->setChannels(1);
+        m_doc->addFixture(fxi);
+        ids << fxi->id();
+    }
+    props->setFixturePosition(ids[0], 0, 0, QVector3D(1000, 2000, 0));
+    props->setFixturePosition(ids[1], 0, 0, QVector3D(3000, 2000, 0));
+
+    Monitor monitor(NULL, m_doc);
+
+    // a flat layout needs a point of view first
+    QTimer::singleShot(0, this, []()
+    {
+        QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        QVERIFY(box != NULL);
+        box->button(QMessageBox::Ok)->click();
+    });
+    monitor.slotShow3DView();
+    QVERIFY(monitor.m_view3D == NULL);
+    QCOMPARE(props->displayMode(), MonitorProperties::Graphics);
+
+    props->setPointOfView(MonitorProperties::TopView);
+    props->setFixturePosition(ids[0], 0, 0, QVector3D(1000, 1000, 1000));
+    props->setFixturePosition(ids[1], 0, 0, QVector3D(3000, 1000, 1000));
+    monitor.slotShow3DView();
+    Monitor3DView *view = monitor.m_view3D;
+    QVERIFY(view != NULL);
+    QTest::qWait(50);
+
+    // nothing selected: nothing moves
+    m_doc->resetModified();
+    view->setFixturesPosition(QVector3D(1, 2, 3));
+    QCOMPARE(m_doc->isModified(), false);
+
+    // one fixture: absolute position
+    const quint32 first = FixtureUtils::fixtureItemID(ids[0], 0, 0),
+                  second = FixtureUtils::fixtureItemID(ids[1], 0, 0);
+    view->setItemSelection(first, true, 0);
+    QCOMPARE(view->fixturesPosition(), QVector3D(1000, 1000, 1000));
+    view->setFixturesPosition(QVector3D(2000, 2500, 500));
+    QCOMPARE(props->fixturePosition(ids[0], 0, 0), QVector3D(2000, 2500, 500));
+    QCOMPARE(m_doc->isModified(), true);
+
+    // a click without modifiers replaces the selection, otherwise it extends it
+    view->setItemSelection(second, true, 0);
+    QCOMPARE(view->selectedFixturesCount(), 1);
+    view->setItemSelection(first, true, Qt::ControlModifier);
+    QCOMPARE(view->selectedFixturesCount(), 2);
+    view->setFixturesPosition(QVector3D(100, 0, 0));
+    QCOMPARE(props->fixturePosition(ids[0], 0, 0), QVector3D(2100, 2500, 500));
+    QCOMPARE(props->fixturePosition(ids[1], 0, 0), QVector3D(3100, 1000, 1000));
+
+    // the scene must not add fixtures by itself
+    QCOMPARE(props->containsFixture(ids[2]), false);
+
+    // a removed fixture leaves the selection, and the 2D view gets the new positions
+    m_doc->deleteFixture(ids[1]);
+    QTest::qWait(50);
+    QCOMPARE(view->selectedFixturesCount(), 0);
+    monitor.showCurrentView();
+    QVERIFY(monitor.m_view3D == NULL);
+    QCOMPARE(monitor.m_graphicsView->m_fixtures[ids[0]]->realPosition(), QPointF(2100, 500));
+
+    props->reset();
 }
 
 QTEST_MAIN(MonitorFixtureItem_Test)

@@ -1,152 +1,97 @@
-;--------------------------------
-;Include Modern UI
-  !include "MUI2.nsh"
+; Installer of EL DJ Sono DMX, launched from the folder of the files to install
+!include "MUI2.nsh"
 
-;--------------------------------
-;Defines
-!define QLCPLUS_HOME "c:\projects\qlcplus"
-!define MUI_ICON "${QLCPLUS_HOME}\resources\icons\qlcplus.ico"
-!define MUI_UNICON "${NSISDIR}\Contrib\Graphics\Icons\nsis3-uninstall.ico"
-!define MUI_HEADERIMAGE
-!define MUI_HEADERIMAGE_BITMAP "${NSISDIR}\Contrib\Graphics\Header\nsis3-vintage.bmp"
-!define MUI_HEADERIMAGE_LEFT
-!define MUI_PAGE_HEADER_TEXT "Q Light Controller Plus"
+!define APP "EL DJ Sono DMX"
+!define REGKEY "Software\ELDJSonoDMX"
+!define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ELDJSonoDMX"
+!ifndef VERSION
+  !define VERSION "1.0.0"
+!endif
+!ifndef SOURCE_DIR
+  !define SOURCE_DIR "..\.."
+!endif
 
-;--------------------------------
-;General
-Name "Q Light Controller Plus"
-OutFile "QLC+_4.14.4.exe"
-InstallDir C:\QLC+
-InstallDirRegKey HKCU "Software\qlcplus" "Install_Dir"
+!define MUI_ICON "${SOURCE_DIR}\resources\icons\qlcplus.ico"
+!define MUI_UNICON "${SOURCE_DIR}\resources\icons\qlcplus.ico"
+
+Name "${APP}"
+OutFile "EL-DJ-Sono-DMX.exe"
+; Own folder and registry keys: an official QLC+ on the same computer is left untouched
+InstallDir "$LOCALAPPDATA\Programs\EL DJ Sono DMX"
+InstallDirRegKey HKCU "${REGKEY}" "Install_Dir"
 RequestExecutionLevel user
 
-!define MUI_LICENSEPAGE_TEXT_TOP "Do you accept the following statement of the Apache 2.0 license?"
-
-!insertmacro MUI_PAGE_LICENSE "${QLCPLUS_HOME}\platforms\windows\apache_2.0.txt"
-
-;--------------------------------
-;Languages
-!insertmacro MUI_LANGUAGE "English"
-!insertmacro MUI_LANGUAGE "Italian"
-!insertmacro MUI_LANGUAGE "German"
-!insertmacro MUI_LANGUAGE "Spanish"
-!insertmacro MUI_LANGUAGE "SpanishInternational"
-!insertmacro MUI_LANGUAGE "Czech"
+!insertmacro MUI_PAGE_LICENSE "${SOURCE_DIR}\platforms\windows\apache_2.0.txt"
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "French"
-!insertmacro MUI_LANGUAGE "Finnish"
-!insertmacro MUI_LANGUAGE "Japanese"
-!insertmacro MUI_LANGUAGE "Catalan"
-
-;--------------------------------
-; Pages
-Page directory
-Page custom StartMenuGroupSelect "" ": Start Menu Folder"
-Page instfiles
-
-Function StartMenuGroupSelect
-	Push $R1
-
-	StartMenu::Select /checknoshortcuts "Don't create a start menu folder" /autoadd /lastused $R0 "Q Light Controller Plus"
-	Pop $R1
-
-	StrCmp $R1 "success" success
-	StrCmp $R1 "cancel" done
-		; error
-		MessageBox MB_OK $R1
-		StrCpy $R0 "Q Light Controller Plus" # use default
-		Return
-	success:
-	Pop $R0
-
-	done:
-	Pop $R1
-FunctionEnd
+!insertmacro MUI_LANGUAGE "English"
 
 Section
 	SetOutPath $INSTDIR
+	File /r /x *.nsi *.*
 
-	# this part is only necessary if you used /checknoshortcuts
-	StrCpy $R1 $R0 1
-	StrCmp $R1 ">" skip
-		CreateDirectory $SMPROGRAMS\$R0
-		CreateShortCut '$SMPROGRAMS\$R0\Q Light Controller Plus.lnk' $INSTDIR\qlcplus.exe
+	CreateDirectory "$SMPROGRAMS\${APP}"
+	CreateShortCut "$SMPROGRAMS\${APP}\${APP}.lnk" "$INSTDIR\qlcplus.exe"
+	CreateShortCut "$SMPROGRAMS\${APP}\Fixture Definition Editor.lnk" "$INSTDIR\qlcplus-fixtureeditor.exe"
 
-		CreateDirectory $SMPROGRAMS\$R0
-		CreateShortCut '$SMPROGRAMS\$R0\Fixture Definition Editor.lnk' $INSTDIR\qlcplus-fixtureeditor.exe
+	WriteRegStr HKCU "Software\Classes\ELDJSonoDMX.Document" "" "${APP} Workspace"
+	WriteRegStr HKCU "Software\Classes\ELDJSonoDMX.Document\DefaultIcon" "" "$INSTDIR\qlcplus.exe,0"
+	WriteRegStr HKCU "Software\Classes\ELDJSonoDMX.Document\shell\open\command" "" '"$INSTDIR\qlcplus.exe" --open "%1"'
+	; offered in "Open with", the program already used for the projects is kept
+	WriteRegStr HKCU "Software\Classes\.qxw\OpenWithProgids" "ELDJSonoDMX.Document" ""
 
-		CreateDirectory $SMPROGRAMS\$R0
-		CreateShortCut '$SMPROGRAMS\$R0\Uninstall.lnk' $INSTDIR\uninstall.exe
-
-	skip:
+	WriteRegStr HKCU "${REGKEY}" "Install_Dir" "$INSTDIR"
+	WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APP}"
+	WriteRegStr HKCU "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
+	WriteRegStr HKCU "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\qlcplus.exe,0"
+	WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+	WriteUninstaller "$INSTDIR\uninstall.exe"
 SectionEnd
 
-Section
-	File qlcplus.exe
-	File qlcplus-fixtureeditor.exe
-	File *.dll
-	File /r platforms
-	File /r imageformats
-	File /r multimedia
-	File /r styles
-	File Sample.qxw
-	File *.qm
-	File /r Fixtures
-	File /r Gobos
-	File /r InputProfiles
-	File /r MidiTemplates
-	File /r ModifiersTemplates
-	File /r Plugins
-	File /r RGBScripts
-	File /r Web
-
-	WriteRegStr HKCR ".qxw" "" "QLightControllerPlus.Document"
-	WriteRegStr HKCR "QLightControllerPlus.Document" "" "Q Light Controller Plus Workspace"
-	WriteRegStr HKCR "QLightControllerPlus.Document\DefaultIcon" "" "$INSTDIR\qlcplus.exe,0"
-	WriteRegStr HKCR "QLightControllerPlus.Document\shell\open\command" "" '"$INSTDIR\qlcplus.exe" --open "%1"'
-
-	WriteRegStr HKCR ".qxf" "" "QLightControllerPlusFixture.Document"
-	WriteRegStr HKCR "QLightControllerPlusFixture.Document" "" "Q Light Controller Plus Fixture"
-	WriteRegStr HKCR "QLightControllerPlusFixture.Document\DefaultIcon" "" "$INSTDIR\qlcplus-fixtureeditor.exe,0"
-	WriteRegStr HKCR "QLightControllerPlusFixture.Document\shell\open\command" "" '"$INSTDIR\qlcplus-fixtureeditor.exe" --open "%1"'
-
-	WriteRegStr HKCU "SOFTWARE\qlcplus" "Install_Dir" "$INSTDIR"
-
-	WriteUninstaller $INSTDIR\uninstall.exe
-SectionEnd
-
-;--------------------------------
-; Uninstallation
-
-UninstPage uninstConfirm
-UninstPage instfiles
+; The settings and the user files are kept
 Section "Uninstall"
-	Delete $INSTDIR\uninstall.exe
-	Delete $INSTDIR\qlcplus.exe
-	Delete $INSTDIR\qlcplus-fixtureeditor.exe
-	Delete $INSTDIR\*.dll
-	RMDir /r $INSTDIR\platforms
-	RMDir /r $INSTDIR\imageformats
-	RMDir /r $INSTDIR\multimedia
-	RMDir /r $INSTDIR\styles
-	Delete $INSTDIR\Sample.qxw
-	Delete $INSTDIR\*.qm
-	RMDir /r $INSTDIR\Fixtures
-	RMDir /r $INSTDIR\Gobos
-	RMDir /r $INSTDIR\InputProfiles
-	RMDir /r $INSTDIR\MidiTemplates
-	RMDir /r $INSTDIR\ModifiersTemplates
-	RMDir /r $INSTDIR\Plugins
-	RMDir /r $INSTDIR\RGBScripts
-	RMDir /r $INSTDIR\Web
+	Delete "$INSTDIR\uninstall.exe"
+	Delete "$INSTDIR\qlcplus.exe"
+	Delete "$INSTDIR\qlcplus-fixtureeditor.exe"
+	Delete "$INSTDIR\*.dll"
+	Delete "$INSTDIR\*.qm"
+	Delete "$INSTDIR\Sample.qxw"
+	!macro REMOVE_DIR NAME
+		RMDir /r "$INSTDIR\${NAME}"
+	!macroend
+	!insertmacro REMOVE_DIR ColorFilters
+	!insertmacro REMOVE_DIR Fixtures
+	!insertmacro REMOVE_DIR Gobos
+	!insertmacro REMOVE_DIR InputProfiles
+	!insertmacro REMOVE_DIR Meshes
+	!insertmacro REMOVE_DIR MidiTemplates
+	!insertmacro REMOVE_DIR ModifiersTemplates
+	!insertmacro REMOVE_DIR Plugins
+	!insertmacro REMOVE_DIR RGBScripts
+	!insertmacro REMOVE_DIR Web
+	!insertmacro REMOVE_DIR generic
+	!insertmacro REMOVE_DIR geometryloaders
+	!insertmacro REMOVE_DIR iconengines
+	!insertmacro REMOVE_DIR imageformats
+	!insertmacro REMOVE_DIR multimedia
+	!insertmacro REMOVE_DIR networkinformation
+	!insertmacro REMOVE_DIR platforms
+	!insertmacro REMOVE_DIR qml
+	!insertmacro REMOVE_DIR qmltooling
+	!insertmacro REMOVE_DIR renderers
+	!insertmacro REMOVE_DIR renderplugins
+	!insertmacro REMOVE_DIR sceneparsers
+	!insertmacro REMOVE_DIR styles
+	!insertmacro REMOVE_DIR tls
+	!insertmacro REMOVE_DIR translations
+	RMDir "$INSTDIR"
 
-	RMDir $INSTDIR
-
-	DeleteRegKey HKCR ".qxw"
-	DeleteRegKey HKCR "QLightControllerPlus.Document"
-
-	DeleteRegKey HKCR ".qxf"
-	DeleteRegKey HKCR "QLightControllerPlusFixture.Document"
-
-	; This will delete all settings
-	DeleteRegKey HKCU "Software\qlcplus"
+	RMDir /r "$SMPROGRAMS\${APP}"
+	DeleteRegKey HKCU "Software\Classes\ELDJSonoDMX.Document"
+	DeleteRegValue HKCU "Software\Classes\.qxw\OpenWithProgids" "ELDJSonoDMX.Document"
+	DeleteRegKey HKCU "${REGKEY}"
+	DeleteRegKey HKCU "${UNINSTKEY}"
 SectionEnd

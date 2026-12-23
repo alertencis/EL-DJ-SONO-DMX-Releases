@@ -134,6 +134,15 @@ void MonitorGraphicsView::updateFixture(quint32 id)
         height = mode->physical().height();
     }
 
+    if (mode != 0)
+    {
+        const MonitorProperties::PointOfView pov = m_doc->monitorProperties()->pointOfView();
+        if (pov == MonitorProperties::TopView)
+            height = mode->physical().depth();
+        else if (pov == MonitorProperties::RightSideView || pov == MonitorProperties::LeftSideView)
+            width = mode->physical().depth();
+    }
+
     if (width == 0) width = 300;
     if (height == 0) height = 300;
 
@@ -233,25 +242,19 @@ void MonitorGraphicsView::updateGrid()
 
     if (m_gridEnabled == true)
     {
-        m_xOffset = 0;
-        m_yOffset = 0;
-        int xInc = this->width() / m_gridSize.width();
-        int yInc = this->height() / m_gridSize.height();
-        if (yInc < xInc)
-        {
-            m_cellPixels = yInc;
-            m_xOffset = (this->width() - (m_cellPixels * m_gridSize.width())) / 2;
-        }
-        else if (xInc < yInc)
-        {
-            m_cellPixels = xInc;
-            m_yOffset = (this->height() - (m_cellPixels * m_gridSize.height())) / 2;
-        }
+        // seen from the front or from a side, leave some room for the fixtures on the floor
+        const MonitorProperties::PointOfView pov = m_doc->monitorProperties()->pointOfView();
+        const bool floor = pov != MonitorProperties::Undefined && pov != MonitorProperties::TopView;
+
+        m_cellPixels = qMin(this->width() / m_gridSize.width(),
+                            this->height() / (m_gridSize.height() + (floor ? 1 : 0)));
+        m_xOffset = (this->width() - (m_cellPixels * m_gridSize.width())) / 2;
+        m_yOffset = (this->height() - (m_cellPixels * m_gridSize.height())) / 2;
         int xPos = m_xOffset;
         int yPos = m_yOffset;
         for (int i = 0; i < m_gridSize.width() + 1; i++)
         {
-            QGraphicsLineItem *item = m_scene->addLine(xPos, m_yOffset, xPos, this->height() - m_yOffset,
+            QGraphicsLineItem *item = m_scene->addLine(xPos, m_yOffset, xPos, m_yOffset + m_cellPixels * m_gridSize.height(),
                                                        QPen(QColor(40, 40, 40, 255)));
             item->setZValue(1);
             xPos += m_cellPixels;
@@ -260,7 +263,7 @@ void MonitorGraphicsView::updateGrid()
 
         for (int i = 0; i < m_gridSize.height() + 1; i++)
         {
-            QGraphicsLineItem *item = m_scene->addLine(m_xOffset, yPos, this->width() - m_xOffset, yPos,
+            QGraphicsLineItem *item = m_scene->addLine(m_xOffset, yPos, m_xOffset + m_cellPixels * m_gridSize.width(), yPos,
                                                        QPen(QColor(40, 40, 40, 255)));
             item->setZValue(1);
             yPos += m_cellPixels;

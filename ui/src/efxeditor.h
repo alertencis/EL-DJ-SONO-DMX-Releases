@@ -104,6 +104,10 @@ private:
     void removeFixtureItem(EFXFixture* ef);
     void createSpeedDials();
     void updateSpeedDials();
+    void updateSpeedSpins();
+
+    /** Time of a complete pattern cycle, that is the EFX duration without the fade in */
+    uint cycleDuration() const;
 
 private slots:
     void slotNameEdited(const QString &text);
@@ -136,6 +140,7 @@ private:
      *********************************************************************/
 private slots:
     void slotAlgorithmSelected(int algoIndex);
+    void slotDrawPatternClicked();
     void slotWidthSpinChanged(int value);
     void slotHeightSpinChanged(int value);
     void slotXOffsetSpinChanged(int value);

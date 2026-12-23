@@ -21,7 +21,9 @@
 #ifndef EFX_H
 #define EFX_H
 
+#include <QPolygonF>
 #include <QVector>
+#include <QMutex>
 #include <QPoint>
 #include <QList>
 
@@ -56,6 +58,7 @@ class Fixture;
 #define KXMLQLCEFXY                         QStringLiteral("Y")
 #define KXMLQLCEFXStartScene                QStringLiteral("StartScene")
 #define KXMLQLCEFXStopScene                 QStringLiteral("StopScene")
+#define KXMLQLCEFXCustomPoints              QStringLiteral("CustomPoints")
 
 #define KXMLQLCEFXCircleAlgorithmName       QStringLiteral("Circle")
 #define KXMLQLCEFXEightAlgorithmName        QStringLiteral("Eight")
@@ -67,6 +70,12 @@ class Fixture;
 #define KXMLQLCEFXSquareTrueAlgorithmName   QStringLiteral("SquareTrue")
 #define KXMLQLCEFXLeafAlgorithmName         QStringLiteral("Leaf")
 #define KXMLQLCEFXLissajousAlgorithmName    QStringLiteral("Lissajous")
+#define KXMLQLCEFXTriangleAlgorithmName     QStringLiteral("Triangle")
+#define KXMLQLCEFXStarAlgorithmName         QStringLiteral("Star")
+#define KXMLQLCEFXSpiralAlgorithmName       QStringLiteral("Spiral")
+#define KXMLQLCEFXWaveAlgorithmName         QStringLiteral("Wave")
+#define KXMLQLCEFXHeartAlgorithmName        QStringLiteral("Heart")
+#define KXMLQLCEFXCustomAlgorithmName       QStringLiteral("Custom")
 
 /**
  * An EFX (effects) function that is used to create
@@ -137,7 +146,13 @@ public:
         SquareChoppy,
 		SquareTrue,
         Leaf,
-        Lissajous
+        Lissajous,
+        Triangle,
+        Star,
+        Spiral,
+        Wave,
+        Heart,
+        Custom
     };
 
     /** Get the current algorithm */
@@ -224,6 +239,28 @@ private:
 private:
     /** Current algorithm used by the EFX */
     Algorithm m_algorithm;
+
+    /*********************************************************************
+     * Custom pattern
+     *********************************************************************/
+public:
+    /**
+     * Set the points of the Custom algorithm. The path is run through at
+     * a constant speed and goes back from the last point to the first one.
+     *
+     * @param points Coordinates in the -1.0/+1.0 range, before applying
+     *               width, height, rotation and offsets
+     */
+    void setCustomPoints(const QPolygonF& points);
+
+    /** Get the points of the Custom algorithm */
+    QPolygonF customPoints() const;
+
+private:
+    QPolygonF m_customPoints;
+
+    /** The points are read by the MasterTimer thread while the UI can change them */
+    mutable QMutex m_customPointsMutex;
 
     /*********************************************************************
      * Width
