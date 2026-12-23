@@ -9,7 +9,7 @@ on:
       systeme:
         description: "Système à fabriquer"
         type: choice
-        options: [tous, windows, linux, mac]
+        options: [tous, windows, linux, mac, mac-intel]
         default: tous
 
 permissions:
@@ -216,15 +216,22 @@ jobs:
 
   mac:
     needs: version
-    if: github.event_name == 'push' || inputs.systeme == 'tous' || inputs.systeme == 'mac'
-    runs-on: macos-15
-    timeout-minutes: 60
+    if: github.event_name == 'push' || inputs.systeme == 'tous' || startsWith(inputs.systeme, 'mac')
+    strategy:
+      fail-fast: false
+      matrix:
+        # mac : les deux fichiers, mac-intel : seulement Intel
+        puce: ${{ fromJSON(inputs.systeme == 'mac-intel' && '["Intel"]' || '["Intel", "Puce-Apple"]') }}
+    runs-on: ${{ matrix.puce == 'Intel' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 120
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Bibliotheques
-        run: brew install fftw mad libsndfile libftdi ninja
+        run: |
+          brew install fftw mad libsndfile libftdi
+          pip install ninja
       - name: Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
@@ -249,13 +256,14 @@ jobs:
           for f in Resources/Meshes Resources/qml/Qt3D Resources/qml/QtQuick/Scene3D PlugIns/renderers PlugIns/geometryloaders; do test -e "$A/Contents/$f"; done
           rm -rf "$A/Contents/PlugIns/sqldrivers" # pilotes de bases de donnees, inutiles ici
           # Aucune bibliotheque ne doit etre cherchee dans Homebrew, absent des autres Mac
+          BREW="$(brew --prefix)"
           F="$A/Contents/Frameworks"
           binaires() { find "$A" -type f \( -name '*.dylib' -o -path '*/MacOS/*' \); }
-          liens() { otool -L "$1" | tail -n +2 | awk '{print $1}' | grep '^/opt/homebrew' || true; }
+          liens() { otool -L "$1" | tail -n +2 | awk '{print $1}' | grep "^$BREW/" || true; }
           for passe in 1 2 3; do
             binaires | while read -r b; do
               id="$(otool -D "$b" | tail -n +2)"
-              case "$id" in /opt/homebrew/*) install_name_tool -id "@executable_path/../Frameworks/$(basename "$id")" "$b";; esac
+              case "$id" in "$BREW"/*) install_name_tool -id "@executable_path/../Frameworks/$(basename "$id")" "$b";; esac
               liens "$b" | while read -r l; do
                 n="$(basename "$l")"
                 [ -e "$F/$n" ] || { cp -L "$l" "$F/$n"; chmod u+w "$F/$n"; }
@@ -265,17 +273,21 @@ jobs:
           done
           RESTE="$(binaires | while read -r b; do liens "$b"; done)"
           [ -z "$RESTE" ] || { echo "::error::Liens Homebrew : $RESTE"; exit 1; }
+          RESTE="$(binaires | while read -r b; do lipo -archs "$b" | grep -qw "$(uname -m)" || echo "$b"; done)"
+          [ -z "$RESTE" ] || { echo "::error::Mauvais processeur : $RESTE"; exit 1; }
+          echo "macOS minimum demande par les fichiers :"
+          binaires | while read -r b; do otool -l "$b" | awk '/minos|LC_VERSION_MIN/ {if ($1 == "minos") print $2}'; done | sort | uniq -c
           APP=~/"EL DJ Sono DMX.app"; mv "$A" "$APP"
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep "$APP"
       - name: Demarrer le logiciel
         run: |
-          sudo mv /opt/homebrew /opt/homebrew.absent
+          BREW="$(brew --prefix)"; sudo mv "$BREW/opt" "$BREW/opt.absent"; sudo mv "$BREW/Cellar" "$BREW/Cellar.absent"
           unset QT_PLUGIN_PATH QML2_IMPORT_PATH DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH
           ~/"EL DJ Sono DMX.app/Contents/MacOS/qlcplus" & P=$!
           sleep 15; kill -0 $P
           N=$(lsof -p $P | grep -c '/PlugIns/lib' || true); echo "Greffons charges : $N"; lsof -p $P | grep -E '/PlugIns/lib|/Audio/' || true
-          kill $P; sudo mv /opt/homebrew.absent /opt/homebrew
+          kill $P; sudo mv "$BREW/opt.absent" "$BREW/opt"; sudo mv "$BREW/Cellar.absent" "$BREW/Cellar"
           [ "$N" -ge 10 ]
       - name: DMG
         run: |
@@ -285,13 +297,13 @@ jobs:
             ./create-dmg --volname "EL DJ Sono DMX $VERSION" --volicon "$GITHUB_WORKSPACE/resources/icons/qlcplus.icns" \
               --background background.png --window-size 400 300 --window-pos 200 100 --icon-size 64 \
               --icon "EL DJ Sono DMX" 0 150 --app-drop-link 200 150 \
-              "$GITHUB_WORKSPACE/EL-DJ-Sono-DMX-$VERSION-Mac.dmg" ~/"EL DJ Sono DMX.app" && exit 0
+              "$GITHUB_WORKSPACE/EL-DJ-Sono-DMX-$VERSION-Mac-${{ matrix.puce }}.dmg" ~/"EL DJ Sono DMX.app" && exit 0
             sleep 5
           done
           exit 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: mac
+          name: mac-${{ matrix.puce }}
           path: EL-DJ-Sono-DMX-*.dmg
           if-no-files-found: error
           retention-days: 7

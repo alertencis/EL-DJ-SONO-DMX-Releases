@@ -17,7 +17,10 @@ Ouvrez la page **Releases** du dépôt et prenez le fichier de votre système.
 |---|---|---|
 | Windows 10 et 11 (64 bits) | `EL-DJ-Sono-DMX-x.y.z-Windows.exe` | Si Windows affiche un avertissement : « Informations complémentaires », puis « Exécuter quand même ». |
 | Linux (64 bits) | `EL-DJ-Sono-DMX-x.y.z-Linux.AppImage` | Rendez le fichier exécutable : `chmod +x EL-DJ-Sono-DMX-*.AppImage`. |
-| macOS 13 et plus (puce Apple) | `EL-DJ-Sono-DMX-x.y.z-Mac.dmg` | Si macOS bloque l'ouverture : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ». |
+| macOS 15 et plus, Mac Intel | `EL-DJ-Sono-DMX-x.y.z-Mac-Intel.dmg` | Si macOS bloque l'ouverture : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ». |
+| macOS 15 et plus, puce Apple (M1 et suivants) | `EL-DJ-Sono-DMX-x.y.z-Mac-Puce-Apple.dmg` | Si macOS bloque l'ouverture : Réglages Système > Confidentialité et sécurité > « Ouvrir quand même ». |
+
+Pour connaître votre Mac : menu Pomme > « À propos de ce Mac ».
 
 Ces avertissements sont normaux : les fichiers n'ont pas de signature payante.
 
