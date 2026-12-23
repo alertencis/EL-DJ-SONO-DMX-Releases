@@ -56,17 +56,17 @@ jobs:
           cache: true
       - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           install: >-
             unzip
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-libsndfile
-            mingw-w64-x86_64-fftw
-            mingw-w64-x86_64-libusb
-            mingw-w64-x86_64-tools-git
-            mingw-w64-x86_64-nsis
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-libsndfile
+            mingw-w64-ucrt-x86_64-fftw
+            mingw-w64-ucrt-x86_64-libusb
+            mingw-w64-ucrt-x86_64-tools
+            mingw-w64-ucrt-x86_64-nsis
       - name: Preparer les outils
         run: |
           set -eu
@@ -75,18 +75,18 @@ jobs:
           # Seules ces trois bibliotheques viennent de MSYS2, le reste vient de Qt
           D="$RUNNER_TEMP/deps"; D="$(cygpath -m "$D")"
           mkdir -p "$D/include" "$D/lib/pkgconfig"
-          cp /mingw64/include/fftw3.h /mingw64/include/sndfile.h "$D/include/"
-          cp -r /mingw64/include/libusb-1.0 "$D/include/"
-          for l in fftw3 sndfile usb-1.0; do cp /mingw64/lib/lib$l.dll.a "$D/lib/"; done
+          cp /ucrt64/include/fftw3.h /ucrt64/include/sndfile.h "$D/include/"
+          cp -r /ucrt64/include/libusb-1.0 "$D/include/"
+          for l in fftw3 sndfile usb-1.0; do cp /ucrt64/lib/lib$l.dll.a "$D/lib/"; done
           for p in fftw3 sndfile libusb-1.0; do
-            sed -E "s|^prefix=.*|prefix=$D|; s|^exec_prefix=.*|exec_prefix=\${prefix}|; s|^libdir=.*|libdir=\${prefix}/lib|; s|^includedir=.*|includedir=\${prefix}/include|; /^Requires.private/d; /^Libs.private/d" "/mingw64/lib/pkgconfig/$p.pc" > "$D/lib/pkgconfig/$p.pc"
+            sed -E "s|^prefix=.*|prefix=$D|; s|^exec_prefix=.*|exec_prefix=\${prefix}|; s|^libdir=.*|libdir=\${prefix}/lib|; s|^includedir=.*|includedir=\${prefix}/include|; /^Requires.private/d; /^Libs.private/d" "/ucrt64/lib/pkgconfig/$p.pc" > "$D/lib/pkgconfig/$p.pc"
           done
           cat > ~/env.sh <<EOF
           set -eu
-          export PATH="$GCC:$QT/bin:\$PATH:/mingw64/bin"
+          export PATH="$GCC:$QT/bin:\$PATH:/ucrt64/bin"
           export PKG_CONFIG_LIBDIR="$D/lib/pkgconfig"
           EOF
-          sed -i "s|\$ENV{SystemDrive}/msys64|$(cygpath -m /)|" platforms/windows/CMakeLists.txt
+          sed -i "s|\$ENV{SystemDrive}/msys64/mingw64/bin|$(cygpath -m /ucrt64/bin)|" platforms/windows/CMakeLists.txt
           sed -i "s|^    set(APPVERSION \".*\") # based.*|    set(APPVERSION \"$VERSION\")|" variables.cmake
       - name: Pilote FTDI (boitiers USB-DMX)
         run: |
