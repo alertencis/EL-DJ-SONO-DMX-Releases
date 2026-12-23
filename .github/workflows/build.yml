@@ -247,14 +247,36 @@ jobs:
           for f in Frameworks/libsndfile.1.dylib MacOS/qlcplus MacOS/qlcplus-fixtureeditor; do platforms/macos/fix_dylib_deps.sh "$A/Contents/$f"; done
           "$QT_ROOT_DIR/bin/macdeployqt" "$A" -qmldir=qml3d
           for f in Resources/Meshes Resources/qml/Qt3D Resources/qml/QtQuick/Scene3D PlugIns/renderers PlugIns/geometryloaders; do test -e "$A/Contents/$f"; done
+          rm -rf "$A/Contents/PlugIns/sqldrivers" # pilotes de bases de donnees, inutiles ici
+          # Aucune bibliotheque ne doit etre cherchee dans Homebrew, absent des autres Mac
+          F="$A/Contents/Frameworks"
+          binaires() { find "$A" -type f \( -name '*.dylib' -o -path '*/MacOS/*' \); }
+          liens() { otool -L "$1" | tail -n +2 | awk '{print $1}' | grep '^/opt/homebrew' || true; }
+          for passe in 1 2 3; do
+            binaires | while read -r b; do
+              id="$(otool -D "$b" | tail -n +2)"
+              case "$id" in /opt/homebrew/*) install_name_tool -id "@executable_path/../Frameworks/$(basename "$id")" "$b";; esac
+              liens "$b" | while read -r l; do
+                n="$(basename "$l")"
+                [ -e "$F/$n" ] || { cp -L "$l" "$F/$n"; chmod u+w "$F/$n"; }
+                install_name_tool -change "$l" "@executable_path/../Frameworks/$n" "$b"
+              done
+            done
+          done
+          RESTE="$(binaires | while read -r b; do liens "$b"; done)"
+          [ -z "$RESTE" ] || { echo "::error::Liens Homebrew : $RESTE"; exit 1; }
           APP=~/"EL DJ Sono DMX.app"; mv "$A" "$APP"
           codesign --force --deep --sign - "$APP"
-          echo "Liens vers Homebrew :"; find "$APP" -type f \( -name '*.dylib' -o -path '*/MacOS/*' \) -exec otool -L {} + | grep '^[[:space:]]*/opt/homebrew' | sort | uniq -c || true
+          codesign --verify --deep "$APP"
       - name: Demarrer le logiciel
         run: |
+          sudo mv /opt/homebrew /opt/homebrew.absent
           unset QT_PLUGIN_PATH QML2_IMPORT_PATH DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH
           ~/"EL DJ Sono DMX.app/Contents/MacOS/qlcplus" & P=$!
-          sleep 15; kill -0 $P; kill $P
+          sleep 15; kill -0 $P
+          N=$(lsof -p $P | grep -c '/PlugIns/lib' || true); echo "Greffons charges : $N"; lsof -p $P | grep -E '/PlugIns/lib|/Audio/' || true
+          kill $P; sudo mv /opt/homebrew.absent /opt/homebrew
+          [ "$N" -ge 10 ]
       - name: DMG
         run: |
           cd platforms/macos/dmg
