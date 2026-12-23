@@ -1,0 +1,8 @@
+workflow:
+  steps:
+    - trigger_services:
+        project: home:mcallegari79
+        package: qlcplus-git
+        package: qlcplus5-git
+  filters:
+    event: push
