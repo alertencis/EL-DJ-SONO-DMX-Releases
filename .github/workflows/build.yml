@@ -157,7 +157,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build chrpath xvfb libxml2-utils python3-lxml shared-mime-info \
-            libasound2-dev libusb-1.0-0-dev libftdi1-dev libudev-dev libmad0-dev libsndfile1-dev liblo-dev \
+            libasound2-dev libusb-1.0-0-dev libftdi1-dev libudev-dev libsndfile1-dev liblo-dev \
             libgl1-mesa-dev libgl1-mesa-dri libpulse-dev libcups2 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
             libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
       - name: Qt
@@ -191,7 +191,7 @@ jobs:
           # les greffons DMX sont dans $R/lib
           find "$R" -type f \( -name '*.so*' -o -path '*/bin/qlcplus*' \) -exec ldd {} + 2>/dev/null \
             | awk '/=> \/(usr\/)?lib/ {print $3}' | sort -u \
-            | grep -E '/lib(sndfile|FLAC|vorbis|vorbisenc|ogg|opus|mad|ftdi1|usb-1\.0|xcb-cursor|xcb-icccm|xcb-image|xcb-keysyms|xcb-render-util|xcb-util|xcb-xinerama|xcb-xkb|xkbcommon-x11|xkbcommon)\.so' \
+            | grep -E '/lib(sndfile|FLAC|vorbis|vorbisenc|ogg|opus|ftdi1|usb-1\.0|xcb-cursor|xcb-icccm|xcb-image|xcb-keysyms|xcb-render-util|xcb-util|xcb-xinerama|xcb-xkb|xkbcommon-x11|xkbcommon)\.so' \
             | xargs -I{} cp -Lnv {} "$LIB/"
           echo "Manquantes :"; find "$R/usr/bin/qlcplus" "$R/usr/bin/Qt3D" "$R/usr/bin/QtQuick/Scene3D" "$R/usr/plugins/renderers" "$R/usr/plugins/geometryloaders" "$R/usr/plugins/platforms" "$R/lib" "$LIB" -type f \( -name '*.so*' -o -name qlcplus \) -exec ldd {} + 2>/dev/null | grep 'not found' | sort | uniq -c || true
           curl -fsSL -o "$R/AppRun" https://github.com/AppImage/AppImageKit/releases/download/13/obsolete-AppRun-x86_64
@@ -234,9 +234,9 @@ jobs:
           if [ "${{ matrix.puce }}" = Intel ]; then
             # Plus de paquets tout prets pour Intel : eviter boost, inutile ici et tres long a compiler
             brew install --ignore-dependencies libftdi
-            brew install mad libsndfile libusb
+            brew install libsndfile libusb
           else
-            brew install mad libsndfile libftdi
+            brew install libsndfile libftdi
           fi
           pip install ninja
       - name: Qt
