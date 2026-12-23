@@ -224,7 +224,7 @@ jobs:
         # mac : les deux fichiers, mac-intel : seulement Intel
         puce: ${{ fromJSON(inputs.systeme == 'mac-intel' && '["Intel"]' || '["Intel", "Puce-Apple"]') }}
     runs-on: ${{ matrix.puce == 'Intel' && 'macos-15-intel' || 'macos-15' }}
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:

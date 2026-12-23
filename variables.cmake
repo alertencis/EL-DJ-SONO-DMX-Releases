@@ -21,7 +21,7 @@ if(qmlui)
     add_definitions(-DQMLUI)
     set(APPVERSION "5.2.1")
 else()
-    set(APPVERSION "1.0.0") # based on QLC+ 4.14.4
+    set(APPVERSION "1.1.0") # based on QLC+ 4.14.4
 endif()
 
 if(UNIX)
