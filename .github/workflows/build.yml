@@ -90,7 +90,7 @@ jobs:
           sed -i "s|^    set(APPVERSION \".*\") # based.*|    set(APPVERSION \"$VERSION\")|" variables.cmake
       - name: Pilote FTDI (boitiers USB-DMX)
         run: |
-          set -eu
+          . ~/env.sh
           mkdir -p /c/projects/D2XXSDK; cd /c/projects/D2XXSDK
           curl -fsSL -o cdm.zip https://qlcplus.org/misc/CDM-v2.12.36.20-WHQL-Certified.zip
           echo "e8ebf401d06994183694d78e5855ed5ab026bdfa8c3d4e4ccde09ec238a0eaf1  cdm.zip" | sha256sum -c
@@ -126,7 +126,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $dir = "$env:LOCALAPPDATA\Programs\EL DJ Sono DMX"
           Start-Process ".\EL-DJ-Sono-DMX-$env:VERSION-Windows.exe" -ArgumentList '/S' -Wait
-          $env:PATH = 'C:\Windows\System32;C:\Windows'
+          $env:PATH = 'C:\Windows\System32;C:\Windows'; $env:QT_PLUGIN_PATH = ''; $env:QML2_IMPORT_PATH = ''
           $p = Start-Process "$dir\qlcplus.exe" -PassThru
           Start-Sleep 15
           if ($p.HasExited) { throw "Le logiciel s'est ferme, code $($p.ExitCode)" }
@@ -250,6 +250,7 @@ jobs:
           echo "Liens vers Homebrew :"; find "$APP" -type f \( -name '*.dylib' -o -path '*/MacOS/*' \) -exec otool -L {} + | grep '^[[:space:]]*/opt/homebrew' | sort | uniq -c || true
       - name: Demarrer le logiciel
         run: |
+          unset QT_PLUGIN_PATH QML2_IMPORT_PATH DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH
           ~/"EL DJ Sono DMX.app/Contents/MacOS/qlcplus" & P=$!
           sleep 15; kill -0 $P; kill $P
       - name: DMG
