@@ -20,15 +20,56 @@
 
 #include <QDialog>
 
-class GenericDMXSource;
+#include "genericdmxsource.h"
+#include "efx.h"
+
+class QDoubleSpinBox;
+class QButtonGroup;
+class QListWidget;
 class QCheckBox;
+class QComboBox;
 class QSpinBox;
-class QLabel;
-class EFX;
+class QLCChannel;
+class FrontView;
+class Fixture;
 class Doc;
 
-/** Area covered by the movement of an EFX, in degrees, and direction of the
- *  fixtures: which way is really right, left, up and down for the audience */
+/** White light on the fixtures of an EFX, to see where they aim. Only their dimmers and
+ *  primary colours are used, and a shutter that would stay closed: any other channel
+ *  could start an automatic program. Everything goes back to its previous value */
+class FixtureLight final
+{
+public:
+    FixtureLight(Doc *doc);
+    ~FixtureLight();
+
+    /** $real: on the real fixtures. $view3D: in the 3D view only, without any DMX.
+     *  $point: also send the fixtures to this point of the pattern */
+    void show(const EFX *efx, bool real, bool view3D, const QPointF *point = NULL);
+    void release();
+
+private:
+    /** Set a channel, and remember its value */
+    void set(const Fixture *fxi, quint32 channel, uchar value);
+
+    /** The fixtures have received their previous values */
+    bool restored();
+
+    /** Brightest value of a dimmer that shares its channel with a strobe or a program */
+    static uchar brightest(const QLCChannel *channel);
+
+private:
+    Doc *m_doc;
+    GenericDMXSource m_source;
+    QMap<QPair<quint32, quint32>, uchar> m_previous;
+    bool m_real;
+};
+
+/** Ready to use movements that stay in front of the fixtures, on the side
+ *  that faces the audience, with a test on the real fixtures.
+ *
+ *  All the angles are seen by the audience: 0 is straight ahead and horizontal,
+ *  positive is to the right and up */
 class EFXZoneDialog final : public QDialog
 {
     Q_OBJECT
@@ -36,45 +77,53 @@ class EFXZoneDialog final : public QDialog
 public:
     /** The EFX is changed immediately, and restored by Cancel */
     EFXZoneDialog(EFX *efx, Doc *doc, QWidget *parent = 0);
-
-    /** Turn on the fixtures of an EFX and send them to a point of its pattern */
-    static void showPoint(const EFX *efx, const Doc *doc, GenericDMXSource *source, const QPointF &point);
-
-    /** Convert degrees to DMX steps, for a head that turns by $range degrees in all */
-    static int toDmx(int degrees, int range);
-    static int toDegrees(int dmx, int range);
+    ~EFXZoneDialog();
 
 public slots:
+    void accept() override;
     void reject() override;
 
-signals:
-    /** Where the fixtures must go. $live is false when they must be released */
-    void liveChanged(bool live, const QPointF &point);
-
 private slots:
-    void slotChanged();
-    void slotFacingAudience();
-    void slotTurnAround();
+    void slotMovementSelected(int row);
+    void slotPoseChanged();
+    void slotApply();
+    void slotLiveChanged();
+    void slotPlaceIn3D();
 
 private:
-    /** Read the EFX again */
-    void refresh();
+    /** Pan (degrees) that looks straight at the audience. $lower tells which half
+     *  of the tilt is on that side. */
+    int frontPan(bool cables, bool *lower) const;
+
+    /** Read the position of the fixtures and the zone from the EFX.
+     *  Returns false if its movement isn't in front of the fixtures */
+    bool readZone();
+
+    /** Stop the movement and release the fixtures */
+    void stopLive();
 
 private:
     EFX *m_efx;
+    Doc *m_doc;
+    EFX m_original;
+    FixtureLight m_light;
+    bool m_moving;
     int m_panRange;
     int m_tiltRange;
-    int m_original[6];
-    QPointF m_point;
 
+    QListWidget *m_list;
+    FrontView *m_view;
+    QComboBox *m_pose;
+    QComboBox *m_side;
     QSpinBox *m_width;
     QSpinBox *m_height;
-    QSpinBox *m_pan;
-    QSpinBox *m_tilt;
-    QCheckBox *m_panInverted;
-    QCheckBox *m_tiltInverted;
+    QSpinBox *m_aim;
+    QDoubleSpinBox *m_time;
+    QCheckBox *m_swapped;
     QCheckBox *m_live;
-    QLabel *m_drawing;
+    QCheckBox *m_light3D;
+    QCheckBox *m_lightReal;
+    QButtonGroup *m_positions;
 };
 
 #endif

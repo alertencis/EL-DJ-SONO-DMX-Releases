@@ -310,15 +310,29 @@ jobs:
           done
           exit 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: envoi
+        continue-on-error: true
+        timeout-minutes: 8
         with:
           name: mac-${{ matrix.puce }}
           path: EL-DJ-Sono-DMX-*.dmg
           if-no-files-found: error
           retention-days: 7
+      # L'envoi echoue parfois : ne pas refaire toute la fabrication pour cela
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.envoi.outcome != 'success'
+        timeout-minutes: 8
+        with:
+          name: mac-${{ matrix.puce }}
+          path: EL-DJ-Sono-DMX-*.dmg
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
 
   release:
     needs: [version, windows, linux, mac]
-    # Un systeme en echec ne bloque pas les autres
+    # Un systeme en echec ne bloque pas les autres. La release reste un brouillon,
+    # a publier quand tous les fichiers sont la
     if: always() && github.ref_type == 'tag' && needs.version.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -335,5 +349,5 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           ls -la fichiers
-          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --title "EL DJ Sono DMX ${TAG#v}" --generate-notes
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --draft --title "EL DJ Sono DMX ${TAG#v}" --generate-notes
           gh release upload "$TAG" fichiers/* --clobber

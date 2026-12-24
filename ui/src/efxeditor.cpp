@@ -19,7 +19,7 @@
   limitations under the License.
 */
 
-#include <QAbstractItemView>
+#include <QScrollArea>
 #include <QTreeWidgetItem>
 #include <QTreeWidget>
 #include <QMessageBox>
@@ -39,7 +39,6 @@
 #include "speeddialwidget.h"
 #include "efxpatterndialog.h"
 #include "efxpreviewarea.h"
-#include "genericdmxsource.h"
 #include "efxzonedialog.h"
 #include "efxeditor.h"
 #include "fixture.h"
@@ -98,41 +97,10 @@ static const char *patternNames[] =
     QT_TRANSLATE_NOOP("EFXEditor", "Custom")
 };
 
-/** How the fixtures share a movement */
-enum Spread
-{
-    Together,
-    Alternate, //! one out of two does the opposite
-    Cascade,   //! one after the other
-    Crossed    //! one after the other, one out of two turns the other way
-};
-
-struct ShowMovement
-{
-    const char *name;
-    EFX::Algorithm algorithm;
-    Spread spread;
-};
-
-/* Movements commonly found on the lighting consoles */
-static const ShowMovement showMovements[] =
-{
-    { QT_TRANSLATE_NOOP("EFXEditor", "Audience sweep: left, right, up and down"), EFX::AudienceSweep, Together },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Left and right, together"), EFX::PanSweep, Together },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Scissors: left and right, crossed"), EFX::PanSweep, Alternate },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Up and down, together"), EFX::TiltSweep, Together },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Up and down, alternated"), EFX::TiltSweep, Alternate },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Wave: up and down, one after the other"), EFX::TiltSweep, Cascade },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Fly-out: slow rise, quick return"), EFX::FlyOut, Together },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Fly-out, one after the other"), EFX::FlyOut, Cascade },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Can-can: kicks from side to side"), EFX::CanCan, Alternate },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Circles, one after the other"), EFX::Circle, Cascade },
-    { QT_TRANSLATE_NOOP("EFXEditor", "Ballyhoo: beams crossing everywhere"), EFX::Ballyhoo, Crossed }
-};
-
 EFXEditor::EFXEditor(QWidget* parent, EFX* efx, Doc* doc)
     : QWidget(parent)
     , m_doc(doc)
+    , m_light(doc)
     , m_efx(efx)
     , m_previewArea(NULL)
     , m_points(NULL)
@@ -249,6 +217,24 @@ void EFXEditor::initGeneralPage()
     connect(m_asymmetricRadio, SIGNAL(toggled(bool)),
             this, SLOT(slotAsymmetricRadioToggled(bool)));
 
+    // Without light nobody sees where the fixtures aim
+    m_testLight3D = new QCheckBox(tr("White beam in the 3D view"), this);
+    m_testLight3D->setChecked(true);
+    m_testLightReal = new QCheckBox(tr("White beam on the real fixtures"), this);
+    QVBoxLayout *lights = new QVBoxLayout;
+    QPushButton *facing = new QPushButton(tr("Movement facing the audience..."), this);
+    facing->setToolTip(tr("Ready to use movements that stay in front of the fixtures"));
+    lights->addWidget(facing);
+    connect(facing, SIGNAL(clicked()), this, SLOT(slotFacingClicked()));
+    foreach (QCheckBox *box, QList<QCheckBox*>() << m_testLight3D << m_testLightReal)
+    {
+        box->setToolTip(tr("During the test of the EFX"));
+        lights->addWidget(box);
+        connect(box, SIGNAL(toggled(bool)), this, SLOT(updateTestLight()));
+    }
+    gridLayout_5->addLayout(lights, gridLayout_5->rowCount(), 0);
+    connect(m_testButton, SIGNAL(toggled(bool)), this, SLOT(updateTestLight()));
+
     // Test slots
     connect(m_testButton, SIGNAL(clicked()),
             this, SLOT(slotTestClicked()));
@@ -268,7 +254,6 @@ void EFXEditor::initMovementPage()
 {
     new QHBoxLayout(m_previewFrame);
     m_previewArea = new EFXPreviewArea(m_previewFrame);
-    m_previewArea->showDirections(true);
     m_previewFrame->layout()->setContentsMargins(0, 0, 0, 0);
     m_previewFrame->layout()->addWidget(m_previewArea);
 
@@ -324,21 +309,6 @@ void EFXEditor::initMovementPage()
         break;
     }
 
-    m_showCombo = new QComboBox(m_algorithmGroup);
-    m_showCombo->addItem(tr("Show movements..."));
-    m_showCombo->setToolTip(tr("Sets the pattern and shares it between the fixtures"));
-    for (const ShowMovement &movement : showMovements)
-        m_showCombo->addItem(tr(movement.name));
-    /* The long names are for the list only, not for the width of the page */
-    m_showCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    m_showCombo->setMinimumContentsLength(14);
-    m_showCombo->view()->setMinimumWidth(m_showCombo->view()->sizeHintForColumn(0) + 30);
-    verticalLayout_3->insertWidget(0, m_showCombo);
-    QPushButton *zone = new QPushButton(tr("Zone facing the audience..."), m_algorithmGroup);
-    zone->setToolTip(tr("Angle of the movement, in degrees, and real directions of the fixtures"));
-    verticalLayout_3->addWidget(zone);
-    connect(m_showCombo, SIGNAL(activated(int)), this, SLOT(slotShowMovementSelected(int)));
-    connect(zone, SIGNAL(clicked()), this, SLOT(slotZoneClicked()));
 
     connect(m_loop, SIGNAL(clicked()),
             this, SLOT(slotLoopClicked()));
@@ -382,6 +352,24 @@ void EFXEditor::initMovementPage()
 
     connect(m_colorCheck, SIGNAL(toggled(bool)),
             this, SLOT(slotSetColorBackground(bool)));
+
+    /* In a narrow window, scroll instead of cutting the names and the values */
+    QWidget *page = m_tab->widget(1);
+    foreach (QWidget *widget, page->findChildren<QWidget*>())
+    {
+        if (qobject_cast<QLabel*>(widget) || qobject_cast<QAbstractButton*>(widget) || qobject_cast<QAbstractSpinBox*>(widget))
+            widget->setMinimumWidth(qMin(qobject_cast<QAbstractSpinBox*>(widget) ? 90 : 180, widget->sizeHint().width()));
+    }
+    m_previewFrame->setMinimumWidth(220);
+    const int tab = m_tab->currentIndex();
+    const QString title = m_tab->tabText(1);
+    QScrollArea *scroll = new QScrollArea(m_tab);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    m_tab->removeTab(1);
+    scroll->setWidget(page);
+    m_tab->insertTab(1, scroll, title);
+    m_tab->setCurrentIndex(tab);
 
     updateSpeedSpins();
 
@@ -1073,80 +1061,43 @@ void EFXEditor::slotAlgorithmSelected(int algoIndex)
     redrawPreview();
 }
 
-int EFXEditor::execLive(QDialog *dialog)
+void EFXEditor::slotFacingClicked()
 {
-    /* The test and the live positions would fight for the fixtures */
     const bool running = interruptRunning();
     int result;
     {
-        /* The fixtures are released at the end of this block */
-        GenericDMXSource source(m_doc);
-        source.setOutputEnabled(true);
-        auto show = [this, &source](bool live, const QPointF &point)
-        {
-            if (live)
-                EFXZoneDialog::showPoint(m_efx, m_doc, &source, point);
-            else
-                source.unsetAll();
-        };
-        if (EFXPatternDialog *pattern = qobject_cast<EFXPatternDialog*>(dialog))
-            connect(pattern, &EFXPatternDialog::liveChanged, this, show);
-        else if (EFXZoneDialog *zone = qobject_cast<EFXZoneDialog*>(dialog))
-            connect(zone, &EFXZoneDialog::liveChanged, this, show);
-        result = dialog->exec();
-        disconnect(dialog, nullptr, this, nullptr);
+        EFXZoneDialog dialog(m_efx, m_doc, this);
+        result = dialog.exec();
     }
-    continueRunning(running);
-    return result;
-}
 
-void EFXEditor::slotZoneClicked()
-{
-    EFXZoneDialog dialog(m_efx, m_doc, this);
-    if (execLive(&dialog) != QDialog::Accepted)
-        return;
-
-    // added to the current position, the movement would leave the zone
-    m_isRelativeCheckbox->setChecked(false);
-    m_widthSpin->setValue(m_efx->width());
-    m_heightSpin->setValue(m_efx->height());
-    m_xOffsetSpin->setValue(m_efx->xOffset());
-    m_yOffsetSpin->setValue(m_efx->yOffset());
-    redrawPreview();
-}
-
-void EFXEditor::slotShowMovementSelected(int index)
-{
-    if (index <= 0)
-        return;
-
-    const ShowMovement &movement = showMovements[index - 1];
-    m_showCombo->setCurrentIndex(0);
-    const bool running = interruptRunning();
-
-    const QList<EFXFixture*> fixtures = m_efx->fixtures();
-    for (int i = 0; i < fixtures.count(); i++)
-    {
-        const bool other = i % 2 == 1;
-        int offset = 0;
-        if (movement.spread == Alternate)
-            offset = other ? 180 : 0;
-        else if (movement.spread == Cascade || movement.spread == Crossed)
-            offset = 360 * i / fixtures.count();
-        fixtures.at(i)->setStartOffset(offset);
-        fixtures.at(i)->setDirection(movement.spread == Crossed && other ? Function::Backward : Function::Forward);
-    }
-    m_parallelRadio->setChecked(true);
-    m_loop->click();
-    m_forward->click();
-    m_isRelativeCheckbox->setChecked(false);
-    m_rotationSpin->setValue(0);
-    m_startOffsetSpin->setValue(0);
+    // Cancel also makes the fixtures again
     updateFixtureTree();
-
-    m_algorithmCombo->setCurrentIndex(movement.algorithm);
-    slotAlgorithmSelected(movement.algorithm);
+    if (result == QDialog::Accepted)
+    {
+        m_parallelRadio->setChecked(m_efx->propagationMode() == EFX::Parallel);
+        m_loop->setChecked(m_efx->runOrder() == Function::Loop);
+        m_forward->setChecked(m_efx->direction() == Function::Forward);
+        m_isRelativeCheckbox->setChecked(false);
+        m_widthSpin->setValue(m_efx->width());
+        m_heightSpin->setValue(m_efx->height());
+        m_xOffsetSpin->setValue(m_efx->xOffset());
+        m_yOffsetSpin->setValue(m_efx->yOffset());
+        m_rotationSpin->setValue(0);
+        m_startOffsetSpin->setValue(0);
+        m_algorithmCombo->setCurrentIndex(m_efx->algorithm());
+        slotAlgorithmSelected(m_efx->algorithm());
+        updateSpeedSpins();
+        updateSpeedDials();
+    }
     continueRunning(running);
+}
+
+void EFXEditor::updateTestLight()
+{
+    if (m_testButton->isChecked())
+        m_light.show(m_efx, m_testLightReal->isChecked(), m_testLight3D->isChecked());
+    else
+        m_light.release();
 }
 
 void EFXEditor::slotDrawPatternClicked()
@@ -1155,9 +1106,26 @@ void EFXEditor::slotDrawPatternClicked()
     foreach (const EFXFixture *ef, m_efx->fixtures())
         movingFixtures |= ef->mode() == EFXFixture::PanTilt;
 
+    /* The test and the live positions would fight for the fixtures */
+    const bool running = interruptRunning();
     EFXPatternDialog dialog(m_efx->customPoints(), this);
     dialog.setLiveAvailable(movingFixtures && m_doc->mode() == Doc::Design);
-    if (execLive(&dialog) != QDialog::Accepted)
+    int result;
+    {
+        /* The fixtures are released at the end of this block */
+        FixtureLight light(m_doc);
+        connect(&dialog, &EFXPatternDialog::liveChanged, this, [this, &light](bool live, const QPointF &point)
+        {
+            if (live)
+                light.show(m_efx, true, true, &point);
+            else
+                light.release();
+        });
+        result = dialog.exec();
+        disconnect(&dialog, nullptr, this, nullptr);
+    }
+    continueRunning(running);
+    if (result != QDialog::Accepted)
         return;
 
     m_efx->setCustomPoints(dialog.points());

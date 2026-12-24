@@ -16,6 +16,9 @@
 */
 
 #include <QtTest>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QMatrix4x4>
 #include <QDialogButtonBox>
 #include <QPushButton>
 #include <QListWidget>
@@ -30,6 +33,7 @@
 #include "genericdmxsource.h"
 #include "qlcfixturemode.h"
 #include "qlcfixturedef.h"
+#include "qlccapability.h"
 #include "qlcchannel.h"
 #include "fixture.h"
 #include "speeddialwidget.h"
@@ -218,10 +222,11 @@ void EFXEditor_Test::liveFixtures()
     m_efx->addFixture(ef);
     m_efx->setWidth(100);
 
-    GenericDMXSource source(m_doc);
+    FixtureLight light(m_doc);
+    GenericDMXSource &source = light.m_source;
     auto show = [&](const QPointF &point)
     {
-        EFXZoneDialog::showPoint(m_efx, m_doc, &source, point);
+        light.show(m_efx, true, false, &point);
         QMap<quint32, int> values;
         foreach (const SceneValue &value, source.channels())
             values[value.channel] = value.value;
@@ -247,34 +252,154 @@ void EFXEditor_Test::liveFixtures()
     m_efx->setInverted(false, false);
     m_efx->setXOffset(127);
 
-    /* 190 degrees out of the usual 540, and a tilt on the side of the audience */
-    {
-        EFXZoneDialog zone(m_efx, m_doc);
-        zone.slotFacingAudience();
-        QCOMPARE(m_efx->width(), 45);
-        QCOMPARE(m_efx->height(), 43);
-        QCOMPARE(m_efx->yOffset(), 127 + 43);
-        zone.slotTurnAround();
-        QCOMPARE(m_efx->yOffset(), 127 - 43);
-        QVERIFY(m_efx->isTiltInverted());
-        zone.reject();
-        QCOMPARE(m_efx->width(), 100);
-        QCOMPARE(m_efx->yOffset(), 127);
-        QVERIFY(m_efx->isTiltInverted() == false);
-    }
-
-    /* One out of two does the opposite */
     EFXFixture *second = new EFXFixture(m_efx);
     second->setHead(GroupHead(fxi->id(), 1));
     m_efx->addFixture(second);
+
+    /* Direction of the beam in the 3D view: the fixture is hung there, with its cables on the audience side.
+     *  x is the right of the audience, y is up, z comes to the audience */
+    auto beam = [](const QPointF &dmx, bool hung, bool cables)
+    {
+        QMatrix4x4 matrix;
+        if (hung)
+            matrix.rotate(cables ? 0 : 180, 0, 1, 0);
+        else
+            matrix.rotate(180, cables ? QVector3D(0, 0, 1) : QVector3D(1, 0, 0));
+        matrix.rotate(dmx.x() * 540 / 255, 0, 1, 0);
+        matrix.rotate(135 - dmx.y() * 270 / 255, 1, 0, 0);
+        return matrix.mapVector(QVector3D(0, -1, 0));
+    };
+
+    /* Whatever the movement and the way the fixtures stand, the beams stay in front of them */
+    for (int pose = 0; pose < 4; pose++)
+    {
+        const bool hung = pose & 1, cables = pose & 2;
+        EFXZoneDialog dialog(m_efx, m_doc);
+        dialog.m_pose->setCurrentIndex(hung);
+        dialog.m_side->setCurrentIndex(cables);
+        QSet<QString> shapes;
+        for (int row = 0; row < dialog.m_list->count(); row++)
+        {
+            dialog.m_list->setCurrentRow(row);
+            dialog.slotMovementSelected(row);
+            QVector<QPolygonF> paths;
+            m_efx->previewFixtures(paths);
+            QCOMPARE(paths.count(), 2);
+            QString shape;
+            for (int i = 0; i < 512; i += 4)
+            {
+                foreach (const QPolygonF &path, paths)
+                {
+                    float x = path.at(i).x(), y = path.at(i).y();
+                    m_efx->toFixture(&x, &y);
+                    const QVector3D direction = beam(QPointF(x, y), hung, cables);
+                    QVERIFY2(direction.z() > -0.01, qPrintable(QString("%1 %2 %3").arg(pose).arg(row).arg(direction.z())));
+                    shape += QString("%1,%2 ").arg(qRound(x)).arg(qRound(y));
+                }
+            }
+            shapes << shape;
+        }
+        QCOMPARE(shapes.count(), dialog.m_list->count()); // all different
+
+        /* The buttons go where they say */
+        dialog.slotMovementSelected(0);
+        const QVector3D left = beam(m_efx->customPointToDmx(QPointF(-1, 0)), hung, cables);
+        const QVector3D right = beam(m_efx->customPointToDmx(QPointF(1, 0)), hung, cables);
+        const QVector3D up = beam(m_efx->customPointToDmx(QPointF(0, -1)), hung, cables);
+        const QVector3D down = beam(m_efx->customPointToDmx(QPointF(0, 1)), hung, cables);
+        QVERIFY(left.x() < -0.3 && right.x() > 0.3);
+        QVERIFY(up.y() - down.y() > 0.4);
+        QVERIFY(hung ? up.y() < 0 : down.y() > 0);
+
+        /* A second visit finds the same settings */
+        const int offsets[] = { m_efx->xOffset(), m_efx->yOffset(), m_efx->width(), m_efx->height() };
+        EFXZoneDialog again(m_efx, m_doc);
+        QCOMPARE(again.m_pose->currentIndex(), int(hung));
+        QCOMPARE(again.m_side->currentIndex(), int(cables));
+        QCOMPARE(again.m_swapped->isChecked(), false);
+        QCOMPARE(m_efx->xOffset(), offsets[0]);
+        QCOMPARE(m_efx->yOffset(), offsets[1]);
+        QCOMPARE(m_efx->width(), offsets[2]);
+        QCOMPARE(m_efx->height(), offsets[3]);
+
+        /* Cancel restores the EFX as it was */
+        again.slotMovementSelected(4);
+        QCOMPARE(m_efx->fixtures().at(1)->startOffset(), 180);
+        again.reject();
+        QCOMPARE(m_efx->algorithm(), EFX::Circle);
+        QCOMPARE(m_efx->width(), offsets[2]);
+        QCOMPARE(m_efx->fixtures().at(1)->startOffset(), 0);
+    }
+
+    /* The test of the editor turns the light of the real fixtures on only if asked, and off again */
     EFXEditor editor(NULL, m_efx, m_doc);
-    editor.m_isRelativeCheckbox->setChecked(true);
-    editor.slotShowMovementSelected(3);
-    QVERIFY(m_efx->isRelative() == false);
-    QCOMPARE(m_efx->algorithm(), EFX::PanSweep);
-    QCOMPARE(m_efx->fixtures().at(0)->startOffset(), 0);
-    QCOMPARE(m_efx->fixtures().at(1)->startOffset(), 180);
+    editor.m_testButton->click();
+    QCOMPARE(editor.m_light.m_source.channelsCount(), quint32(0));
+    editor.m_testLightReal->setChecked(true);
+    QCOMPARE(editor.m_light.m_source.channels().first().value, uchar(255));
+    editor.m_testLightReal->setChecked(false);
+    QCOMPARE(editor.m_light.m_source.channelsCount(), quint32(0));
+    editor.m_testLightReal->setChecked(true);
+    editor.m_testButton->click();
+    QCOMPARE(editor.m_light.m_source.channelsCount(), quint32(0));
     delete def;
+}
+
+void EFXEditor_Test::testLight()
+{
+    struct { QLCChannel::Group group; QList<QPair<int, const char*>> capabilities; int expected; } channels[] =
+    {
+        { QLCChannel::Pan, { { 255, "Pan" } }, -1 },
+        /* A shutter that is a list of programs: open at 0 */
+        { QLCChannel::Shutter, { { 69, "when pan tilt movin" }, { 79, "light on" }, { 255, "soud efects show" } }, -1 },
+        { QLCChannel::Shutter, { { 9, "Shutter closed (blackout)" }, { 99, "Shutter open" }, { 255, "Strobe" } }, 54 },
+        { QLCChannel::Shutter, { { 9, "Black-out" }, { 255, "Strobe" } }, -1 },
+        { QLCChannel::Colour, { { 7, "1" }, { 14, "blanc" }, { 255, "auto" } }, -1 },
+        { QLCChannel::Speed, { { 255, "Slow" } }, -1 },
+        { QLCChannel::Gobo, { { 9, "Open" }, { 255, "auto" } }, -1 },
+        { QLCChannel::Effect, { { 9, "Nothing" }, { 255, "auto" } }, -1 },
+        { QLCChannel::Intensity, { { 255, "Dimmer" } }, 255 },
+        { QLCChannel::Intensity, { { 7, "Closed" }, { 199, "Dimmer 0-100%" }, { 247, "Strobe" }, { 255, "Auto" } }, 199 }
+    };
+
+    QLCFixtureDef *def = new QLCFixtureDef();
+    QLCFixtureMode *mode = new QLCFixtureMode(def);
+    int count = 0;
+    for (const auto &data : channels)
+    {
+        QLCChannel *channel = new QLCChannel();
+        channel->setName(QString::number(count));
+        channel->setGroup(data.group);
+        int min = 0;
+        for (const auto &range : data.capabilities)
+        {
+            channel->addCapability(new QLCCapability(min, range.first, range.second));
+            min = range.first + 1;
+        }
+        def->addChannel(channel);
+        mode->insertChannel(channel, count++);
+    }
+    def->addMode(mode);
+    Fixture *fxi = new Fixture(m_doc);
+    fxi->setFixtureDefinition(def, mode);
+    m_doc->addFixture(fxi);
+    EFX efx(m_doc);
+    EFXFixture *ef = new EFXFixture(&efx);
+    ef->setHead(GroupHead(fxi->id(), 0));
+    efx.addFixture(ef);
+
+    FixtureLight light(m_doc);
+    light.show(&efx, false, true);
+    QCOMPARE(light.m_source.channelsCount(), quint32(0));
+
+    light.show(&efx, true, true);
+    QMap<quint32, int> values;
+    foreach (const SceneValue &value, light.m_source.channels())
+        values[value.channel] = value.value;
+    for (int i = 0; i < count; i++)
+        QVERIFY2(values.value(i, -1) == channels[i].expected, qPrintable(QString("%1: %2").arg(i).arg(values.value(i, -1))));
+    light.release();
+    QCOMPARE(light.m_source.channelsCount(), quint32(0));
 }
 
 QTEST_MAIN(EFXEditor_Test)

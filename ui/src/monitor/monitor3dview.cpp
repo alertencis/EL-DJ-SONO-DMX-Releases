@@ -229,6 +229,7 @@ void Monitor3DView::slotCreateScene()
 
     m_scene = new MainView3D(m_view, m_doc, this);
     m_scene->setRenderQuality(MainView3D::RenderQuality(m_qualityCombo->currentIndex()));
+    m_scene->setWhiteFixtures(m_testLight);
     m_scene->setSmokeAmount(m_smokeSlider->value() / 100.0);
     m_scene->setAmbientIntensity(m_lightSlider->value() / 100.0);
     if (keepCamera)
@@ -275,7 +276,11 @@ void Monitor3DView::destroyScene()
 
 void Monitor3DView::slotFixtureValuesChanged()
 {
-    Fixture *fixture = qobject_cast<Fixture*>(sender());
+    updateFixture(qobject_cast<Fixture*>(sender()));
+}
+
+void Monitor3DView::updateFixture(Fixture *fixture)
+{
     if (m_scene == NULL || fixture == NULL)
         return;
 
@@ -286,6 +291,22 @@ void Monitor3DView::slotFixtureValuesChanged()
 
     m_scene->updateFixture(fixture, previous);
     previous = current;
+}
+
+void Monitor3DView::setTestLight(const QSet<quint32> &fixtures)
+{
+    const QSet<quint32> changed = m_testLight | fixtures;
+    m_testLight = fixtures;
+    if (m_scene == NULL)
+        return;
+    m_scene->setWhiteFixtures(fixtures);
+    foreach (quint32 id, changed)
+    {
+        /* All its values again, as if it was new */
+        m_values.remove(id);
+        if (m_props->containsFixture(id))
+            updateFixture(m_doc->fixture(id));
+    }
 }
 
 /****************************************************************************

@@ -1076,7 +1076,7 @@ void MainView3D::initializeFixture(quint32 itemID, QEntity *fxEntity, const QSce
         if (phy.depth())
             fxSize.setZ(phy.depth() / 1000.0);
 
-        panDeg = phy.focusPanMax() ? phy.focusPanMax() : 360;
+        panDeg = phy.focusPanMax() ? phy.focusPanMax() : 540; // like most moving heads
         tiltDeg = phy.focusTiltMax() ? phy.focusTiltMax() : 270;
         focusMin = phy.lensDegreesMin() ? phy.lensDegreesMin() : 10;
         focusMax = phy.lensDegreesMax() ? phy.lensDegreesMax() : 30;
@@ -1271,6 +1271,27 @@ void MainView3D::updateFixture(Fixture *fixture, QByteArray &previous)
         quint16 headIndex = m_monProps->fixtureHeadIndex(subID);
         quint16 linkedIndex = m_monProps->fixtureLinkedIndex(subID);
         updateFixtureItem(fixture, headIndex, linkedIndex, previous);
+    }
+    if (m_whiteFixtures.contains(fixture->id()))
+        setFixtureWhite(fixture);
+}
+
+void MainView3D::setFixtureWhite(Fixture *fixture)
+{
+    for (quint32 &subID : m_monProps->fixtureIDList(fixture->id()))
+    {
+        SceneItem *item = m_entitiesMap.value(FixtureUtils::fixtureItemID(fixture->id(),
+                              m_monProps->fixtureHeadIndex(subID), m_monProps->fixtureLinkedIndex(subID)), nullptr);
+        if (item == nullptr || item->m_rootItem == nullptr)
+            continue;
+        for (int head = 0; head < fixture->heads(); head++)
+        {
+            QMetaObject::invokeMethod(item->m_rootItem, "setHeadIntensity", Q_ARG(QVariant, head), Q_ARG(QVariant, 1.0));
+            QMetaObject::invokeMethod(item->m_rootItem, "setHeadRGBColor", Q_ARG(QVariant, head),
+                                      Q_ARG(QVariant, QColor(Qt::white)));
+        }
+        QMetaObject::invokeMethod(item->m_rootItem, "setShutter", Q_ARG(QVariant, int(QLCCapability::ShutterOpen)),
+                                  Q_ARG(QVariant, 0), Q_ARG(QVariant, 0));
     }
 }
 

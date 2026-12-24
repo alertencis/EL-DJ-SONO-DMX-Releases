@@ -28,8 +28,10 @@
 #include "tempowindow_test.h"
 #include "inputoutputmap.h"
 #include "mastertimer.h"
+#include "collection.h"
 #include "chaser.h"
 #include "scene.h"
+#include "fixture.h"
 #include "efx.h"
 #include "doc.h"
 
@@ -132,31 +134,61 @@ void TempoWindow_Test::autoMode()
         chaser->addStep(ChaserStep(scene->id()));
     }
 
+    EFX *efx = new EFX(m_doc);
+    m_doc->addFunction(efx);
+
     TempoWindow window(NULL, m_doc);
     window.show();
-    QCOMPARE(window.m_steps->count(), 3);
+    /* The auto mode of the older projects */
+    QListWidget *steps = window.m_layers[TempoWindow::Effects].steps;
+    QCOMPARE(steps->count(), 3);
     /* The auto mode is not an effect of the list, and scenes have no speed */
-    QCOMPARE(window.m_effects->topLevelItemCount(), 0);
+    QCOMPARE(window.m_effects->topLevelItemCount(), 1);
 
-    window.m_steps->setCurrentRow(1);
-    window.slotRemoveSteps();
+    steps->setCurrentRow(1);
+    window.removeSteps(TempoWindow::Effects);
     QCOMPARE(chaser->stepsCount(), 2);
 
-    window.m_autoBeats->setCurrentIndex(window.m_autoBeats->findData(1000));
-    window.slotAutoOptionsChanged();
+    QComboBox *beats = window.m_layers[TempoWindow::Effects].beats;
+    beats->setCurrentIndex(beats->findData(1000));
+    window.updateOptions(TempoWindow::Effects);
     QCOMPARE(chaser->duration(), uint(1000));
 
-    /* 240 BPM: one step every 250 ms */
+    /* Empty scenes do nothing: only the movement is added, and once */
+    QCOMPARE(window.fill(), QList<int>() << 0 << 1 << 0);
+    QCOMPARE(window.fill(), QList<int>() << 0 << 0 << 0);
+    Collection *mode = window.autoMode();
+    QVERIFY(mode != NULL);
+    QCOMPARE(mode->functions().count(), 2);
+    QCOMPARE(window.m_effects->topLevelItemCount(), 1);
+
+    /* Without any fixture an EFX stops at once */
+    Fixture *fixture = new Fixture(m_doc);
+    fixture->setChannels(2);
+    m_doc->addFixture(fixture);
+    EFXFixture *moving = new EFXFixture(efx);
+    moving->setHead(GroupHead(fixture->id(), 0));
+    moving->setMode(EFXFixture::Dimmer);
+    efx->addFixture(moving);
+
+    /* 240 BPM: one step every 250 ms, and the movement at the same time */
     m_doc->inputOutputMap()->setBpmNumber(240);
-    QSignalSpy steps(chaser, SIGNAL(currentStepChanged(int)));
+    QSignalSpy changes(chaser, SIGNAL(currentStepChanged(int)));
     m_doc->masterTimer()->start();
     window.slotStartStop();
     QTest::qWait(2100);
-    QVERIFY(chaser->isRunning());
+    QVERIFY(mode->isRunning() && chaser->isRunning() && efx->isRunning());
+
+    /* A list emptied during the show stops alone */
+    window.m_layers[TempoWindow::Movements].steps->setCurrentRow(0);
+    window.removeSteps(TempoWindow::Movements);
+    QTRY_VERIFY(efx->isRunning() == false);
+    QTRY_VERIFY(mode->isRunning() && chaser->isRunning());
+
     window.slotStartStop();
-    QTRY_VERIFY(chaser->isRunning() == false);
+    QTRY_VERIFY(mode->isRunning() == false && chaser->isRunning() == false);
     m_doc->masterTimer()->stop();
-    QVERIFY2(steps.count() >= 7 && steps.count() <= 10, qPrintable(QString::number(steps.count())));
+    QVERIFY2(changes.count() >= 7 && changes.count() <= 12, qPrintable(QString::number(changes.count())));
 }
 
 QTEST_MAIN(TempoWindow_Test)

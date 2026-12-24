@@ -28,13 +28,13 @@
 #include <QTimer>
 
 #include "ui_efxeditor.h"
+#include "efxzonedialog.h"
 #include "efx.h"
 #include "doc.h"
 
 class SpeedDialWidget;
 class EFXPreviewArea;
-class QDialog;
-class QComboBox;
+class QCheckBox;
 class Doc;
 
 class EfxUiState;
@@ -62,6 +62,7 @@ public slots:
 
 private:
     Doc* m_doc;
+    FixtureLight m_light;
     EFX* m_efx; // The EFX being edited
 
 private:
@@ -90,10 +91,8 @@ private slots:
 
 private:
     EFXPreviewArea* m_previewArea;
-    QComboBox *m_showCombo;
-
-    /** Show a window that can move the fixtures */
-    int execLive(QDialog *dialog);
+    QCheckBox *m_testLight3D;
+    QCheckBox *m_testLightReal;
     QPolygon* m_points;
     QTimer m_testTimer;
 
@@ -149,8 +148,8 @@ private:
 private slots:
     void slotAlgorithmSelected(int algoIndex);
     void slotDrawPatternClicked();
-    void slotZoneClicked();
-    void slotShowMovementSelected(int index);
+    void slotFacingClicked();
+    void updateTestLight();
     void slotWidthSpinChanged(int value);
     void slotHeightSpinChanged(int value);
     void slotXOffsetSpinChanged(int value);

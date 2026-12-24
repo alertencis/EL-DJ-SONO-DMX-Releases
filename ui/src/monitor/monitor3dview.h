@@ -23,6 +23,7 @@
 #include <QTimer>
 #include <QHash>
 #include <QList>
+#include <QSet>
 
 class MonitorProperties;
 class QQuickItem;
@@ -31,6 +32,7 @@ class QQuickView;
 class MainView3D;
 class QToolBar;
 class QSlider;
+class Fixture;
 class QLabel;
 class Doc;
 
@@ -61,6 +63,9 @@ public:
     /** Replace the scene by a new one as soon as possible. Changing the items
      *  of a displayed scene makes Qt3D crash */
     void refresh();
+
+    /** Fixtures shown with a white beam, whatever their DMX values are */
+    void setTestLight(const QSet<quint32> &fixtures);
 
     /*********************************************************************
      * Called by the scene
@@ -102,6 +107,7 @@ private slots:
 private:
     void initToolBar();
     void destroyScene();
+    void updateFixture(Fixture *fixture);
     QSlider* addSlider(const QString& text, const QString& toolTip, int value);
 
     /** Show why the 3D cannot be displayed, instead of the scene */
@@ -127,6 +133,8 @@ private:
 
     /** Last values displayed for each fixture */
     QHash<quint32, QByteArray> m_values;
+
+    QSet<quint32> m_testLight;
 };
 
 /** @} */

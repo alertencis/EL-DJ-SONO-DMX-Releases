@@ -15,318 +15,784 @@
   limitations under the License.
 */
 
+#include <QRegularExpression>
 #include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QSignalBlocker>
+#include <QButtonGroup>
 #include <QPushButton>
+#include <QListWidget>
 #include <QGridLayout>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QCheckBox>
+#include <QComboBox>
+#include <QSettings>
 #include <QPainter>
 #include <QSpinBox>
 #include <QLabel>
+#include <QThread>
+#include <QTimer>
 #include <cmath>
 
 #include "efxpatterndialog.h"
-#include "genericdmxsource.h"
+#include "monitorproperties.h"
 #include "qlcfixturemode.h"
 #include "efxzonedialog.h"
 #include "qlccapability.h"
 #include "qlcphysical.h"
+#include "inputoutputmap.h"
+#include "universe.h"
+#include "mastertimer.h"
 #include "qlcchannel.h"
+#include "monitor.h"
 #include "fixture.h"
-#include "efx.h"
 #include "doc.h"
 
 /* Most moving heads, when the definition doesn't tell */
 #define DEFAULT_PAN  540
 #define DEFAULT_TILT 270
 
-#define DMX_CENTER 127
+/* The beam must not pass over the fixture: it would light what is behind */
+#define MAX_ELEVATION 85
 
-/** The zone seen from above (pan) and from the side (tilt) */
-static QPixmap drawZone(int pan, int tilt, const QPalette &palette, qreal ratio)
+#define SETTINGS_HUNG   "efxzone/hung"
+#define SETTINGS_CABLES "efxzone/cables"
+
+/** How the fixtures share a movement */
+enum Spread
 {
-    const int side = 170;
-    QPixmap pixmap(QSize(side * 2 + 20, side + 24) * ratio);
-    pixmap.setDevicePixelRatio(ratio);
-    pixmap.fill(Qt::transparent);
+    Together,
+    Alternate, //! one out of two does the opposite
+    Cascade,   //! one after the other
+    Crossed,   //! one after the other, one out of two turns the other way
+    Falling,   //! one after the other, all backwards
+    Fan,       //! from one side to the other of the same movement
+    Scatter    //! without any order
+};
 
-    QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing);
-    const QString titles[2] = { EFXZoneDialog::tr("Seen from above"), EFXZoneDialog::tr("Up and down") };
-    const int angles[2] = { qMin(pan, 360), qMin(tilt, 360) };
-    for (int i = 0; i < 2; i++)
+struct ShowMovement
+{
+    const char *name;
+    EFX::Algorithm algorithm;
+    Spread spread;
+    int width;     //! degrees
+    int height;    //! degrees
+    int elevation; //! degrees over the horizontal, under it for hung fixtures
+    double time;   //! seconds
+    int xFrequency = 0;
+    int yFrequency = 0;
+};
+
+/* Movements commonly found on the lighting consoles */
+static const ShowMovement showMovements[] =
+{
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Small circle in front"), EFX::Circle, Together, 50, 40, 30, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Circles, one after the other"), EFX::Circle, Cascade, 80, 50, 35, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Lying eight"), EFX::Ballyhoo, Together, 120, 40, 30, 6 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Left and right, together"), EFX::PanSweep, Together, 170, 0, 20, 6 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Scissors: left and right, crossed"), EFX::PanSweep, Alternate, 120, 0, 20, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Left and right, going up and down"), EFX::AudienceSweep, Together, 170, 50, 35, 10 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Up and down, together"), EFX::TiltSweep, Together, 0, 70, 40, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Up and down, alternated"), EFX::TiltSweep, Alternate, 0, 70, 40, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Wave: up and down, one after the other"), EFX::TiltSweep, Cascade, 0, 60, 35, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Fly-out: slow rise, quick return"), EFX::FlyOut, Together, 0, 80, 45, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Can-can: kicks from side to side"), EFX::CanCan, Alternate, 100, 50, 35, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Ballyhoo: beams crossing everywhere"), EFX::Ballyhoo, Crossed, 160, 60, 40, 6 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Fan that opens and closes"), EFX::PanSweep, Fan, 140, 0, 20, 6 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Wave from side to side"), EFX::PanSweep, Cascade, 150, 0, 15, 5 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Skim the audience, in a mess"), EFX::AudienceSweep, Scatter, 150, 20, 5, 10 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Rain on the audience, one after the other"), EFX::FlyOut, Falling, 0, 60, 15, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Swarm: each one on its own"), EFX::Lissajous, Scatter, 140, 60, 25, 14, 3, 4 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Frenzy: fast and messy"), EFX::Lissajous, Scatter, 110, 60, 20, 12, 5, 7 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Whirl: crossed spirals"), EFX::Spiral, Crossed, 110, 60, 30, 8 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Crossed stars"), EFX::Star, Crossed, 120, 60, 30, 6 },
+    { QT_TRANSLATE_NOOP("EFXZoneDialog", "Sudden jumps, in a mess"), EFX::SquareTrue, Scatter, 110, 40, 20, 4 }
+};
+
+static int spreadOffset(Spread spread, int index, int count)
+{
+    switch (spread)
     {
-        const QRectF square(i * (side + 20), 0, side, side);
-        const QRectF circle = square.adjusted(20, 4, -20, -36);
-        painter.setPen(QPen(palette.color(QPalette::Mid), 1));
-        painter.setBrush(palette.color(QPalette::Base));
-        painter.drawEllipse(circle);
-
-        /* The audience is at the bottom of the first drawing, on the right of the second */
-        const int front = i == 0 ? 270 : 0;
-        QColor beam(0xf5, 0x9e, 0x0b, 150);
-        painter.setPen(QPen(beam.darker(), 1));
-        painter.setBrush(beam);
-        painter.drawPie(circle, (front - angles[i] / 2) * 16, angles[i] * 16);
-        painter.setPen(palette.color(QPalette::Text));
-        painter.setBrush(palette.color(QPalette::Text));
-        painter.drawEllipse(circle.center(), 5, 5);
-        if (i == 0)
-            painter.drawText(QRectF(square.left(), circle.bottom() + 2, side, 16), Qt::AlignCenter,
-                             EFXZoneDialog::tr("AUDIENCE"));
-        painter.drawText(QRectF(square.left(), side, side, 20), Qt::AlignCenter,
-                         QString("%1 : %2°").arg(titles[i]).arg(i == 0 ? pan : tilt));
+        case Alternate: return index % 2 * 180;
+        case Cascade:
+        case Crossed:
+        case Falling: return 360 * index / count;
+        case Fan: return count < 2 ? 0 : 180 * index / (count - 1);
+        case Scatter: return (index * 137 + index * index * 41) % 360;
+        default: return 0;
     }
-    return pixmap;
 }
+
+/****************************************************************************
+ * Drawing
+ ****************************************************************************/
+
+/** The movement as the audience sees it, and the fixtures seen from above */
+class FrontView final : public QWidget
+{
+public:
+    FrontView(QWidget *parent)
+        : QWidget(parent)
+        , hung(false)
+        , cables(false)
+        , width(0)
+        , m_step(0)
+    {
+        setMinimumSize(380, 380);
+        QTimer *timer = new QTimer(this);
+        connect(timer, &QTimer::timeout, this, [this]() { m_step += 5; update(); });
+        timer->start(40);
+    }
+
+    /** Beams of the fixtures: x is the angle to the right, y the angle up */
+    QVector<QPolygonF> beams;
+    bool hung;
+    bool cables;
+    int width;
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        const QColor text = palette().color(QPalette::Text);
+        QColor line = text;
+        line.setAlpha(110);
+        const QColor beam(0xf5, 0x9e, 0x0b);
+
+        /* What the audience sees */
+        const int bottom = 130;
+        const QRectF front = QRectF(rect()).adjusted(1, 1, -1, -bottom);
+        painter.setPen(line);
+        painter.setBrush(palette().color(QPalette::Base));
+        painter.drawRect(front);
+        const qreal high = hung ? 50 : 90;
+        auto position = [&](const QPointF &angles)
+        {
+            return QPointF(front.center().x() + angles.x() * front.width() / 220,
+                           front.top() + (high - angles.y()) * front.height() / 140);
+        };
+        painter.setPen(QPen(line, 1, Qt::DashLine));
+        painter.drawLine(position(QPointF(-110, 0)), position(QPointF(110, 0)));
+        painter.drawLine(QPointF(front.center().x(), front.top()), QPointF(front.center().x(), front.bottom()));
+        painter.setPen(text);
+        const QRectF words = front.adjusted(6, 4, -6, -4);
+        painter.drawText(words, Qt::AlignTop | Qt::AlignLeft, EFXZoneDialog::tr("Seen by the audience"));
+        painter.drawText(words, Qt::AlignTop | Qt::AlignHCenter, EFXPatternDialog::positionName(QPointF(0, -1)));
+        painter.drawText(words, Qt::AlignBottom | Qt::AlignHCenter, EFXPatternDialog::positionName(QPointF(0, 1)));
+        painter.drawText(words, Qt::AlignVCenter | Qt::AlignLeft, EFXPatternDialog::positionName(QPointF(-1, 0)));
+        painter.drawText(words, Qt::AlignVCenter | Qt::AlignRight, EFXPatternDialog::positionName(QPointF(1, 0)));
+        painter.drawText(QRectF(words.left(), position(QPointF()).y(), words.width(), 18),
+                         Qt::AlignRight | Qt::AlignTop, EFXZoneDialog::tr("horizontal"));
+
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(QPen(beam, 3));
+        foreach (const QPolygonF &path, beams)
+        {
+            QPolygonF line;
+            foreach (const QPointF &point, path)
+                line << position(point);
+            painter.drawPolygon(line);
+        }
+        QFont font = painter.font();
+        font.setBold(true);
+        painter.setFont(font);
+        for (int i = beams.count() - 1; i >= 0; i--)
+        {
+            const QPointF point = position(beams.at(i).at(m_step % beams.at(i).count()));
+            painter.setPen(Qt::black);
+            painter.setBrush(Qt::white);
+            painter.drawEllipse(point, 10, 10);
+            painter.drawText(QRectF(point.x() - 10, point.y() - 10, 20, 20), Qt::AlignCenter, QString::number(i + 1));
+        }
+        font.setBold(false);
+        painter.setFont(font);
+
+        /* Seen from above, with the audience at the bottom */
+        const QPointF head(rect().center().x(), height() - bottom + 48);
+        const QRectF circle(head.x() - 46, head.y() - 46, 92, 92);
+        painter.setPen(line);
+        painter.setBrush(palette().color(QPalette::Base));
+        painter.drawEllipse(circle);
+        QColor zone = beam;
+        zone.setAlpha(150);
+        painter.setPen(QPen(beam.darker(), 1));
+        painter.setBrush(zone);
+        const int angle = qMax(2, width);
+        painter.drawPie(circle, (270 - angle / 2) * 16, angle * 16);
+        painter.setPen(text);
+        painter.setBrush(palette().color(QPalette::Button));
+        painter.drawRect(QRectF(head.x() - 12, head.y() - 12, 24, 24));
+        const QString display = EFXZoneDialog::tr("display"), plugs = EFXZoneDialog::tr("cables");
+        painter.drawText(QRectF(head.x() + 50, circle.top(), 150, 18), Qt::AlignLeft, cables ? display : plugs);
+        painter.drawText(QRectF(head.x() + 50, circle.bottom() - 18, 150, 18), Qt::AlignLeft, cables ? plugs : display);
+        painter.drawText(QRectF(0, circle.top(), head.x() - 50, 18), Qt::AlignRight, EFXZoneDialog::tr("Seen from above"));
+        painter.drawText(QRectF(0, circle.bottom() + 6, rect().width(), 20), Qt::AlignCenter, EFXZoneDialog::tr("AUDIENCE"));
+    }
+
+private:
+    int m_step;
+};
+
+/****************************************************************************
+ * Dialog
+ ****************************************************************************/
 
 EFXZoneDialog::EFXZoneDialog(EFX *efx, Doc *doc, QWidget *parent)
     : QDialog(parent)
     , m_efx(efx)
+    , m_doc(doc)
+    , m_original(doc)
+    , m_light(doc)
+    , m_moving(false)
     , m_panRange(DEFAULT_PAN)
     , m_tiltRange(DEFAULT_TILT)
-    , m_original { efx->width(), efx->height(), efx->xOffset(), efx->yOffset(),
-                   efx->isPanInverted(), efx->isTiltInverted() }
 {
-    setWindowTitle(tr("Zone facing the audience"));
+    setWindowTitle(tr("Movement facing the audience"));
+    m_original.copyFrom(efx);
 
-    /* shortcut: degrees of the first head, compute them per fixture if an EFX mixes models */
-    QString model;
+    /* shortcut: degrees of the first head that tells them, compute them per fixture if an EFX mixes other models */
+    bool movingFixtures = false;
     foreach (const EFXFixture *ef, efx->fixtures())
     {
         const Fixture *fxi = doc->fixture(ef->head().fxi);
         if (fxi == NULL || ef->mode() != EFXFixture::PanTilt)
             continue;
-        model = fxi->name();
-        if (fxi->fixtureMode() != NULL)
-        {
-            const QLCPhysical physical = fxi->fixtureMode()->physical();
-            if (physical.focusPanMax() > 0)
-                m_panRange = physical.focusPanMax();
-            if (physical.focusTiltMax() > 0)
-                m_tiltRange = physical.focusTiltMax();
-        }
+        movingFixtures = true;
+        if (fxi->fixtureMode() == NULL)
+            continue;
+        const QLCPhysical physical = fxi->fixtureMode()->physical();
+        /* A laser or a scanner has no back */
+        if (physical.focusPanMax() < 180 || physical.focusTiltMax() < 180)
+            continue;
+        m_panRange = physical.focusPanMax();
+        m_tiltRange = physical.focusTiltMax();
         break;
     }
 
-    auto degrees = [this](int from, int to, const QString &tip)
+    m_list = new QListWidget(this);
+    m_list->setAccessibleName(tr("Movements"));
+    for (const ShowMovement &movement : showMovements)
+        m_list->addItem(tr(movement.name));
+    m_list->setMinimumWidth(m_list->sizeHintForColumn(0) + 12);
+    m_view = new FrontView(this);
+
+    /* The fixtures */
+    QGroupBox *fixtures = new QGroupBox(tr("My fixtures"), this);
+    QFormLayout *fixturesForm = new QFormLayout(fixtures);
+    m_pose = new QComboBox(fixtures);
+    m_pose->addItems(QStringList() << tr("Standing on the floor") << tr("Hung upside down"));
+    m_side = new QComboBox(fixtures);
+    m_side->addItems(QStringList() << tr("The display") << tr("The cables"));
+    m_swapped = new QCheckBox(tr("Left and right are swapped"), fixtures);
+    QPushButton *place = new QPushButton(tr("Place them the same way in the 3D view"), fixtures);
+    place->setAutoDefault(false);
+    fixturesForm->addRow(tr("They are"), m_pose);
+    fixturesForm->addRow(tr("On the audience side"), m_side);
+    fixturesForm->addRow(m_swapped);
+    fixturesForm->addRow(place);
+
+    /* The size */
+    QGroupBox *size = new QGroupBox(tr("Size and speed"), this);
+    QFormLayout *sizeForm = new QFormLayout(size);
+    auto degrees = [size](int from, int to)
     {
-        QSpinBox *spin = new QSpinBox(this);
+        QSpinBox *spin = new QSpinBox(size);
         spin->setRange(from, to);
+        spin->setSingleStep(5);
         spin->setSuffix("°");
-        spin->setToolTip(tip);
-        connect(spin, SIGNAL(valueChanged(int)), this, SLOT(slotChanged()));
         return spin;
     };
-    m_width = degrees(0, m_panRange, tr("Total angle from left to right"));
-    m_height = degrees(0, m_tiltRange, tr("Total angle from top to bottom"));
-    m_pan = degrees(-m_panRange / 2, m_panRange / 2, tr("Turns the center of the zone to the left or to the right"));
-    m_tilt = degrees(-m_tiltRange / 2, m_tiltRange / 2, tr("Moves the center of the zone up or down. 0 is the middle of the tilt"));
+    m_width = degrees(0, 190);
+    m_height = degrees(0, 120);
+    m_aim = degrees(-MAX_ELEVATION, MAX_ELEVATION);
+    m_aim->setToolTip(tr("0 is horizontal"));
+    m_time = new QDoubleSpinBox(size);
+    m_time->setRange(0.5, 600);
+    m_time->setDecimals(1);
+    m_time->setSuffix(" s");
+    m_time->setEnabled(efx->tempoType() == Function::Time);
+    sizeForm->addRow(tr("Left to right"), m_width);
+    sizeForm->addRow(tr("Top to bottom"), m_height);
+    sizeForm->addRow(tr("Aim higher or lower"), m_aim);
+    sizeForm->addRow(tr("Time of a turn"), m_time);
 
-    QPushButton *facing = new QPushButton(tr("Set the zone facing the audience (190° x 90°)"), this);
-    facing->setMinimumHeight(36);
-    m_drawing = new QLabel(this);
-    m_drawing->setAlignment(Qt::AlignCenter);
-    m_drawing->setAccessibleName(tr("Drawing of the zone"));
-
-    QGroupBox *zone = new QGroupBox(tr("1. Size of the zone"), this);
-    QVBoxLayout *zoneLayout = new QVBoxLayout(zone);
-    QFormLayout *zoneForm = new QFormLayout;
-    zoneForm->addRow(tr("Left to right"), m_width);
-    zoneForm->addRow(tr("Top to bottom"), m_height);
-    zoneLayout->addWidget(facing);
-    zoneLayout->addLayout(zoneForm);
-    zoneLayout->addWidget(m_drawing);
-
-    m_live = new QCheckBox(tr("Show live on the fixtures (turns them on and moves them)"), this);
-    m_live->setEnabled(model.isEmpty() == false && doc->mode() == Doc::Design);
-    QPushButton *turn = new QPushButton(tr("They aim backwards: turn them around"), this);
-
-    QGroupBox *aim = new QGroupBox(tr("2. Aim at the audience"), this);
-    QVBoxLayout *aimLayout = new QVBoxLayout(aim);
-    QLabel *aimHelp = new QLabel(tr("Tick the live mode, press Center, then change these angles until the "
-                                    "fixtures look at the middle of the audience."), aim);
-    aimHelp->setWordWrap(true);
-    QFormLayout *aimForm = new QFormLayout;
-    aimForm->addRow(tr("Center, left or right"), m_pan);
-    aimForm->addRow(tr("Center, up or down"), m_tilt);
-    aimLayout->addWidget(aimHelp);
-    aimLayout->addWidget(m_live);
-    aimLayout->addLayout(aimForm);
-    aimLayout->addWidget(turn);
-
-    QGroupBox *check = new QGroupBox(tr("3. Check the directions"), this);
-    QVBoxLayout *checkLayout = new QVBoxLayout(check);
-    QLabel *checkHelp = new QLabel(tr("Left and right are those of a person on the stage who faces the audience. "
-                                      "If a button sends the fixtures the wrong way, tick the box."), check);
-    checkHelp->setWordWrap(true);
-    QGridLayout *cross = new QGridLayout;
-    foreach (const QPoint &position, QList<QPoint>() << QPoint(0, -1) << QPoint(-1, 0) << QPoint(0, 0)
-                                                     << QPoint(1, 0) << QPoint(0, 1))
+    /* The test */
+    QGroupBox *test = new QGroupBox(tr("Test"), this);
+    QVBoxLayout *testLayout = new QVBoxLayout(test);
+    m_light3D = new QCheckBox(tr("White beam in the 3D view"), test);
+    m_light3D->setChecked(true);
+    m_lightReal = new QCheckBox(tr("White beam on the real fixtures"), test);
+    m_live = new QCheckBox(tr("Move the fixtures"), test);
+    foreach (QCheckBox *box, QList<QCheckBox*>() << m_light3D << m_lightReal << m_live)
     {
-        QPushButton *button = new QPushButton(EFXPatternDialog::positionName(position), check);
-        button->setMinimumHeight(36);
-        button->setAutoDefault(false);
-        connect(button, &QPushButton::clicked, this, [this, position]()
-        {
-            m_point = position;
-            emit liveChanged(m_live->isChecked(), m_point);
-        });
-        cross->addWidget(button, position.y() + 1, position.x() + 1);
+        box->setEnabled(movingFixtures && doc->mode() == Doc::Design);
+        testLayout->addWidget(box);
+        connect(box, SIGNAL(toggled(bool)), this, SLOT(slotLiveChanged()));
     }
-    m_panInverted = new QCheckBox(tr("Invert left and right"), check);
-    m_tiltInverted = new QCheckBox(tr("Invert up and down"), check);
-    checkLayout->addWidget(checkHelp);
-    checkLayout->addLayout(cross);
-    checkLayout->addWidget(m_panInverted);
-    checkLayout->addWidget(m_tiltInverted);
-    checkLayout->addStretch();
+    QGridLayout *cross = new QGridLayout;
+    m_positions = new QButtonGroup(this);
+    const QPoint positions[] = { QPoint(0, 0), QPoint(0, -1), QPoint(-1, 0), QPoint(1, 0), QPoint(0, 1) };
+    for (int i = 0; i < 6; i++)
+    {
+        QPushButton *button = new QPushButton(i == 0 ? tr("Movement") : EFXPatternDialog::positionName(positions[i - 1]), test);
+        button->setCheckable(true);
+        button->setAutoDefault(false);
+        button->setMinimumHeight(32);
+        button->setEnabled(false);
+        connect(m_live, SIGNAL(toggled(bool)), button, SLOT(setEnabled(bool)));
+        m_positions->addButton(button, i);
+        if (i == 0)
+            testLayout->addWidget(button);
+        else
+            cross->addWidget(button, positions[i - 1].y() + 1, positions[i - 1].x() + 1);
+    }
+    m_positions->button(0)->setChecked(true);
+    testLayout->addLayout(cross);
+    QLabel *help = new QLabel(tr("Left and right are those of a person in the audience."), test);
+    help->setWordWrap(true);
+    testLayout->addWidget(help);
 
-    QLabel *source = new QLabel(model.isEmpty()
-        ? tr("No moving head in this EFX: the angles are those of a usual one (%1° x %2°).").arg(m_panRange).arg(m_tiltRange)
-        : tr("Angles computed for %1 (%2° x %3°).").arg(model).arg(m_panRange).arg(m_tiltRange), this);
-    source->setWordWrap(true);
     QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-
     QVBoxLayout *right = new QVBoxLayout;
-    right->addWidget(aim);
-    right->addWidget(check, 1);
+    right->addWidget(fixtures);
+    right->addWidget(size);
+    right->addWidget(test);
+    right->addStretch();
     QHBoxLayout *content = new QHBoxLayout;
-    content->addWidget(zone);
-    content->addLayout(right, 1);
+    content->addWidget(m_list);
+    content->addWidget(m_view, 1);
+    content->addLayout(right);
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->addLayout(content, 1);
-    layout->addWidget(source);
     layout->addWidget(buttons);
-    facing->setAutoDefault(false);
-    turn->setAutoDefault(false);
 
-    refresh();
+    m_time->setValue(efx->duration() / 1000.0);
+    if (readZone() == false)
+    {
+        QSettings settings;
+        m_pose->setCurrentIndex(settings.value(SETTINGS_HUNG).toBool() ? 1 : 0);
+        m_side->setCurrentIndex(settings.value(SETTINGS_CABLES).toBool() ? 1 : 0);
+        /* A pattern drawn by the user is kept, and brought in front of the fixtures */
+        if (efx->algorithm() == EFX::Custom && efx->customPoints().isEmpty() == false)
+        {
+            m_width->setValue(90);
+            m_height->setValue(50);
+            m_aim->setValue(m_pose->currentIndex() == 1 ? -35 : 35);
+            slotApply();
+        }
+        else
+            slotMovementSelected(0);
+    }
+    else
+        slotApply();
+    for (int i = 0; i < m_list->count() && m_list->currentRow() < 0; i++)
+    {
+        const ShowMovement &movement = showMovements[i];
+        const EFXFixture *second = efx->fixtures().value(1);
+        if (movement.algorithm == efx->algorithm() && qAbs(movement.width - m_width->value()) <= 3
+            && qAbs(movement.height - m_height->value()) <= 3
+            && (movement.xFrequency == 0 || movement.xFrequency == efx->xFrequency())
+            && (second == NULL || second->startOffset() == spreadOffset(movement.spread, 1, efx->fixtures().count())))
+            m_list->setCurrentRow(i);
+    }
 
-    connect(facing, SIGNAL(clicked()), this, SLOT(slotFacingAudience()));
-    connect(turn, SIGNAL(clicked()), this, SLOT(slotTurnAround()));
-    connect(m_panInverted, SIGNAL(toggled(bool)), this, SLOT(slotChanged()));
-    connect(m_tiltInverted, SIGNAL(toggled(bool)), this, SLOT(slotChanged()));
-    connect(m_live, SIGNAL(toggled(bool)), this, SLOT(slotChanged()));
+    connect(m_list, SIGNAL(currentRowChanged(int)), this, SLOT(slotMovementSelected(int)));
+    connect(m_list, &QListWidget::itemClicked, this, [this]()
+    {
+        /* A click on the current movement leaves the fixed positions */
+        m_positions->button(0)->setChecked(true);
+        slotLiveChanged();
+    });
+    connect(m_pose, SIGNAL(currentIndexChanged(int)), this, SLOT(slotPoseChanged()));
+    connect(m_side, SIGNAL(currentIndexChanged(int)), this, SLOT(slotApply()));
+    connect(m_swapped, SIGNAL(toggled(bool)), this, SLOT(slotApply()));
+    connect(m_width, SIGNAL(valueChanged(int)), this, SLOT(slotApply()));
+    connect(m_height, SIGNAL(valueChanged(int)), this, SLOT(slotApply()));
+    connect(m_aim, SIGNAL(valueChanged(int)), this, SLOT(slotApply()));
+    connect(m_time, SIGNAL(valueChanged(double)), this, SLOT(slotApply()));
+    connect(m_positions, SIGNAL(idClicked(int)), this, SLOT(slotLiveChanged()));
+    connect(place, SIGNAL(clicked()), this, SLOT(slotPlaceIn3D()));
     connect(buttons, SIGNAL(accepted()), this, SLOT(accept()));
     connect(buttons, SIGNAL(rejected()), this, SLOT(reject()));
+
+    /* The beams of the 3D view are visible as soon as the window opens */
+    if (m_light3D->isEnabled())
+        slotLiveChanged();
 }
 
-int EFXZoneDialog::toDmx(int degrees, int range)
+EFXZoneDialog::~EFXZoneDialog()
 {
-    return qRound(degrees * 255.0 / range);
+    stopLive();
 }
 
-int EFXZoneDialog::toDegrees(int dmx, int range)
+int EFXZoneDialog::frontPan(bool cables, bool *lower) const
 {
-    return qRound(dmx * range / 255.0);
+    /* At 0 of pan and tilt a moving head looks on the side of its display. Beyond the
+     * middle of the tilt it looks on the other side. Choose the pan that is the
+     * farthest from the ends, to be free to turn left and right */
+    int best = 0, bestDistance = m_panRange;
+    for (int half = 0; half < 2; half++)
+    {
+        for (int pan = cables == (half == 0) ? 180 : 0; pan <= m_panRange; pan += 360)
+        {
+            const int distance = qAbs(2 * pan - m_panRange);
+            if (distance < bestDistance)
+            {
+                best = pan;
+                bestDistance = distance;
+                *lower = half == 0;
+            }
+        }
+    }
+    return best;
 }
 
-void EFXZoneDialog::refresh()
+bool EFXZoneDialog::readZone()
 {
-    const QSignalBlocker blockers[] = { QSignalBlocker(m_width), QSignalBlocker(m_height), QSignalBlocker(m_pan),
-                                        QSignalBlocker(m_tilt), QSignalBlocker(m_panInverted),
-                                        QSignalBlocker(m_tiltInverted) };
-    Q_UNUSED(blockers)
-    m_width->setValue(toDegrees(m_efx->width() * 2, m_panRange));
-    m_height->setValue(toDegrees(m_efx->height() * 2, m_tiltRange));
-    m_pan->setValue(toDegrees(m_efx->xOffset() - DMX_CENTER, m_panRange));
-    m_tilt->setValue(toDegrees(m_efx->yOffset() - DMX_CENTER, m_tiltRange));
-    m_panInverted->setChecked(m_efx->isPanInverted());
-    m_tiltInverted->setChecked(m_efx->isTiltInverted());
-    m_drawing->setPixmap(drawZone(m_width->value(), m_height->value(), palette(), devicePixelRatioF()));
+    if (m_efx->isRelative())
+        return false;
+
+    for (int pose = 0; pose < 4; pose++)
+    {
+        const bool hung = pose & 1, cables = pose & 2;
+        bool lower = true;
+        const int pan = frontPan(cables, &lower);
+        /* Angle between the beam and the vertical axis of the fixture */
+        const int tilt = qRound(m_efx->yOffset() * m_tiltRange / 255.0);
+        const int angle = lower ? m_tiltRange / 2 - tilt : tilt - m_tiltRange / 2;
+        if (m_efx->xOffset() != qRound(pan * 255.0 / m_panRange) || angle <= 0
+            || m_efx->isTiltInverted() != (hung != lower))
+            continue;
+        m_pose->setCurrentIndex(hung ? 1 : 0);
+        m_side->setCurrentIndex(cables ? 1 : 0);
+        m_swapped->setChecked(m_efx->isPanInverted() == hung);
+        m_width->setValue(qRound(m_efx->width() * 2 * m_panRange / 255.0));
+        m_height->setValue(qRound(m_efx->height() * 2 * m_tiltRange / 255.0));
+        m_aim->setValue(hung ? angle - 90 : 90 - angle);
+        return true;
+    }
+    return false;
 }
 
-void EFXZoneDialog::slotChanged()
+void EFXZoneDialog::slotMovementSelected(int row)
 {
-    /* Only what the user changed: the degrees are rounded */
-    if (sender() == m_width)
-        m_efx->setWidth(qRound(toDmx(m_width->value(), m_panRange) / 2.0));
-    else if (sender() == m_height)
-        m_efx->setHeight(qRound(toDmx(m_height->value(), m_tiltRange) / 2.0));
-    else if (sender() == m_pan)
-        m_efx->setXOffset(DMX_CENTER + toDmx(m_pan->value(), m_panRange));
-    else if (sender() == m_tilt)
-        m_efx->setYOffset(DMX_CENTER + toDmx(m_tilt->value(), m_tiltRange));
-    m_efx->setInverted(m_panInverted->isChecked(), m_tiltInverted->isChecked());
+    if (row < 0)
+        return;
 
-    m_drawing->setPixmap(drawZone(m_width->value(), m_height->value(), palette(), devicePixelRatioF()));
-    emit liveChanged(m_live->isChecked(), m_point);
+    const ShowMovement &movement = showMovements[row];
+    if (m_moving)
+        m_efx->stopAndWait();
+
+    const QList<EFXFixture*> fixtures = m_efx->fixtures();
+    for (int i = 0; i < fixtures.count(); i++)
+    {
+        const bool backward = movement.spread == Falling || (movement.spread == Crossed && i % 2 == 1)
+                              || (movement.spread == Scatter && i % 3 == 1);
+        fixtures.at(i)->setStartOffset(spreadOffset(movement.spread, i, fixtures.count()));
+        fixtures.at(i)->setDirection(backward ? Function::Backward : Function::Forward);
+    }
+    if (movement.xFrequency > 0)
+    {
+        m_efx->setXFrequency(movement.xFrequency);
+        m_efx->setYFrequency(movement.yFrequency);
+        m_efx->setXPhase(90);
+        m_efx->setYPhase(0);
+    }
+    m_efx->setPropagationMode(EFX::Parallel);
+    m_efx->setRunOrder(Function::Loop);
+    m_efx->setDirection(Function::Forward);
+    m_efx->setAlgorithm(movement.algorithm);
+
+    {
+        const QSignalBlocker width(m_width), height(m_height), aim(m_aim), time(m_time), list(m_list);
+        m_list->setCurrentRow(row);
+        m_width->setValue(movement.width);
+        m_height->setValue(movement.height);
+        m_aim->setValue(m_pose->currentIndex() == 1 ? -movement.elevation : movement.elevation);
+        m_time->setValue(movement.time);
+        m_positions->button(0)->setChecked(true);
+    }
+    slotApply();
+    slotLiveChanged();
 }
 
-void EFXZoneDialog::slotFacingAudience()
+void EFXZoneDialog::slotPoseChanged()
 {
-    /* A head at 0° of tilt looks along its own axis: the audience is on the side */
-    const int side = m_tilt->value() < 0 ? -1 : 1;
-    m_width->setValue(qMin(190, m_panRange));
-    m_height->setValue(qMin(90, m_tiltRange));
-    m_tilt->setValue(side * 45);
+    /* Hung fixtures aim down, the others up */
+    const QSignalBlocker blocker(m_aim);
+    m_aim->setValue(m_pose->currentIndex() == 1 ? -qAbs(m_aim->value()) : qAbs(m_aim->value()));
+    slotApply();
 }
 
-void EFXZoneDialog::slotTurnAround()
+void EFXZoneDialog::slotApply()
 {
-    /* The other side of the axis of the head: up and down are swapped too */
-    m_tiltInverted->toggle();
-    m_tilt->setValue(-m_tilt->value());
+    const bool hung = m_pose->currentIndex() == 1;
+    bool lower = true;
+    const int pan = frontPan(m_side->currentIndex() == 1, &lower);
+
+    /* Everything must stay between the axis of the fixture and the end of the tilt */
+    const int lowest = 90 - m_tiltRange / 2;
+    const int height = qMin(m_height->value(), MAX_ELEVATION - lowest);
+    const int width = qMin(m_width->value(), 2 * qMin(pan, m_panRange - pan));
+    const int elevation = qBound(lowest + height / 2, hung ? -m_aim->value() : m_aim->value(),
+                                 MAX_ELEVATION - (height + 1) / 2);
+    const int angle = 90 - elevation;
+    {
+        const QSignalBlocker blockers[] = { QSignalBlocker(m_width), QSignalBlocker(m_height), QSignalBlocker(m_aim) };
+        Q_UNUSED(blockers)
+        m_width->setValue(width);
+        m_height->setValue(height);
+        m_aim->setValue(hung ? -elevation : elevation);
+    }
+
+    m_efx->setIsRelative(false);
+    m_efx->setRotation(0);
+    m_efx->setStartOffset(0);
+    m_efx->setWidth(qRound(width * 127.5 / m_panRange));
+    m_efx->setHeight(qRound(height * 127.5 / m_tiltRange));
+    m_efx->setXOffset(qRound(pan * 255.0 / m_panRange));
+    m_efx->setYOffset(qRound((m_tiltRange / 2.0 + (lower ? -angle : angle)) * 255.0 / m_tiltRange));
+    /* On the floor, more pan turns to the left of the audience */
+    m_efx->setInverted(hung == m_swapped->isChecked(), hung != lower);
+    if (m_time->isEnabled() && qAbs(m_efx->duration() / 1000.0 - m_time->value()) >= 0.05)
+        m_efx->setDuration(qRound(m_time->value() * 1000));
+
+    /* Draw it again, in degrees */
+    m_efx->previewFixtures(m_view->beams);
+    if (m_view->beams.isEmpty())
+    {
+        m_view->beams.resize(1);
+        m_efx->preview(m_view->beams[0]);
+    }
+    for (QPolygonF &path : m_view->beams)
+        for (QPointF &point : path)
+            point = QPointF((point.x() - m_efx->xOffset()) * m_panRange / 255.0,
+                            m_aim->value() - (point.y() - m_efx->yOffset()) * m_tiltRange / 255.0);
+    m_view->hung = hung;
+    m_view->cables = m_side->currentIndex() == 1;
+    m_view->width = width;
+
+    if (m_live->isChecked() && m_positions->checkedId() > 0)
+        slotLiveChanged();
+}
+
+void EFXZoneDialog::slotLiveChanged()
+{
+    const bool real = m_lightReal->isChecked(), view3D = m_light3D->isChecked();
+    const int position = m_live->isChecked() ? m_positions->checkedId() : -1;
+    if (position != 0 && m_moving)
+    {
+        m_efx->stopAndWait();
+        m_moving = false;
+    }
+
+    if (position > 0)
+    {
+        const QPointF points[] = { QPointF(0, 0), QPointF(0, -1), QPointF(-1, 0), QPointF(1, 0), QPointF(0, 1) };
+        m_light.show(m_efx, real, view3D, &points[position - 1]);
+        return;
+    }
+    m_light.show(m_efx, real, view3D);
+    if (position == 0 && m_efx->isRunning() == false)
+    {
+        m_efx->start(m_doc->masterTimer(), FunctionParent::master());
+        m_moving = true;
+    }
+}
+
+void EFXZoneDialog::stopLive()
+{
+    if (m_moving)
+        m_efx->stopAndWait();
+    m_moving = false;
+    m_light.release();
+}
+
+void EFXZoneDialog::slotPlaceIn3D()
+{
+    const bool hung = m_pose->currentIndex() == 1, cables = m_side->currentIndex() == 1;
+    /* In the 3D view a fixture is hung, with its cables on the audience side */
+    const QVector3D rotation = hung ? QVector3D(0, cables ? 0 : 180, 0) : QVector3D(cables ? 0 : 180, 0, cables ? 180 : 0);
+    MonitorProperties *props = m_doc->monitorProperties();
+    foreach (const EFXFixture *ef, m_efx->fixtures())
+    {
+        const quint32 id = ef->head().fxi;
+        const Fixture *fxi = m_doc->fixture(id);
+        if (fxi != NULL && fxi->type() != QLCFixtureDef::Scanner && ef->mode() == EFXFixture::PanTilt
+            && props->containsFixture(id))
+            props->setFixtureRotation(id, 0, 0, rotation);
+    }
+    m_doc->setModified();
+    Monitor::refresh3DView();
+}
+
+void EFXZoneDialog::accept()
+{
+    stopLive();
+    QSettings settings;
+    settings.setValue(SETTINGS_HUNG, m_pose->currentIndex() == 1);
+    settings.setValue(SETTINGS_CABLES, m_side->currentIndex() == 1);
+    QDialog::accept();
 }
 
 void EFXZoneDialog::reject()
 {
-    m_efx->setWidth(m_original[0]);
-    m_efx->setHeight(m_original[1]);
-    m_efx->setXOffset(m_original[2]);
-    m_efx->setYOffset(m_original[3]);
-    m_efx->setInverted(m_original[4], m_original[5]);
+    stopLive();
+    m_efx->copyFrom(&m_original);
     QDialog::reject();
 }
 
-void EFXZoneDialog::showPoint(const EFX *efx, const Doc *doc, GenericDMXSource *source, const QPointF &point)
-{
-    const QPointF dmx = efx->customPointToDmx(point);
+/****************************************************************************
+ * Light
+ ****************************************************************************/
 
+FixtureLight::FixtureLight(Doc *doc)
+    : m_doc(doc)
+    , m_source(doc)
+    , m_real(false)
+{
+}
+
+FixtureLight::~FixtureLight()
+{
+    release();
+}
+
+void FixtureLight::set(const Fixture *fxi, quint32 channel, uchar value)
+{
+    const QPair<quint32, quint32> key(fxi->id(), channel);
+    if (m_previous.contains(key) == false)
+        m_previous[key] = const_cast<Fixture*>(fxi)->channelValueAt(channel);
+    m_source.set(fxi->id(), channel, value);
+}
+
+static bool isClosed(const QLCCapability *capability)
+{
+    static const QRegularExpression closed("clos|ferm|black.?out|noir|éteint", QRegularExpression::CaseInsensitiveOption);
+    return capability->preset() == QLCCapability::ShutterClose || capability->name().contains(closed);
+}
+
+uchar FixtureLight::brightest(const QLCChannel *channel)
+{
+    static const QRegularExpression program("strob|auto|sound|music|musique|\\bson\\b|macro|program|puls|flash",
+                                            QRegularExpression::CaseInsensitiveOption);
+    int value = -1;
+    foreach (const QLCCapability *capability, channel->capabilities())
+    {
+        if (capability->preset() == QLCCapability::ShutterOpen)
+            return capability->middle();
+        if (capability->name().contains(program) == false && isClosed(capability) == false
+            && (capability->preset() == QLCCapability::Custom || channel->capabilities().count() == 1))
+            value = qMax(value, int(capability->max()));
+    }
+    return value < 0 ? UCHAR_MAX : value;
+}
+
+void FixtureLight::show(const EFX *efx, bool real, bool view3D, const QPointF *point)
+{
+    if (m_real && real == false)
+        release();
+    m_real = real;
+    m_source.unsetAll();
+    m_source.setOutputEnabled(true);
+
+    static const QRegularExpression open("open|ouvert|light on", QRegularExpression::CaseInsensitiveOption);
+    const QPointF dmx = point == NULL ? QPointF() : efx->customPointToDmx(*point);
+    QSet<quint32> lit;
     foreach (const EFXFixture *ef, efx->fixtures())
     {
-        const Fixture *fxi = doc->fixture(ef->head().fxi);
+        const Fixture *fxi = m_doc->fixture(ef->head().fxi);
         if (fxi == NULL || ef->mode() != EFXFixture::PanTilt)
             continue;
+        lit << fxi->id();
 
-        const quint32 id = fxi->id();
-        const int head = ef->head().head;
-        auto set = [&](quint32 channel, uchar value)
+        if (point != NULL)
         {
-            if (channel != QLCChannel::invalid())
-                source->set(id, channel, value);
-        };
-        auto move = [&](int type, qreal value)
-        {
-            set(fxi->channelNumber(type, QLCChannel::MSB, head), uchar(value));
-            set(fxi->channelNumber(type, QLCChannel::LSB, head), uchar((value - std::floor(value)) * UCHAR_MAX));
-        };
-        move(QLCChannel::Pan, dmx.x());
-        move(QLCChannel::Tilt, dmx.y());
+            auto move = [&](int type, int byte, qreal value)
+            {
+                const quint32 channel = fxi->channelNumber(type, byte, ef->head().head);
+                if (channel != QLCChannel::invalid())
+                    m_source.set(fxi->id(), channel, uchar(value));
+            };
+            move(QLCChannel::Pan, QLCChannel::MSB, dmx.x());
+            move(QLCChannel::Pan, QLCChannel::LSB, (dmx.x() - std::floor(dmx.x())) * UCHAR_MAX);
+            move(QLCChannel::Tilt, QLCChannel::MSB, dmx.y());
+            move(QLCChannel::Tilt, QLCChannel::LSB, (dmx.y() - std::floor(dmx.y())) * UCHAR_MAX);
+        }
 
-        /* Light, to see where it goes */
-        set(fxi->masterIntensityChannel(), UCHAR_MAX);
-        set(fxi->channelNumber(QLCChannel::Intensity, QLCChannel::MSB, head), UCHAR_MAX);
-        foreach (quint32 channel, fxi->rgbChannels(head))
-            set(channel, UCHAR_MAX);
-        for (quint32 i = 0; i < fxi->channels(); i++)
+        for (quint32 i = 0; real && i < fxi->channels(); i++)
         {
             const QLCChannel *channel = fxi->channel(i);
-            if (channel == NULL || channel->group() != QLCChannel::Shutter)
+            if (channel == NULL || channel->controlByte() != QLCChannel::MSB)
                 continue;
-            foreach (const QLCCapability *capability, channel->capabilities())
+            const QLCChannel::PrimaryColour colour = channel->colour();
+            if (channel->group() == QLCChannel::Intensity
+                && (colour == QLCChannel::NoColour || colour == QLCChannel::Red || colour == QLCChannel::Green
+                    || colour == QLCChannel::Blue || colour == QLCChannel::White))
+                set(fxi, i, brightest(channel));
+            else if (channel->group() == QLCChannel::Shutter)
             {
-                if (capability->preset() == QLCCapability::ShutterOpen)
+                /* At 0 most of them let the light out: don't touch these ones */
+                const QLCCapability *zero = channel->searchCapability(0);
+                if (zero == NULL || isClosed(zero) == false)
+                    continue;
+                foreach (const QLCCapability *capability, channel->capabilities())
                 {
-                    set(i, capability->middle());
-                    break;
+                    if (capability->preset() == QLCCapability::ShutterOpen
+                        || (capability->name().contains(open) && isClosed(capability) == false))
+                    {
+                        set(fxi, i, capability->middle());
+                        break;
+                    }
                 }
             }
         }
     }
+    Monitor::setTestLight(view3D ? lit : QSet<quint32>());
+}
+
+bool FixtureLight::restored()
+{
+    bool done = true;
+    const QList<Universe*> universes = m_doc->inputOutputMap()->claimUniverses();
+    foreach (const SceneValue &value, m_source.channels())
+    {
+        const Fixture *fxi = m_doc->fixture(value.fxi);
+        if (fxi != NULL && int(fxi->universe()) < universes.count()
+            && universes.at(fxi->universe())->preGMValue(fxi->address() + value.channel) != value.value)
+            done = false;
+    }
+    /* Their ticks wait for this thread, which is busy here */
+    foreach (Universe *universe, universes)
+        universe->tick();
+    m_doc->inputOutputMap()->releaseUniverses(false);
+    return done;
+}
+
+void FixtureLight::release()
+{
+    m_source.unsetAll();
+    if (m_previous.isEmpty() == false)
+    {
+        /* A shutter keeps its last value: give the previous one back, and let the
+         * master timer send it */
+        for (auto it = m_previous.constBegin(); it != m_previous.constEnd(); ++it)
+        {
+            const Fixture *fxi = m_doc->fixture(it.key().first);
+            const QLCChannel *channel = fxi == NULL ? NULL : fxi->channel(it.key().second);
+            if (channel != NULL && channel->group() != QLCChannel::Intensity)
+                m_source.set(it.key().first, it.key().second, it.value());
+        }
+        /* No longer than a third of a second, if something else holds a channel */
+        for (int i = 0; i < 16 && restored() == false; i++)
+            QThread::msleep(MasterTimer::tick());
+        m_source.unsetAll();
+        m_previous.clear();
+    }
+    m_real = false;
+    Monitor::setTestLight(QSet<quint32>());
 }

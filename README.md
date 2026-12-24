@@ -31,8 +31,8 @@ Sous Windows, le logiciel s'installe dans son propre dossier, à côté d'un QLC
 ### Mouvements (EFX)
 - **Vitesse en secondes :** montée, durée du cycle et descente, directement dans l'éditeur.
 - **Nouveaux motifs** en plus de ceux d'origine.
-- **Mouvements de show :** balayage du public, ciseaux, vague, envol, can-can, ballyhoo… Le décalage entre les lyres se règle tout seul.
-- **Zone face au public :** réglez l'angle en degrés (190° par exemple), visez le public, et vérifiez la gauche et la droite sur les vraies lyres.
+- **Mouvement face au public :** 21 mouvements prêts à l'emploi (petit cercle, ciseaux, vague, éventail, essaim, ballyhoo…) qui restent devant la lyre, avec un aperçu vu du public. Taille en degrés, lyres posées ou accrochées, essai en direct.
+- **Faisceau blanc pendant l'essai :** dans la vue 3D, sur les vraies lyres, ou les deux. Seule la lumière est utilisée, et tout revient comme avant à la fin.
 - **Vos propres motifs :** appuyez sur « Haut », « Gauche », « Bas »… dans l'ordre voulu, ou dessinez. Les lyres peuvent suivre en direct.
 
 ### Couleurs
@@ -44,10 +44,21 @@ Sous Windows, le logiciel s'installe dans son propre dossier, à côté d'un QLC
 
 ### Tempo et mode auto
 - **Un tempo général** (bouton métronome de la barre d'outils) : donné par la musique, tapé à la main (bouton TAP) ou reçu d'une horloge MIDI.
-- **Mode auto** : vos scènes et vos effets s'enchaînent tous les 1 à 64 temps, dans l'ordre ou au hasard. C'est un chaser normal nommé « Mode auto » : il s'enregistre dans le projet et se place sur un bouton de la console virtuelle.
+- **Mode auto** : une couleur, un mouvement et un effet jouent ensemble, et chacun change à son rythme.
 - **Effets au tempo** : mouvements, matrices et chasers peuvent suivre le tempo.
 
-Pour la musique, choisissez l'entrée audio dans l'onglet Entrées/Sorties. Un tempo de plus de 160 est compté par deux temps.
+Pour la musique, choisissez la carte son à côté de « Musique (entrée audio) » : la barre de niveau doit bouger avec le son. Un tempo de plus de 160 est compté par deux temps.
+
+**Utiliser le mode auto** (bouton métronome) :
+1. Donnez le tempo : musique, TAP ou nombre.
+2. Cliquez sur « Remplir avec mes fonctions ». Le logiciel regarde ce que fait chaque fonction et la range dans la bonne liste :
+   - **Couleurs** : les scènes qui changent surtout la couleur.
+   - **Mouvements** : les EFX et les scènes qui placent les projecteurs.
+   - **Effets et éclairage** : les matrices RVB et les chasers qui allument et éteignent.
+3. Retirez ce que vous ne voulez pas. Les strobes, les noirs et les scènes qui font plusieurs choses à la fois ne sont jamais ajoutés tout seuls.
+4. Choisissez « Changer tous les » 1 à 64 temps pour chaque liste, puis « Démarrer le mode auto ». La ligne en cours est en gras.
+
+Si rien ne s'allume, ajoutez une scène d'éclairage dans « Effets et éclairage ». Le mode auto est une collection nommée « Mode auto » : elle s'enregistre dans le projet et se place sur un bouton de la console virtuelle.
 
 ### Console virtuelle
 - **Bibliothèque d'icônes** : plus de 110 icônes (lecture, directions, mouvements, couleurs, lumière, spectacle). En mode conception : clic droit sur un bouton, « Icône », puis « Bibliothèque d'icônes… ». Le texte du bouton peut être masqué.

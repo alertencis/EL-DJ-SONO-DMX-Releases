@@ -21,6 +21,7 @@
 
 #include <QApplication>
 #include <QTextStream>
+#include <QLibraryInfo>
 #include <QTranslator>
 #include <QMetaType>
 #include <QtGlobal>
@@ -328,6 +329,16 @@ int main(int argc, char** argv)
 
     /* Load translation for main application */
     QLCi18n::loadTranslation("qlcplus");
+
+    /* The buttons of the dialogs, like Cancel, are translated by Qt itself */
+    const QLocale locale = QLCi18n::defaultLocale().isEmpty() ? QLocale::system() : QLocale(QLCi18n::defaultLocale());
+    QTranslator qtTranslator;
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    if (qtTranslator.load(locale, "qt", "_", QLibraryInfo::location(QLibraryInfo::TranslationsPath)))
+#else
+    if (qtTranslator.load(locale, "qt", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+#endif
+        QCoreApplication::installTranslator(&qtTranslator);
 
     /* Handle debug messages */
     qInstallMessageHandler(qlcMessageHandler);

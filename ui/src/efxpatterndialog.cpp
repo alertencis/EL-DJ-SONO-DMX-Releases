@@ -169,7 +169,9 @@ void EFXPatternArea::paintEvent(QPaintEvent *)
 
     /* Borders and crosshairs */
     const QRectF area = drawingRect();
-    painter.setPen(palette().color(QPalette::Mid));
+    QColor line = palette().color(QPalette::Text);
+    line.setAlpha(110);
+    painter.setPen(line);
     painter.drawRect(area);
     painter.drawLine(QPointF(area.center().x(), area.top()), QPointF(area.center().x(), area.bottom()));
     painter.drawLine(QPointF(area.left(), area.center().y()), QPointF(area.right(), area.center().y()));

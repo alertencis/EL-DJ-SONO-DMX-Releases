@@ -230,8 +230,17 @@ public:
     /** Update the fixture preview items when some channels have changed */
     void updateFixture(Fixture *fixture, QByteArray &previous);
 
+    /** Fixtures shown with a white beam from their next update, whatever their values are */
+    void setWhiteFixtures(const QSet<quint32> &fixtures) { m_whiteFixtures = fixtures; }
+
     /** Update a single fixture item for a specific Fixture ID, head index and linked index */
     void updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 linkedIndex, const QByteArray &previous);
+
+private:
+    void setFixtureWhite(Fixture *fixture);
+    QSet<quint32> m_whiteFixtures;
+
+public:
 
     /** Update the selection status of a list of Fixture item IDs */
     void updateFixtureSelection(QList<quint32>fixtures);

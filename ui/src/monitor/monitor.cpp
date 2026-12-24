@@ -57,6 +57,7 @@
 #define SETTINGS_VSPLITTER "monitor/vsplitter"
 
 Monitor* Monitor::s_instance = NULL;
+QSet<quint32> Monitor::s_testLight;
 
 /*****************************************************************************
  * Initialization
@@ -312,6 +313,19 @@ void Monitor::updateView()
 Monitor* Monitor::instance()
 {
     return s_instance;
+}
+
+void Monitor::refresh3DView()
+{
+    if (s_instance != NULL && s_instance->m_view3D != NULL)
+        s_instance->m_view3D->refresh();
+}
+
+void Monitor::setTestLight(const QSet<quint32> &fixtures)
+{
+    s_testLight = fixtures;
+    if (s_instance != NULL && s_instance->m_view3D != NULL)
+        s_instance->m_view3D->setTestLight(fixtures);
 }
 
 void Monitor::saveSettings()
@@ -917,6 +931,7 @@ void Monitor::slotShow3DView()
     m_splitter->hide();
 
     m_view3D = new Monitor3DView(m_doc, this);
+    m_view3D->setTestLight(s_testLight);
 
     QToolBar *toolBar = m_view3D->toolBar();
     QAction *first = toolBar->actions().first();

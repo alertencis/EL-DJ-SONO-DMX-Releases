@@ -40,6 +40,7 @@ private slots:
     void drawPattern();
     void positions();
     void liveFixtures();
+    void testLight();
 
 private:
     Doc *m_doc;

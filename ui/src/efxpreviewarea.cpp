@@ -22,7 +22,6 @@
 #include <QDebug>
 #include <QPen>
 
-#include "efxpatterndialog.h"
 #include "efxpreviewarea.h"
 #include "qlcmacros.h"
 #include "gradient.h"
@@ -33,7 +32,6 @@ EFXPreviewArea::EFXPreviewArea(QWidget* parent)
     , m_iter(0)
     , m_gradientBg(false)
     , m_bgAlpha(255)
-    , m_directions(false)
 {
     QPalette p = palette();
     p.setColor(QPalette::Window, p.color(QPalette::Base));
@@ -126,7 +124,8 @@ void EFXPreviewArea::paintEvent(QPaintEvent* e)
     }
 
     /* Crosshairs */
-    color = palette().color(QPalette::Mid);
+    color = palette().color(QPalette::Text);
+    color.setAlpha(110);
     painter.setPen(color);
     // Do division by two instead with a bitshift to prevent rounding
     painter.drawLine(width() >> 1, 0, width() >> 1, height());
@@ -134,12 +133,6 @@ void EFXPreviewArea::paintEvent(QPaintEvent* e)
 
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::TextAntialiasing);
-
-    if (m_directions && m_gradientBg == false)
-    {
-        painter.setPen(palette().color(QPalette::Text));
-        EFXPatternArea::drawDirections(painter, rect(), false);
-    }
 
     /* Plain points with text color */
     color = palette().color(QPalette::Text);
@@ -190,12 +183,6 @@ void EFXPreviewArea::showGradientBackground(bool enable)
 {
     m_gradientBg = enable;
     repaint();
-}
-
-void EFXPreviewArea::showDirections(bool enable)
-{
-    m_directions = enable;
-    update();
 }
 
 void EFXPreviewArea::setBackgroundAlpha(int alpha)

@@ -2098,6 +2098,26 @@ Celui-ci a dû être déplacé ou effacé.</translation>
 <context>
     <name>EFXEditor</name>
     <message>
+        <source>Movement facing the audience...</source>
+        <translation>Mouvement face au public…</translation>
+    </message>
+    <message>
+        <source>Ready to use movements that stay in front of the fixtures</source>
+        <translation>Mouvements prêts à l&apos;emploi, qui restent devant les lyres</translation>
+    </message>
+    <message>
+        <source>White beam in the 3D view</source>
+        <translation>Faisceau blanc dans la vue 3D</translation>
+    </message>
+    <message>
+        <source>White beam on the real fixtures</source>
+        <translation>Faisceau blanc sur les vraies lyres</translation>
+    </message>
+    <message>
+        <source>During the test of the EFX</source>
+        <translation>Pendant l&apos;essai de l&apos;EFX</translation>
+    </message>
+    <message>
         <source>Pan sweep</source>
         <translation>Balayage gauche-droite</translation>
     </message>
@@ -2120,66 +2140,6 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     <message>
         <source>Ballyhoo</source>
         <translation>Ballyhoo</translation>
-    </message>
-    <message>
-        <source>Audience sweep: left, right, up and down</source>
-        <translation>Balayage du public : gauche, droite, en montant et descendant</translation>
-    </message>
-    <message>
-        <source>Left and right, together</source>
-        <translation>Gauche-droite, ensemble</translation>
-    </message>
-    <message>
-        <source>Scissors: left and right, crossed</source>
-        <translation>Ciseaux : gauche-droite croisé</translation>
-    </message>
-    <message>
-        <source>Up and down, together</source>
-        <translation>Haut-bas, ensemble</translation>
-    </message>
-    <message>
-        <source>Up and down, alternated</source>
-        <translation>Haut-bas, en alternance</translation>
-    </message>
-    <message>
-        <source>Wave: up and down, one after the other</source>
-        <translation>Vague : haut-bas, l&apos;une après l&apos;autre</translation>
-    </message>
-    <message>
-        <source>Fly-out: slow rise, quick return</source>
-        <translation>Envol : montée lente, retour rapide</translation>
-    </message>
-    <message>
-        <source>Fly-out, one after the other</source>
-        <translation>Envol, l&apos;une après l&apos;autre</translation>
-    </message>
-    <message>
-        <source>Can-can: kicks from side to side</source>
-        <translation>Can-can : coups d&apos;un côté à l&apos;autre</translation>
-    </message>
-    <message>
-        <source>Circles, one after the other</source>
-        <translation>Cercles, l&apos;une après l&apos;autre</translation>
-    </message>
-    <message>
-        <source>Ballyhoo: beams crossing everywhere</source>
-        <translation>Ballyhoo : faisceaux croisés partout</translation>
-    </message>
-    <message>
-        <source>Show movements...</source>
-        <translation>Mouvements de show…</translation>
-    </message>
-    <message>
-        <source>Sets the pattern and shares it between the fixtures</source>
-        <translation>Règle le motif et le répartit entre les projecteurs</translation>
-    </message>
-    <message>
-        <source>Zone facing the audience...</source>
-        <translation>Zone face au public…</translation>
-    </message>
-    <message>
-        <source>Angle of the movement, in degrees, and real directions of the fixtures</source>
-        <translation>Angle du mouvement, en degrés, et vraies directions des projecteurs</translation>
     </message>
     <message>
         <source>Its speed follows the tempo: change it in the tempo window</source>
@@ -9819,14 +9779,6 @@ Veuillez en choisir une qui affecte un des deux.</translation>
         <translation>Un demi-temps</translation>
     </message>
     <message>
-        <source>The scenes and effects of this list follow one another with the tempo.</source>
-        <translation>Les scènes et les effets de cette liste s&apos;enchaînent au rythme du tempo.</translation>
-    </message>
-    <message>
-        <source>Scenes and effects of the auto mode</source>
-        <translation>Scènes et effets du mode auto</translation>
-    </message>
-    <message>
         <source>Add...</source>
         <translation>Ajouter…</translation>
     </message>
@@ -9863,10 +9815,6 @@ Veuillez en choisir une qui affecte un des deux.</translation>
         <translation>Les lumières suivent ce tempo.</translation>
     </message>
     <message>
-        <source>Listening. Nothing after 10 seconds? Check the audio input in the Inputs/Outputs tab, Audio.</source>
-        <translation>J&apos;écoute la musique. Rien après 10 secondes ? Vérifiez l&apos;entrée audio dans l&apos;onglet Entrées/Sorties, partie Audio.</translation>
-    </message>
-    <message>
         <source>Waiting for the clock. The MIDI input must be selected in the Inputs/Outputs tab.</source>
         <translation>En attente de l&apos;horloge. L&apos;entrée MIDI doit être choisie dans l&apos;onglet Entrées/Sorties.</translation>
     </message>
@@ -9897,52 +9845,212 @@ Veuillez en choisir une qui affecte un des deux.</translation>
             <numerusform>%n temps</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Audio input</source>
+        <translation>Entrée audio</translation>
+    </message>
+    <message>
+        <source>Sound card that receives the music. One plugged in after the start appears at the next start</source>
+        <translation>Carte son qui reçoit la musique. Une carte branchée après le démarrage apparaît au prochain démarrage</translation>
+    </message>
+    <message>
+        <source>Sound level</source>
+        <translation>Niveau du son</translation>
+    </message>
+    <message>
+        <source>Moves with the music when the right input is chosen</source>
+        <translation>Bouge avec la musique quand la bonne entrée est choisie</translation>
+    </message>
+    <message>
+        <source>Default input of the computer</source>
+        <translation>Entrée par défaut de l&apos;ordinateur</translation>
+    </message>
+    <message>
+        <source>Listening. If the level next to the audio input doesn&apos;t move, choose another input.</source>
+        <translation>À l&apos;écoute. Si le niveau à côté de l&apos;entrée audio ne bouge pas, choisissez une autre entrée.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;1.&lt;/b&gt; Choose the tempo above. &lt;b&gt;2.&lt;/b&gt; Fill the three lists. &lt;b&gt;3.&lt;/b&gt; Start.&lt;br&gt;One colour, one movement and one effect play together, and each list goes to its next line at its own pace. The line being played is in bold.</source>
+        <translation>&lt;b&gt;1.&lt;/b&gt; Donnez le tempo au-dessus. &lt;b&gt;2.&lt;/b&gt; Remplissez les trois listes. &lt;b&gt;3.&lt;/b&gt; Démarrez.&lt;br&gt;Une couleur, un mouvement et un effet jouent ensemble, et chaque liste passe à la ligne suivante à son rythme. La ligne en cours est en gras.</translation>
+    </message>
+    <message>
+        <source>Fill with my functions</source>
+        <translation>Remplir avec mes fonctions</translation>
+    </message>
+    <message>
+        <source>Sorts the scenes, movements, matrices and chasers of the project into the three lists</source>
+        <translation>Range les scènes, mouvements, matrices et chasers du projet dans les trois listes</translation>
+    </message>
+    <message>
+        <source>Colours</source>
+        <translation>Couleurs</translation>
+    </message>
+    <message>
+        <source>Scenes that only change the colour</source>
+        <translation>Les scènes qui changent la couleur</translation>
+    </message>
+    <message>
+        <source>Movements</source>
+        <translation>Mouvements</translation>
+    </message>
+    <message>
+        <source>EFX and scenes that place the fixtures</source>
+        <translation>Les EFX et les scènes qui placent les projecteurs</translation>
+    </message>
+    <message>
+        <source>Effects and lighting</source>
+        <translation>Effets et éclairage</translation>
+    </message>
+    <message>
+        <source>Matrices, chasers, or a scene that turns the light on</source>
+        <translation>Les matrices, les chasers, ou une scène qui allume</translation>
+    </message>
+    <message>
+        <source>Auto mode - colours</source>
+        <translation>Mode auto - couleurs</translation>
+    </message>
+    <message>
+        <source>Auto mode - movements</source>
+        <translation>Mode auto - mouvements</translation>
+    </message>
+    <message>
+        <source>Auto mode - effects</source>
+        <translation>Mode auto - effets</translation>
+    </message>
+    <message>
+        <source>Added: %1 colours, %2 movements, %3 effects.
+
+The strobes, the blackouts and the scenes that do several things at once are left out. Add them yourself if you want them, and remove what you don&apos;t want.</source>
+        <translation>Ajoutés : %1 couleurs, %2 mouvements, %3 effets.
+
+Les strobes, les noirs et les scènes qui font plusieurs choses à la fois sont laissés de côté. Ajoutez-les vous-même si vous les voulez, et retirez ce qui ne vous plaît pas.</translation>
+    </message>
 </context>
 <context>
     <name>EFXZoneDialog</name>
     <message>
-        <source>Seen from above</source>
-        <translation>Vu de dessus</translation>
+        <source>Small circle in front</source>
+        <translation>Petit cercle devant</translation>
     </message>
     <message>
-        <source>Up and down</source>
-        <translation>Haut et bas</translation>
+        <source>Circles, one after the other</source>
+        <translation>Cercles, l&apos;un après l&apos;autre</translation>
+    </message>
+    <message>
+        <source>Lying eight</source>
+        <translation>Huit couché</translation>
+    </message>
+    <message>
+        <source>Left and right, together</source>
+        <translation>Gauche-droite, ensemble</translation>
+    </message>
+    <message>
+        <source>Scissors: left and right, crossed</source>
+        <translation>Ciseaux : gauche-droite, croisés</translation>
+    </message>
+    <message>
+        <source>Left and right, going up and down</source>
+        <translation>Gauche-droite en montant et descendant</translation>
+    </message>
+    <message>
+        <source>Up and down, together</source>
+        <translation>Haut-bas, ensemble</translation>
+    </message>
+    <message>
+        <source>Up and down, alternated</source>
+        <translation>Haut-bas, en alternance</translation>
+    </message>
+    <message>
+        <source>Wave: up and down, one after the other</source>
+        <translation>Vague : haut-bas, l&apos;un après l&apos;autre</translation>
+    </message>
+    <message>
+        <source>Fly-out: slow rise, quick return</source>
+        <translation>Envol : montée lente, retour rapide</translation>
+    </message>
+    <message>
+        <source>Can-can: kicks from side to side</source>
+        <translation>Can-can : coups d&apos;un côté à l&apos;autre</translation>
+    </message>
+    <message>
+        <source>Ballyhoo: beams crossing everywhere</source>
+        <translation>Ballyhoo : faisceaux qui se croisent</translation>
+    </message>
+    <message>
+        <source>Seen by the audience</source>
+        <translation>Vu par le public</translation>
+    </message>
+    <message>
+        <source>horizontal</source>
+        <translation>horizontale</translation>
+    </message>
+    <message>
+        <source>display</source>
+        <translation>écran</translation>
+    </message>
+    <message>
+        <source>cables</source>
+        <translation>câbles</translation>
+    </message>
+    <message>
+        <source>Seen from above</source>
+        <translation>Vu de dessus</translation>
     </message>
     <message>
         <source>AUDIENCE</source>
         <translation>PUBLIC</translation>
     </message>
     <message>
-        <source>Zone facing the audience</source>
-        <translation>Zone face au public</translation>
+        <source>Movement facing the audience</source>
+        <translation>Mouvement face au public</translation>
     </message>
     <message>
-        <source>Total angle from left to right</source>
-        <translation>Angle total de gauche à droite</translation>
+        <source>Movements</source>
+        <translation>Mouvements</translation>
     </message>
     <message>
-        <source>Total angle from top to bottom</source>
-        <translation>Angle total de haut en bas</translation>
+        <source>My fixtures</source>
+        <translation>Mes lyres</translation>
     </message>
     <message>
-        <source>Turns the center of the zone to the left or to the right</source>
-        <translation>Tourne le centre de la zone vers la gauche ou la droite</translation>
+        <source>Standing on the floor</source>
+        <translation>Posées au sol</translation>
     </message>
     <message>
-        <source>Moves the center of the zone up or down. 0 is the middle of the tilt</source>
-        <translation>Monte ou descend le centre de la zone. 0 est le milieu du tilt</translation>
+        <source>Hung upside down</source>
+        <translation>Accrochées, tête en bas</translation>
     </message>
     <message>
-        <source>Set the zone facing the audience (190° x 90°)</source>
-        <translation>Régler face au public (190° x 90°)</translation>
+        <source>The display</source>
+        <translation>L&apos;écran</translation>
     </message>
     <message>
-        <source>Drawing of the zone</source>
-        <translation>Dessin de la zone</translation>
+        <source>The cables</source>
+        <translation>Les câbles</translation>
     </message>
     <message>
-        <source>1. Size of the zone</source>
-        <translation>1. Taille de la zone</translation>
+        <source>Left and right are swapped</source>
+        <translation>Gauche et droite sont inversées</translation>
+    </message>
+    <message>
+        <source>Place them the same way in the 3D view</source>
+        <translation>Les placer pareil dans la vue 3D</translation>
+    </message>
+    <message>
+        <source>They are</source>
+        <translation>Elles sont</translation>
+    </message>
+    <message>
+        <source>On the audience side</source>
+        <translation>Côté public</translation>
+    </message>
+    <message>
+        <source>Size and speed</source>
+        <translation>Taille et vitesse</translation>
+    </message>
+    <message>
+        <source>0 is horizontal</source>
+        <translation>0 est l&apos;horizontale</translation>
     </message>
     <message>
         <source>Left to right</source>
@@ -9953,52 +10061,72 @@ Veuillez en choisir une qui affecte un des deux.</translation>
         <translation>De haut en bas</translation>
     </message>
     <message>
-        <source>Show live on the fixtures (turns them on and moves them)</source>
-        <translation>Montrer en direct sur les projecteurs (les allume et les déplace)</translation>
+        <source>Aim higher or lower</source>
+        <translation>Viser plus haut ou plus bas</translation>
     </message>
     <message>
-        <source>They aim backwards: turn them around</source>
-        <translation>Elles visent derrière : les retourner</translation>
+        <source>Time of a turn</source>
+        <translation>Durée d&apos;un tour</translation>
     </message>
     <message>
-        <source>2. Aim at the audience</source>
-        <translation>2. Viser le public</translation>
+        <source>Test</source>
+        <translation>Essai</translation>
     </message>
     <message>
-        <source>Tick the live mode, press Center, then change these angles until the fixtures look at the middle of the audience.</source>
-        <translation>Cochez le direct, appuyez sur Centre, puis changez ces angles jusqu&apos;à ce que les lyres regardent le milieu du public.</translation>
+        <source>Movement</source>
+        <translation>Mouvement</translation>
     </message>
     <message>
-        <source>Center, left or right</source>
-        <translation>Centre, gauche ou droite</translation>
+        <source>Left and right are those of a person in the audience.</source>
+        <translation>La gauche et la droite sont celles d&apos;une personne dans le public.</translation>
     </message>
     <message>
-        <source>Center, up or down</source>
-        <translation>Centre, haut ou bas</translation>
+        <source>Fan that opens and closes</source>
+        <translation>Éventail qui s&apos;ouvre et se ferme</translation>
     </message>
     <message>
-        <source>3. Check the directions</source>
-        <translation>3. Vérifier les directions</translation>
+        <source>Wave from side to side</source>
+        <translation>Vague d&apos;un côté à l&apos;autre</translation>
     </message>
     <message>
-        <source>Left and right are those of a person on the stage who faces the audience. If a button sends the fixtures the wrong way, tick the box.</source>
-        <translation>Gauche et droite sont celles d&apos;une personne sur scène, face au public. Si un bouton envoie les lyres du mauvais côté, cochez la case.</translation>
+        <source>Skim the audience, in a mess</source>
+        <translation>Au ras du public, en désordre</translation>
     </message>
     <message>
-        <source>Invert left and right</source>
-        <translation>Inverser gauche et droite</translation>
+        <source>Rain on the audience, one after the other</source>
+        <translation>Pluie sur le public, l&apos;un après l&apos;autre</translation>
     </message>
     <message>
-        <source>Invert up and down</source>
-        <translation>Inverser haut et bas</translation>
+        <source>Swarm: each one on its own</source>
+        <translation>Essaim : chacun de son côté</translation>
     </message>
     <message>
-        <source>No moving head in this EFX: the angles are those of a usual one (%1° x %2°).</source>
-        <translation>Aucune lyre dans cet EFX : les angles sont ceux d&apos;une lyre courante (%1° x %2°).</translation>
+        <source>Frenzy: fast and messy</source>
+        <translation>Folie : rapide et en désordre</translation>
     </message>
     <message>
-        <source>Angles computed for %1 (%2° x %3°).</source>
-        <translation>Angles calculés pour %1 (%2° x %3°).</translation>
+        <source>Whirl: crossed spirals</source>
+        <translation>Tourbillon : spirales croisées</translation>
+    </message>
+    <message>
+        <source>Crossed stars</source>
+        <translation>Étoiles croisées</translation>
+    </message>
+    <message>
+        <source>Sudden jumps, in a mess</source>
+        <translation>Sauts brusques, en désordre</translation>
+    </message>
+    <message>
+        <source>White beam in the 3D view</source>
+        <translation>Faisceau blanc dans la vue 3D</translation>
+    </message>
+    <message>
+        <source>White beam on the real fixtures</source>
+        <translation>Faisceau blanc sur les vraies lyres</translation>
+    </message>
+    <message>
+        <source>Move the fixtures</source>
+        <translation>Faire bouger les lyres</translation>
     </message>
 </context>
 </TS>

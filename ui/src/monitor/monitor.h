@@ -23,6 +23,7 @@
 #define MONITOR_H
 
 #include <QWidget>
+#include <QSet>
 #include <QHash>
 #include <QList>
 
@@ -58,6 +59,12 @@ class Monitor final : public QWidget
 public:
     /** Get the monitor singleton instance. Can be NULL. */
     static Monitor* instance();
+
+    /** Show the 3D view again, if it is open, after a change of the fixtures */
+    static void refresh3DView();
+
+    /** Show these fixtures with a white beam in the 3D view, whatever their DMX values are */
+    static void setTestLight(const QSet<quint32> &fixtures);
 
     /** Create or show Monitor */
     static void createAndShow(QWidget* parent, Doc* doc);
@@ -99,6 +106,7 @@ protected:
 protected:
     /** The singleton Monitor instance */
     static Monitor* s_instance;
+    static QSet<quint32> s_testLight;
     Doc* m_doc;
     MonitorProperties *m_props;
 
