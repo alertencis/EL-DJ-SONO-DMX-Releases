@@ -56,6 +56,8 @@ BeatTracker::BeatTracker(int sampleRate,
     m_lastFlux(0.0),
     m_fluxSmoothed(0.0),
     m_fluxSmoothingAlpha(0.7),
+    m_framesSinceTempo(0),
+    m_tempoBpm(0.0),
     m_minBeatIntervalSec(0.25),
     m_samplesSinceBeat(0),
     m_beatIntervalsSec(),
@@ -190,6 +192,8 @@ void BeatTracker::setFormat(int sampleRate,
     m_historyFilled = false;
     m_lastFlux      = 0.0;
     m_fluxSmoothed  = 0.0;
+    m_tempoFlux.clear();
+    m_tempoBpm = 0.0;
 
     // Reset BPM state
     m_beatIntervalsSec.clear();
@@ -218,10 +222,13 @@ void BeatTracker::setFormat(int sampleRate,
 }
 
 // spectral flux with log compression + low-frequency weighting
-double BeatTracker::computeSpectralFlux()
+// linearFlux is without compression and prefers the lowest notes:
+// a kick must be stronger than the bass played between the beats
+double BeatTracker::computeSpectralFlux(double &linearFlux)
 {
     const int binCount = m_fftSize / 2 + 1;
     double flux = 0.0;
+    linearFlux = 0.0;
 
     for (int k = m_minBin; k <= m_maxBin && k < binCount; ++k)
     {
@@ -233,6 +240,8 @@ double BeatTracker::computeSpectralFlux()
         double diff = mag - m_prevMag[k];
         if (diff > 0.0)
         {
+            linearFlux += (magLin - std::expm1(m_prevMag[k])) / std::max(1, k);
+
             // Weighting: emphasize low bins within [m_minBin, m_maxBin]
             double t = 0.0;
             if (m_maxBin > m_minBin)
@@ -280,6 +289,89 @@ double BeatTracker::getCurrentBpm() const
 
     double meanInterval = sum / double(m_beatIntervalsSec.size());
     return 60.0 / meanInterval;
+}
+
+bool BeatTracker::tempo(double &bpm, int &msSinceBeat)
+{
+    const double frameSec = double(m_frameSize) / double(m_sampleRate);
+    const size_t wanted = size_t(8.0 / frameSec);
+
+    if (m_tempoFlux.size() > wanted)
+        m_tempoFlux.erase(m_tempoFlux.begin(), m_tempoFlux.end() - wanted);
+    if (m_tempoFlux.size() < wanted / 2 || m_framesSinceTempo * frameSec < 0.5)
+        return false;
+    m_framesSinceTempo = 0;
+
+    const int count = int(m_tempoFlux.size());
+    double mean = 0.0, total = 0.0;
+    for (double flux : m_tempoFlux)
+        mean += flux / count;
+    for (double flux : m_tempoFlux)
+        total += std::fabs(flux - mean);
+    if (total <= 0.0)
+        return false;
+
+    // How much the flux repeats at a frequency. Time 0 is the last frame
+    auto wave = [&](double hz)
+    {
+        std::complex<double> sum(0.0, 0.0);
+        const std::complex<double> step = std::polar(1.0, 2.0 * M_PI * hz * frameSec);
+        std::complex<double> turn(1.0, 0.0);
+        for (int i = count - 1; i >= 0; --i, turn *= step)
+            sum += (m_tempoFlux[i] - mean) * turn;
+        return sum / total;
+    };
+    // The second term finds the beat when the bass plays between the kicks.
+    // Usual dance tempos are slightly preferred
+    auto score = [&](double candidate)
+    {
+        const double octaves = std::log2(candidate / 125.0);
+        return std::hypot(std::abs(wave(candidate / 60.0)), std::abs(wave(candidate / 30.0)))
+               * std::exp(-0.5 * octaves * octaves);
+    };
+    auto best = [&](double from, double to, double &bestScore)
+    {
+        double found = from;
+        bestScore = 0.0;
+        for (double candidate = from; candidate < to; candidate += 0.25)
+        {
+            const double value = score(candidate);
+            if (value > bestScore)
+            {
+                bestScore = value;
+                found = candidate;
+            }
+        }
+        return found;
+    };
+
+    // One octave only: the double and the half of a tempo are the same rhythm
+    double bestScore = 0.0;
+    double found = best(80.0, 160.0, bestScore);
+    if (bestScore < 0.35)
+        return false;
+
+    // Do not jump to another tempo for a drum break
+    if (m_tempoBpm > 0.0)
+    {
+        double nearScore = 0.0;
+        const double near = best(m_tempoBpm * 0.96, m_tempoBpm * 1.04, nearScore);
+        if (nearScore > bestScore * 0.8)
+            found = near;
+    }
+    m_tempoBpm = found;
+    bpm = found;
+
+    msSinceBeat = -1;
+    const std::complex<double> beat = wave(found / 60.0);
+    if (std::abs(beat) > 0.15)
+    {
+        // the last frame is known half a frame after its center
+        double turns = std::arg(beat) / (2.0 * M_PI) + 0.5 * frameSec * found / 60.0;
+        turns -= std::floor(turns);
+        msSinceBeat = int(turns * 60000.0 / found);
+    }
+    return true;
 }
 
 // process interleaved multi-channel audio
@@ -336,6 +428,9 @@ bool BeatTracker::processAudio(const int16_t *buffer, int bufferSize)
 
     if (isSilent)
     {
+        m_tempoFlux.push_back(0.0);
+        m_framesSinceTempo++;
+
         // No need to run FFT: treat as "no onset" and slowly decay flux
         m_fluxSmoothed = m_fluxSmoothingAlpha * m_fluxSmoothed;
         double fluxForHistory = m_fluxSmoothed;
@@ -400,7 +495,10 @@ bool BeatTracker::processAudio(const int16_t *buffer, int bufferSize)
     realFft(m_fftInput.data(), m_fftOutput.data(), m_fftSize);
 
     // 3. Spectral flux (raw)
-    double flux = computeSpectralFlux();
+    double linearFlux = 0.0;
+    double flux = computeSpectralFlux(linearFlux);
+    m_tempoFlux.push_back(linearFlux);
+    m_framesSinceTempo++;
 
     // 3b. Smooth flux (simple 1-pole low-pass)
     m_fluxSmoothed = m_fluxSmoothingAlpha * m_fluxSmoothed

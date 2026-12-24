@@ -4,6 +4,8 @@
 
   Copyright (C) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -65,6 +67,8 @@ void GenericDMXSource::unset(quint32 fxi, quint32 ch)
 void GenericDMXSource::unsetAll()
 {
     QMutexLocker locker(&m_mutex);
+    // the values set after this call must be kept
+    m_values.clear();
     // will be processed at the next writeDMX
     m_clearRequest = true;
     m_changed = true;
@@ -107,6 +111,21 @@ void GenericDMXSource::writeDMX(MasterTimer* timer, QList<Universe *> ua)
 
     QMutexLocker locker(&m_mutex);
 
+    if (m_clearRequest)
+    {
+        m_clearRequest = false;
+
+        QMapIterator <quint32, QSharedPointer<GenericFader> > it(m_fadersMap);
+        while (it.hasNext() == true)
+        {
+            it.next();
+            quint32 universe = it.key();
+            QSharedPointer<GenericFader> fader = it.value();
+            ua[universe]->dismissFader(fader);
+        }
+        m_fadersMap.clear();
+    }
+
     if (m_outputEnabled && m_changed)
     {
 
@@ -137,20 +156,5 @@ void GenericDMXSource::writeDMX(MasterTimer* timer, QList<Universe *> ua)
             fc->setCurrent(it.value());
             fc->setTarget(it.value());
         }
-    }
-    if (m_clearRequest)
-    {
-        m_clearRequest = false;
-        m_values.clear();
-
-        QMapIterator <quint32, QSharedPointer<GenericFader> > it(m_fadersMap);
-        while (it.hasNext() == true)
-        {
-            it.next();
-            quint32 universe = it.key();
-            QSharedPointer<GenericFader> fader = it.value();
-            ua[universe]->dismissFader(fader);
-        }
-        m_fadersMap.clear();
     }
 }

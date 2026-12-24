@@ -5,6 +5,8 @@
   Copyright (c) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -561,6 +563,9 @@ void VCSpeedDial::slotFactoredValueChanged()
         Function* function = m_doc->function(speeddialfunction.functionId);
         if (function != NULL)
         {
+            /* This dial works in ms: it takes the function away from the general tempo */
+            function->setTempoType(Function::Time);
+
             if (speeddialfunction.fadeInMultiplier != VCSpeedDialFunction::None)
             {
                 if ((uint)ms != Function::infiniteSpeed())

@@ -71,7 +71,7 @@ AudioCapture::AudioCapture (QObject* parent)
     m_fftInputBuffer = new double[m_bufferSize];
     m_fftOutputBuffer = new std::complex<double>[m_bufferSize];
     m_beatTracker = new BeatTracker(m_sampleRate, m_bufferSize, m_channels, 86, 1.3);
-    m_beatTracker->setBand(40.0, 400.0);      // bit wider band for now
+    setBeatFormat();
     m_beatTracker->setFluxSmoothing(0.6);     // less smoothing
     m_beatTracker->setMinBeatInterval(0.20);  // ~300 BPM max
 }
@@ -85,6 +85,13 @@ AudioCapture::~AudioCapture()
     delete[] m_audioMixdown;
     delete[] m_fftInputBuffer;
     delete[] m_fftOutputBuffer;
+    delete m_beatTracker;
+}
+
+void AudioCapture::setBeatFormat()
+{
+    m_beatTracker->setFormat(m_sampleRate, m_bufferSize, m_channels);
+    m_beatTracker->setBand(40.0, 400.0);      // bit wider band for now
 }
 
 int AudioCapture::defaultBarsNumber() const
@@ -322,6 +329,15 @@ void AudioCapture::run()
         return;
     }
 
+    /* The sound card may have refused the requested format */
+    if (m_captureSize != m_bufferSize * m_channels)
+    {
+        m_captureSize = m_bufferSize * m_channels;
+        delete[] m_audioBuffer;
+        m_audioBuffer = new int16_t[m_captureSize];
+    }
+    setBeatFormat();
+
     while (!m_userStop)
     {
         if (m_pause == false && m_captureSize != 0)
@@ -333,6 +349,11 @@ void AudioCapture::run()
 
                 if (m_beatTracker->processAudio(m_audioBuffer, m_captureSize))
                     emit beatDetected();
+
+                double bpm = 0;
+                int msSinceBeat = -1;
+                if (m_beatTracker->tempo(bpm, msSinceBeat))
+                    emit tempoDetected(bpm, msSinceBeat);
             }
             else
             {

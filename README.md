@@ -31,7 +31,9 @@ Sous Windows, le logiciel s'installe dans son propre dossier, à côté d'un QLC
 ### Mouvements (EFX)
 - **Vitesse en secondes :** montée, durée du cycle et descente, directement dans l'éditeur.
 - **Nouveaux motifs** en plus de ceux d'origine.
-- **Vos propres motifs :** dessinez-les point par point.
+- **Mouvements de show :** balayage du public, ciseaux, vague, envol, can-can, ballyhoo… Le décalage entre les lyres se règle tout seul.
+- **Zone face au public :** réglez l'angle en degrés (190° par exemple), visez le public, et vérifiez la gauche et la droite sur les vraies lyres.
+- **Vos propres motifs :** appuyez sur « Haut », « Gauche », « Bas »… dans l'ordre voulu, ou dessinez. Les lyres peuvent suivre en direct.
 
 ### Couleurs
 - **Créer toutes les couleurs** (bouton palette de l'onglet Fonctions) : une scène par couleur pour tous les projecteurs, RVB ou roue de couleurs, sans toucher à l'intensité.
@@ -39,6 +41,13 @@ Sous Windows, le logiciel s'installe dans son propre dossier, à côté d'un QLC
 - **Outil couleur** dans l'éditeur de scènes, avec blanc, ambre et UV.
 - **Filtres** : une liste de couleurs prêtes à l'emploi, avec recherche.
 - **Palettes** : enregistrez vos couleurs pour les réutiliser.
+
+### Tempo et mode auto
+- **Un tempo général** (bouton métronome de la barre d'outils) : donné par la musique, tapé à la main (bouton TAP) ou reçu d'une horloge MIDI.
+- **Mode auto** : vos scènes et vos effets s'enchaînent tous les 1 à 64 temps, dans l'ordre ou au hasard. C'est un chaser normal nommé « Mode auto » : il s'enregistre dans le projet et se place sur un bouton de la console virtuelle.
+- **Effets au tempo** : mouvements, matrices et chasers peuvent suivre le tempo.
+
+Pour la musique, choisissez l'entrée audio dans l'onglet Entrées/Sorties. Un tempo de plus de 160 est compté par deux temps.
 
 ### Console virtuelle
 - **Bibliothèque d'icônes** : plus de 110 icônes (lecture, directions, mouvements, couleurs, lumière, spectacle). En mode conception : clic droit sur un bouton, « Icône », puis « Bibliothèque d'icônes… ». Le texte du bouton peut être masqué.

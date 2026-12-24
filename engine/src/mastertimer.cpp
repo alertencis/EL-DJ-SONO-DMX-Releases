@@ -5,6 +5,8 @@
   Copyright (C) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -66,6 +68,7 @@ MasterTimer::MasterTimer(Doc* doc)
     , m_beatTimeDuration(500)
     , m_beatRequested(false)
     , m_lastBeatOffset(0)
+    , m_beatSync(-1)
 {
     Q_ASSERT(doc != NULL);
     Q_ASSERT(d_ptr != NULL);
@@ -115,6 +118,18 @@ void MasterTimer::timerTick()
         {
             int elapsedTime = qRound((double)m_beatTimer.nsecsElapsed() / 1000000) + m_lastBeatOffset;
             //qDebug() << "Elapsed beat:" << elapsedTime;
+            int sync = m_beatSync.fetchAndStoreRelaxed(-1);
+            if (sync >= 0)
+            {
+                // go to the nearest beat, smoothly if it is close
+                const int duration = m_beatTimeDuration;
+                const int half = duration / 2;
+                int delta = ((sync - elapsedTime + half) % duration + duration) % duration - half;
+                if (qAbs(delta) <= duration / 8)
+                    delta /= 2;
+                m_lastBeatOffset += delta;
+                elapsedTime += delta;
+            }
             if (elapsedTime >= m_beatTimeDuration)
             {
                 // it's time to fire a beat
@@ -393,7 +408,7 @@ int MasterTimer::beatTimeDuration() const
 
 int MasterTimer::timeToNextBeat() const
 {
-    return m_beatTimeDuration - m_beatTimer.elapsed();
+    return m_beatTimeDuration - m_beatTimer.elapsed() - m_lastBeatOffset;
 }
 
 int MasterTimer::nextBeatTimeOffset() const
@@ -424,4 +439,9 @@ void MasterTimer::requestBeat()
     // forceful request of a beat, processed at
     // the next timerTick call
     m_beatRequested = true;
+}
+
+void MasterTimer::syncBeat(int msSinceBeat)
+{
+    m_beatSync.storeRelaxed(msSinceBeat);
 }

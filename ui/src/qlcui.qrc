@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
+        <file alias="tempo.svg">../../resources/icons/svg/tempo.svg</file>
         <file alias="webremote.svg">../../resources/icons/svg/webremote.svg</file>
         <file alias="add_dump.png">../../resources/icons/png/add_dump.png</file>
         <file alias="animation.png">../../resources/icons/png/animation.png</file>

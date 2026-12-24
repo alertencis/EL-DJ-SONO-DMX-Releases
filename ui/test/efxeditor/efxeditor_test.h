@@ -38,6 +38,8 @@ private slots:
     void infiniteCycle();
     void patterns();
     void drawPattern();
+    void positions();
+    void liveFixtures();
 
 private:
     Doc *m_doc;

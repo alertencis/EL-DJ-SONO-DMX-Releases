@@ -82,6 +82,7 @@ add_library(${module_name}
     dmxdumpfactory.cpp dmxdumpfactory.h dmxdumpfactory.ui
     efxeditor.cpp efxeditor.h efxeditor.ui
     efxpatterndialog.cpp efxpatterndialog.h
+    efxzonedialog.cpp efxzonedialog.h
     efxpreviewarea.cpp efxpreviewarea.h
     fixtureconsole.cpp fixtureconsole.h
     fixturegroupeditor.cpp fixturegroupeditor.h fixturegroupeditor.ui
@@ -111,6 +112,7 @@ add_library(${module_name}
     monitor/monitorgraphicsview.cpp monitor/monitorgraphicsview.h
     monitor/monitorlayout.cpp monitor/monitorlayout.h
     palettegenerator.cpp palettegenerator.h
+    tempowindow.cpp tempowindow.h
     playbackslider.cpp playbackslider.h
     positiontool.cpp positiontool.h positiontool.ui
     rdmmanager.cpp rdmmanager.h rdmmanager.ui

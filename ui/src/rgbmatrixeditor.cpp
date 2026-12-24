@@ -295,6 +295,7 @@ void RGBMatrixEditor::updateSpeedDials()
         m_speedDials->setDuration(m_matrix->duration());
     else
         m_speedDials->setDuration(m_matrix->duration() - m_matrix->fadeInSpeed());
+    m_speedDials->setEnabled(m_matrix->tempoType() == Function::Time);
     connect(m_speedDials, SIGNAL(fadeInChanged(int)), this, SLOT(slotFadeInChanged(int)));
     connect(m_speedDials, SIGNAL(fadeOutChanged(int)), this, SLOT(slotFadeOutChanged(int)));
     connect(m_speedDials, SIGNAL(holdChanged(int)), this, SLOT(slotHoldChanged(int)));

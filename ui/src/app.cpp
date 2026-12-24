@@ -41,6 +41,7 @@
 #include "showmanager.h"
 #include "mastertimer.h"
 #include "addresstool.h"
+#include "tempowindow.h"
 #include "simpledesk.h"
 #include "aboutbox.h"
 #include "monitor.h"
@@ -116,6 +117,7 @@ App::App()
     , m_modeToggleAction(NULL)
     , m_controlMonitorAction(NULL)
     , m_addressToolAction(NULL)
+    , m_tempoAction(NULL)
     , m_controlFullScreenAction(NULL)
     , m_controlBlackoutAction(NULL)
     , m_controlPanicAction(NULL)
@@ -484,6 +486,7 @@ void App::clearDocument()
         Monitor::instance()->updateView();
     SimpleDesk::instance()->clearContents();
     m_doc->inputOutputMap()->resetUniverses();
+    m_doc->inputOutputMap()->setBeatGeneratorType(InputOutputMap::Disabled);
     setFileName(QString());
     m_doc->resetModified();
     m_doc->inputOutputMap()->startUniverses();
@@ -710,6 +713,9 @@ void App::initActions()
     m_addressToolAction = new QAction(QIcon(":/diptool.png"), tr("Address Tool"), this);
     connect(m_addressToolAction, SIGNAL(triggered()), this, SLOT(slotAddressTool()));
 
+    m_tempoAction = new QAction(QIcon(":/tempo.svg"), tr("Tempo and auto mode"), this);
+    connect(m_tempoAction, SIGNAL(triggered()), this, SLOT(slotTempoWindow()));
+
     m_controlBlackoutAction = new QAction(QIcon(":/blackout.png"), tr("Toggle &Blackout"), this);
     m_controlBlackoutAction->setCheckable(true);
     connect(m_controlBlackoutAction, SIGNAL(triggered(bool)), this, SLOT(slotControlBlackout()));
@@ -797,6 +803,7 @@ void App::initToolBar()
     m_toolbar->addSeparator();
     m_toolbar->addAction(m_controlMonitorAction);
     m_toolbar->addAction(m_addressToolAction);
+    m_toolbar->addAction(m_tempoAction);
     m_toolbar->addSeparator();
     m_toolbar->addAction(m_controlFullScreenAction);
     m_toolbar->addAction(m_helpIndexAction);
@@ -1139,6 +1146,15 @@ QFile::FileError App::slotFileSaveAs()
 void App::slotControlMonitor()
 {
     Monitor::createAndShow(this, m_doc);
+}
+
+void App::slotTempoWindow()
+{
+    if (m_tempoWindow == NULL)
+        m_tempoWindow = new TempoWindow(this, m_doc);
+    m_tempoWindow->show();
+    m_tempoWindow->raise();
+    m_tempoWindow->activateWindow();
 }
 
 void App::slotAddressTool()

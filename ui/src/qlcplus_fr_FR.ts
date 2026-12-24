@@ -585,6 +585,10 @@
 <context>
     <name>App</name>
     <message>
+        <source>Tempo and auto mode</source>
+        <translation>Tempo et mode auto</translation>
+    </message>
+    <message>
         <location filename="app.cpp" line="399"/>
         <source>Cannot exit in Operate mode</source>
         <translation>Impossible de quitter en mode Production</translation>
@@ -1331,6 +1335,10 @@ Celui-ci a dû être déplacé ou effacé.</translation>
 <context>
     <name>ChaserEditor</name>
     <message>
+        <source>%1 beats</source>
+        <translation>%1 temps</translation>
+    </message>
+    <message>
         <location filename="chasereditor.ui" line="33"/>
         <source>Chaser editor</source>
         <translation>Éditeur de chaser</translation>
@@ -1998,11 +2006,6 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     </message>
     <message>
         <location filename="efxpatterndialog.cpp"/>
-        <source>Click to add a point, or click on a line to insert one. Drag a point to move it, right click on it to remove it.</source>
-        <translation>Cliquez pour ajouter un point, ou sur une ligne pour en insérer un. Faites glisser un point pour le déplacer, clic droit dessus pour le supprimer.</translation>
-    </message>
-    <message>
-        <location filename="efxpatterndialog.cpp"/>
         <source>Pattern drawing area</source>
         <translation>Zone de dessin du motif</translation>
     </message>
@@ -2011,9 +2014,177 @@ Celui-ci a dû être déplacé ou effacé.</translation>
         <source>Clear</source>
         <translation>Effacer</translation>
     </message>
+    <message>
+        <source>Up</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Gauche</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Droite</translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <translation>Centre</translation>
+    </message>
+    <message>
+        <source>Up left</source>
+        <translation>Haut gauche</translation>
+    </message>
+    <message>
+        <source>Up right</source>
+        <translation>Haut droite</translation>
+    </message>
+    <message>
+        <source>Down left</source>
+        <translation>Bas gauche</translation>
+    </message>
+    <message>
+        <source>Down right</source>
+        <translation>Bas droite</translation>
+    </message>
+    <message>
+        <source>Press the positions in the order wanted, or click in the drawing. Drag a point to move it, right click on it to remove it.</source>
+        <translation>Appuyez sur les positions dans l&apos;ordre voulu, ou cliquez dans le dessin. Faites glisser un point pour le déplacer, clic droit dessus pour le supprimer.</translation>
+    </message>
+    <message>
+        <source>Show live on the fixtures (turns them on and moves them)</source>
+        <translation>Montrer en direct sur les projecteurs (les allume et les déplace)</translation>
+    </message>
+    <message>
+        <source>Add a position</source>
+        <translation>Ajouter une position</translation>
+    </message>
+    <message>
+        <source>Left and right</source>
+        <translation>Gauche et droite</translation>
+    </message>
+    <message>
+        <source>Up and down</source>
+        <translation>Haut et bas</translation>
+    </message>
+    <message>
+        <source>Diagonal</source>
+        <translation>Diagonale</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Carré</translation>
+    </message>
+    <message>
+        <source>Cross</source>
+        <translation>Croix</translation>
+    </message>
+    <message>
+        <source>Zigzag</source>
+        <translation>Zigzag</translation>
+    </message>
+    <message>
+        <source>Start from a ready-made movement...</source>
+        <translation>Partir d&apos;un mouvement tout prêt…</translation>
+    </message>
+    <message>
+        <source>Order of the positions</source>
+        <translation>Ordre des positions</translation>
+    </message>
 </context>
 <context>
     <name>EFXEditor</name>
+    <message>
+        <source>Pan sweep</source>
+        <translation>Balayage gauche-droite</translation>
+    </message>
+    <message>
+        <source>Tilt sweep</source>
+        <translation>Balayage haut-bas</translation>
+    </message>
+    <message>
+        <source>Audience sweep</source>
+        <translation>Balayage du public</translation>
+    </message>
+    <message>
+        <source>Can-can</source>
+        <translation>Can-can</translation>
+    </message>
+    <message>
+        <source>Fly-out</source>
+        <translation>Envol</translation>
+    </message>
+    <message>
+        <source>Ballyhoo</source>
+        <translation>Ballyhoo</translation>
+    </message>
+    <message>
+        <source>Audience sweep: left, right, up and down</source>
+        <translation>Balayage du public : gauche, droite, en montant et descendant</translation>
+    </message>
+    <message>
+        <source>Left and right, together</source>
+        <translation>Gauche-droite, ensemble</translation>
+    </message>
+    <message>
+        <source>Scissors: left and right, crossed</source>
+        <translation>Ciseaux : gauche-droite croisé</translation>
+    </message>
+    <message>
+        <source>Up and down, together</source>
+        <translation>Haut-bas, ensemble</translation>
+    </message>
+    <message>
+        <source>Up and down, alternated</source>
+        <translation>Haut-bas, en alternance</translation>
+    </message>
+    <message>
+        <source>Wave: up and down, one after the other</source>
+        <translation>Vague : haut-bas, l&apos;une après l&apos;autre</translation>
+    </message>
+    <message>
+        <source>Fly-out: slow rise, quick return</source>
+        <translation>Envol : montée lente, retour rapide</translation>
+    </message>
+    <message>
+        <source>Fly-out, one after the other</source>
+        <translation>Envol, l&apos;une après l&apos;autre</translation>
+    </message>
+    <message>
+        <source>Can-can: kicks from side to side</source>
+        <translation>Can-can : coups d&apos;un côté à l&apos;autre</translation>
+    </message>
+    <message>
+        <source>Circles, one after the other</source>
+        <translation>Cercles, l&apos;une après l&apos;autre</translation>
+    </message>
+    <message>
+        <source>Ballyhoo: beams crossing everywhere</source>
+        <translation>Ballyhoo : faisceaux croisés partout</translation>
+    </message>
+    <message>
+        <source>Show movements...</source>
+        <translation>Mouvements de show…</translation>
+    </message>
+    <message>
+        <source>Sets the pattern and shares it between the fixtures</source>
+        <translation>Règle le motif et le répartit entre les projecteurs</translation>
+    </message>
+    <message>
+        <source>Zone facing the audience...</source>
+        <translation>Zone face au public…</translation>
+    </message>
+    <message>
+        <source>Angle of the movement, in degrees, and real directions of the fixtures</source>
+        <translation>Angle du mouvement, en degrés, et vraies directions des projecteurs</translation>
+    </message>
+    <message>
+        <source>Its speed follows the tempo: change it in the tempo window</source>
+        <translation>Sa vitesse suit le tempo : changez-la dans la fenêtre du tempo</translation>
+    </message>
     <message>
         <location filename="efxeditor.cpp"/>
         <source>Circle</source>
@@ -2241,7 +2412,7 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     <message>
         <location filename="efxeditor.ui" line="296"/>
         <source>Width</source>
-        <translation>Largeur</translation>
+        <translation>Amplitude gauche/droite</translation>
     </message>
     <message>
         <location filename="efxeditor.ui" line="501"/>
@@ -2251,7 +2422,7 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     <message>
         <location filename="efxeditor.ui" line="467"/>
         <source>Height</source>
-        <translation>Hauteur</translation>
+        <translation>Amplitude haut/bas</translation>
     </message>
     <message>
         <location filename="efxeditor.ui" line="514"/>
@@ -2261,7 +2432,7 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     <message>
         <location filename="efxeditor.ui" line="481"/>
         <source>X offset</source>
-        <translation>Décalage en X</translation>
+        <translation>Centre gauche/droite</translation>
     </message>
     <message>
         <location filename="efxeditor.ui" line="534"/>
@@ -2271,7 +2442,7 @@ Celui-ci a dû être déplacé ou effacé.</translation>
     <message>
         <location filename="efxeditor.ui" line="474"/>
         <source>Y offset</source>
-        <translation>Décalage en Y</translation>
+        <translation>Centre haut/bas</translation>
     </message>
     <message>
         <location filename="efxeditor.ui" line="488"/>
@@ -9595,6 +9766,239 @@ Veuillez en choisir une qui affecte un des deux.</translation>
     <message>
         <source>Unable to start: the ports %1 to %2 are already used.</source>
         <translation>Démarrage impossible : les ports %1 à %2 sont déjà utilisés.</translation>
+    </message>
+</context>
+<context>
+    <name>TempoWindow</name>
+    <message>
+        <source>Tempo and auto mode</source>
+        <translation>Tempo et mode auto</translation>
+    </message>
+    <message>
+        <source>Music (audio input)</source>
+        <translation>Musique (entrée audio)</translation>
+    </message>
+    <message>
+        <source>By hand</source>
+        <translation>À la main</translation>
+    </message>
+    <message>
+        <source>MIDI clock</source>
+        <translation>Horloge MIDI</translation>
+    </message>
+    <message>
+        <source>Tempo source</source>
+        <translation>Source du tempo</translation>
+    </message>
+    <message>
+        <source> BPM</source>
+        <translation> BPM</translation>
+    </message>
+    <message>
+        <source>Beats per minute</source>
+        <translation>Battements par minute</translation>
+    </message>
+    <message>
+        <source>TAP</source>
+        <translation>TAP</translation>
+    </message>
+    <message>
+        <source>Press in rhythm, at least 3 times. The space bar works too</source>
+        <translation>Appuyez en rythme, au moins 3 fois. La barre d&apos;espace marche aussi</translation>
+    </message>
+    <message>
+        <source>Auto mode</source>
+        <translation>Mode auto</translation>
+    </message>
+    <message>
+        <source>Effects on the tempo</source>
+        <translation>Effets au tempo</translation>
+    </message>
+    <message>
+        <source>Half a beat</source>
+        <translation>Un demi-temps</translation>
+    </message>
+    <message>
+        <source>The scenes and effects of this list follow one another with the tempo.</source>
+        <translation>Les scènes et les effets de cette liste s&apos;enchaînent au rythme du tempo.</translation>
+    </message>
+    <message>
+        <source>Scenes and effects of the auto mode</source>
+        <translation>Scènes et effets du mode auto</translation>
+    </message>
+    <message>
+        <source>Add...</source>
+        <translation>Ajouter…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>Change every</source>
+        <translation>Changer tous les</translation>
+    </message>
+    <message>
+        <source>Random order</source>
+        <translation>Ordre au hasard</translation>
+    </message>
+    <message>
+        <source>Choose the speed of an effect in beats: one turn for a movement, one step for a chaser or a matrix. It then follows every change of tempo.</source>
+        <translation>Choisissez la vitesse d&apos;un effet en temps : un tour pour un mouvement, un pas pour un chaser ou une matrice. Il suit ensuite chaque changement de tempo.</translation>
+    </message>
+    <message>
+        <source>Effect</source>
+        <translation>Effet</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Vitesse</translation>
+    </message>
+    <message>
+        <source>Tap the rhythm or type a number.</source>
+        <translation>Tapez le rythme ou écrivez un nombre.</translation>
+    </message>
+    <message>
+        <source>The lights follow this tempo.</source>
+        <translation>Les lumières suivent ce tempo.</translation>
+    </message>
+    <message>
+        <source>Listening. Nothing after 10 seconds? Check the audio input in the Inputs/Outputs tab, Audio.</source>
+        <translation>J&apos;écoute la musique. Rien après 10 secondes ? Vérifiez l&apos;entrée audio dans l&apos;onglet Entrées/Sorties, partie Audio.</translation>
+    </message>
+    <message>
+        <source>Waiting for the clock. The MIDI input must be selected in the Inputs/Outputs tab.</source>
+        <translation>En attente de l&apos;horloge. L&apos;entrée MIDI doit être choisie dans l&apos;onglet Entrées/Sorties.</translation>
+    </message>
+    <message>
+        <source>Stop the auto mode</source>
+        <translation>Arrêter le mode auto</translation>
+    </message>
+    <message>
+        <source>Start the auto mode</source>
+        <translation>Démarrer le mode auto</translation>
+    </message>
+    <message>
+        <source>Deleted function</source>
+        <translation>Fonction supprimée</translation>
+    </message>
+    <message>
+        <source>In seconds</source>
+        <translation>En secondes</translation>
+    </message>
+    <message>
+        <source>%1 beats</source>
+        <translation>%1 temps</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n beat(s)</source>
+        <translation>
+            <numerusform>%n temps</numerusform>
+            <numerusform>%n temps</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>EFXZoneDialog</name>
+    <message>
+        <source>Seen from above</source>
+        <translation>Vu de dessus</translation>
+    </message>
+    <message>
+        <source>Up and down</source>
+        <translation>Haut et bas</translation>
+    </message>
+    <message>
+        <source>AUDIENCE</source>
+        <translation>PUBLIC</translation>
+    </message>
+    <message>
+        <source>Zone facing the audience</source>
+        <translation>Zone face au public</translation>
+    </message>
+    <message>
+        <source>Total angle from left to right</source>
+        <translation>Angle total de gauche à droite</translation>
+    </message>
+    <message>
+        <source>Total angle from top to bottom</source>
+        <translation>Angle total de haut en bas</translation>
+    </message>
+    <message>
+        <source>Turns the center of the zone to the left or to the right</source>
+        <translation>Tourne le centre de la zone vers la gauche ou la droite</translation>
+    </message>
+    <message>
+        <source>Moves the center of the zone up or down. 0 is the middle of the tilt</source>
+        <translation>Monte ou descend le centre de la zone. 0 est le milieu du tilt</translation>
+    </message>
+    <message>
+        <source>Set the zone facing the audience (190° x 90°)</source>
+        <translation>Régler face au public (190° x 90°)</translation>
+    </message>
+    <message>
+        <source>Drawing of the zone</source>
+        <translation>Dessin de la zone</translation>
+    </message>
+    <message>
+        <source>1. Size of the zone</source>
+        <translation>1. Taille de la zone</translation>
+    </message>
+    <message>
+        <source>Left to right</source>
+        <translation>De gauche à droite</translation>
+    </message>
+    <message>
+        <source>Top to bottom</source>
+        <translation>De haut en bas</translation>
+    </message>
+    <message>
+        <source>Show live on the fixtures (turns them on and moves them)</source>
+        <translation>Montrer en direct sur les projecteurs (les allume et les déplace)</translation>
+    </message>
+    <message>
+        <source>They aim backwards: turn them around</source>
+        <translation>Elles visent derrière : les retourner</translation>
+    </message>
+    <message>
+        <source>2. Aim at the audience</source>
+        <translation>2. Viser le public</translation>
+    </message>
+    <message>
+        <source>Tick the live mode, press Center, then change these angles until the fixtures look at the middle of the audience.</source>
+        <translation>Cochez le direct, appuyez sur Centre, puis changez ces angles jusqu&apos;à ce que les lyres regardent le milieu du public.</translation>
+    </message>
+    <message>
+        <source>Center, left or right</source>
+        <translation>Centre, gauche ou droite</translation>
+    </message>
+    <message>
+        <source>Center, up or down</source>
+        <translation>Centre, haut ou bas</translation>
+    </message>
+    <message>
+        <source>3. Check the directions</source>
+        <translation>3. Vérifier les directions</translation>
+    </message>
+    <message>
+        <source>Left and right are those of a person on the stage who faces the audience. If a button sends the fixtures the wrong way, tick the box.</source>
+        <translation>Gauche et droite sont celles d&apos;une personne sur scène, face au public. Si un bouton envoie les lyres du mauvais côté, cochez la case.</translation>
+    </message>
+    <message>
+        <source>Invert left and right</source>
+        <translation>Inverser gauche et droite</translation>
+    </message>
+    <message>
+        <source>Invert up and down</source>
+        <translation>Inverser haut et bas</translation>
+    </message>
+    <message>
+        <source>No moving head in this EFX: the angles are those of a usual one (%1° x %2°).</source>
+        <translation>Aucune lyre dans cet EFX : les angles sont ceux d&apos;une lyre courante (%1° x %2°).</translation>
+    </message>
+    <message>
+        <source>Angles computed for %1 (%2° x %3°).</source>
+        <translation>Angles calculés pour %1 (%2° x %3°).</translation>
     </message>
 </context>
 </TS>

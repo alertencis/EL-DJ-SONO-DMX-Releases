@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -48,8 +50,10 @@ InputOutputMap::InputOutputMap(const Doc *doc, quint32 universes)
     , m_blackout(false)
     , m_universeChanged(false)
     , m_localProfilesLoaded(false)
+    , m_beatGeneratorType(Disabled)
     , m_currentBPM(0)
     , m_beatTime(new QElapsedTimer())
+    , m_inputCapture(NULL)
     , m_networkServerType(NativeServer)
     , m_networkServerAutoStart(false)
 {
@@ -1020,7 +1024,7 @@ void InputOutputMap::setBeatGeneratorType(InputOutputMap::BeatGeneratorType type
     if (m_beatGeneratorType == Audio)
     {
         m_inputCapture->unregisterBandsNumber(4);
-        disconnect(m_inputCapture, SIGNAL(beatDetected()), this, SLOT(slotProcessBeat()));
+        disconnect(m_inputCapture, SIGNAL(tempoDetected(double,int)), this, SLOT(slotTempoDetected(double,int)));
     }
 
     m_beatGeneratorType = type;
@@ -1044,13 +1048,13 @@ void InputOutputMap::setBeatGeneratorType(InputOutputMap::BeatGeneratorType type
         break;
         case Audio:
         {
-            m_doc->masterTimer()->setBeatSourceType(MasterTimer::External);
-            // reset the current BPM number and detect it from the audio input
+            // MasterTimer keeps steady beats, even when the music stops.
+            // The audio input only gives the tempo and the position of the beats
+            m_doc->masterTimer()->setBeatSourceType(MasterTimer::Internal);
             setBpmNumber(0);
-            m_beatTime->restart();
             QSharedPointer<AudioCapture> capture(m_doc->audioInputCapture());
             m_inputCapture = capture.data();
-            connect(m_inputCapture, SIGNAL(beatDetected()), this, SLOT(slotProcessBeat()));
+            connect(m_inputCapture, SIGNAL(tempoDetected(double,int)), this, SLOT(slotTempoDetected(double,int)));
             m_inputCapture->registerBandsNumber(4);
         }
         break;
@@ -1134,9 +1138,23 @@ void InputOutputMap::slotProcessBeat()
     emit beat();
 }
 
+void InputOutputMap::slotTempoDetected(double bpm, int msSinceBeat)
+{
+    // a queued signal may arrive after a change of source
+    if (m_beatGeneratorType != Audio)
+        return;
+
+    // do not hesitate between two numbers when the tempo is in the middle
+    if (qAbs(bpm - m_currentBPM) > 0.75)
+        setBpmNumber(qRound(bpm));
+    /* The beat is known late: about 60 ms measured in the program, plus the sound card */
+    if (msSinceBeat >= 0)
+        m_doc->masterTimer()->syncBeat(msSinceBeat + 80);
+}
+
 void InputOutputMap::slotMasterTimerBeat()
 {
-    if (m_beatGeneratorType != Internal)
+    if (m_beatGeneratorType != Internal && m_beatGeneratorType != Audio)
         return;
 
     emit beat();

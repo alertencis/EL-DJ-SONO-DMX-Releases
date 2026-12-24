@@ -77,6 +77,13 @@ class Fixture;
 #define KXMLQLCEFXSpiralAlgorithmName       QStringLiteral("Spiral")
 #define KXMLQLCEFXWaveAlgorithmName         QStringLiteral("Wave")
 #define KXMLQLCEFXHeartAlgorithmName        QStringLiteral("Heart")
+#define KXMLQLCEFXPanSweepAlgorithmName     QStringLiteral("Pan sweep")
+#define KXMLQLCEFXTiltSweepAlgorithmName    QStringLiteral("Tilt sweep")
+#define KXMLQLCEFXAudienceSweepAlgorithmName QStringLiteral("Audience sweep")
+#define KXMLQLCEFXCanCanAlgorithmName       QStringLiteral("Can-can")
+#define KXMLQLCEFXFlyOutAlgorithmName       QStringLiteral("Fly-out")
+#define KXMLQLCEFXBallyhooAlgorithmName     QStringLiteral("Ballyhoo")
+#define KXMLQLCEFXInverted                  QStringLiteral("Inverted")
 #define KXMLQLCEFXCustomAlgorithmName       QStringLiteral("Custom")
 
 /**
@@ -130,6 +137,14 @@ public:
 
     uint loopDuration() const;
 
+protected slots:
+    /** @reimp */
+    void slotBPMChanged(int bpmNumber) override;
+
+private:
+    /** Convert a speed of this EFX to ms, if it follows the tempo */
+    uint speedToMs(uint speed) const;
+
 signals:
     void durationChanged(uint ms);
 
@@ -154,6 +169,12 @@ public:
         Spiral,
         Wave,
         Heart,
+        PanSweep,
+        TiltSweep,
+        AudienceSweep,
+        CanCan,
+        FlyOut,
+        Ballyhoo,
         Custom
     };
 
@@ -219,6 +240,12 @@ private:
      * @param rotation Degrees to rotate
      */
     void rotateAndScale(float *x, float *y) const;
+
+public:
+    /** Pan (x) and tilt (y) values, 0 to 255, of a point of the custom pattern */
+    QPointF customPointToDmx(const QPointF &point) const;
+
+private:
 
     /**
      * Calculate a single point with the currently selected algorithm,
@@ -384,6 +411,23 @@ private:
      * Whether the pattern is relative, see setIsRelative()
      */
     int m_isRelative;
+
+    /*********************************************************************
+     * Direction of the fixtures
+     *********************************************************************/
+public:
+    /** Swap left and right, or up and down, for fixtures hung the other way.
+     *  Only the DMX values change, not the preview */
+    void setInverted(bool pan, bool tilt);
+    bool isPanInverted() const;
+    bool isTiltInverted() const;
+
+    /** Final pan (x) and tilt (y) DMX values of a calculated point */
+    void toFixture(float *x, float *y) const;
+
+private:
+    bool m_panInverted;
+    bool m_tiltInverted;
 
     /*********************************************************************
      * Offset

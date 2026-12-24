@@ -16,6 +16,13 @@
 */
 
 #include <QDialogButtonBox>
+#include <QSignalBlocker>
+#include <QListWidget>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QGroupBox>
+#include <QComboBox>
+#include <QCheckBox>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QMouseEvent>
@@ -27,6 +34,7 @@
 #include "efxpatterndialog.h"
 
 #define POINT_RADIUS    10
+#define BORDER          34 // room for the names of the directions
 #define LINE_DISTANCE   8
 #define KEY_STEP        (2.0 / 255.0)
 
@@ -52,10 +60,52 @@ void EFXPatternArea::setPoints(const QPolygonF &points)
     emit pointsChanged();
 }
 
+void EFXPatternArea::addPoint(const QPointF &point)
+{
+    if (m_points.isEmpty() || m_points.last() != point)
+        m_points << point;
+    m_selected = m_points.size() - 1;
+    update();
+    emit pointsChanged();
+}
+
+void EFXPatternArea::select(int index)
+{
+    m_selected = index >= 0 && index < m_points.size() ? index : -1;
+    update();
+    emit selectionChanged();
+}
+
+void EFXPatternArea::drawDirections(QPainter &painter, const QRectF &area, bool outside)
+{
+    QFont font = painter.font();
+    font.setPixelSize(13);
+    font.setBold(true);
+    painter.setFont(font);
+
+    const qreal size = 20;
+    const qreal shift = outside ? size + POINT_RADIUS + 2 : 0;
+    painter.drawText(QRectF(area.left(), area.top() - shift, area.width(), size), Qt::AlignCenter,
+                     EFXPatternDialog::tr("Up"));
+    painter.drawText(QRectF(area.left(), area.bottom() - size + shift, area.width(), size), Qt::AlignCenter,
+                     EFXPatternDialog::tr("Down"));
+
+    /* On the sides, the text is turned to stay narrow */
+    for (int side = -1; side <= 1; side += 2)
+    {
+        painter.save();
+        painter.translate(area.center().x() + side * (area.width() / 2 - size / 2 + shift), area.center().y());
+        painter.rotate(side * 90);
+        painter.drawText(QRectF(-area.height() / 2, -size / 2, area.height(), size), Qt::AlignCenter,
+                         side < 0 ? EFXPatternDialog::tr("Left") : EFXPatternDialog::tr("Right"));
+        painter.restore();
+    }
+}
+
 QRectF EFXPatternArea::drawingRect() const
 {
     // leave some room to grab the points placed on the borders
-    const qreal side = qMin(width(), height()) - POINT_RADIUS * 2 - 2;
+    const qreal side = qMin(width(), height()) - BORDER * 2;
     return QRectF((width() - side) / 2, (height() - side) / 2, side, side);
 }
 
@@ -124,6 +174,9 @@ void EFXPatternArea::paintEvent(QPaintEvent *)
     painter.drawLine(QPointF(area.center().x(), area.top()), QPointF(area.center().x(), area.bottom()));
     painter.drawLine(QPointF(area.left(), area.center().y()), QPointF(area.right(), area.center().y()));
 
+    painter.setPen(palette().color(QPalette::Text));
+    drawDirections(painter, area, true);
+
     if (m_points.isEmpty())
         return;
 
@@ -136,6 +189,21 @@ void EFXPatternArea::paintEvent(QPaintEvent *)
     // the way back to the first point is automatic
     painter.setPen(QPen(palette().color(QPalette::Text), 2, Qt::DashLine));
     painter.drawLine(path.last(), path.first());
+
+    /* Arrows in the middle of the lines */
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(palette().color(QPalette::Text));
+    for (int i = 0; i < path.size(); i++)
+    {
+        const QLineF line(path.at(i), path.at((i + 1) % path.size()));
+        if (line.length() < POINT_RADIUS * 4)
+            continue;
+        painter.save();
+        painter.translate(line.center());
+        painter.rotate(-line.angle());
+        painter.drawPolygon(QPolygonF({ QPointF(8, 0), QPointF(-5, -6), QPointF(-5, 6) }));
+        painter.restore();
+    }
 
     QFont font = painter.font();
     font.setPixelSize(12);
@@ -174,6 +242,7 @@ void EFXPatternArea::mousePressEvent(QMouseEvent *e)
         }
         m_dragging = true;
         update();
+        emit selectionChanged();
     }
 }
 
@@ -230,14 +299,21 @@ EFXPatternDialog::EFXPatternDialog(const QPolygonF &points, QWidget *parent)
 
     QVBoxLayout *lay = new QVBoxLayout(this);
 
-    QLabel *help = new QLabel(tr("Click to add a point, or click on a line to insert one. "
+    QLabel *help = new QLabel(tr("Press the positions in the order wanted, or click in the drawing. "
                                  "Drag a point to move it, right click on it to remove it."), this);
     help->setWordWrap(true);
     lay->addWidget(help);
 
     m_area = new EFXPatternArea(this);
     m_area->setAccessibleName(tr("Pattern drawing area"));
-    lay->addWidget(m_area, 1);
+    m_live = new QCheckBox(tr("Show live on the fixtures (turns them on and moves them)"), this);
+    m_live->hide();
+
+    QHBoxLayout *content = new QHBoxLayout;
+    content->addWidget(m_area, 1);
+    content->addWidget(createTools());
+    lay->addLayout(content, 1);
+    lay->addWidget(m_live);
 
     QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     QPushButton *clear = buttons->addButton(tr("Clear"), QDialogButtonBox::ResetRole);
@@ -254,6 +330,99 @@ EFXPatternDialog::EFXPatternDialog(const QPolygonF &points, QWidget *parent)
         ok->setEnabled(m_area->points().size() >= 2);
         clear->setEnabled(m_area->points().isEmpty() == false);
     });
+    connect(m_area, SIGNAL(pointsChanged()), this, SLOT(slotUpdate()));
+    connect(m_area, SIGNAL(selectionChanged()), this, SLOT(slotUpdate()));
+    connect(m_live, SIGNAL(toggled(bool)), this, SLOT(slotUpdate()));
 
     m_area->setPoints(points);
+}
+
+QWidget *EFXPatternDialog::createTools()
+{
+    QWidget *tools = new QWidget(this);
+    QVBoxLayout *lay = new QVBoxLayout(tools);
+    lay->setContentsMargins(0, 0, 0, 0);
+
+    /* Buttons placed like the positions */
+    QGroupBox *positions = new QGroupBox(tr("Add a position"), tools);
+    QGridLayout *grid = new QGridLayout(positions);
+    for (int y = -1; y <= 1; y++)
+    {
+        for (int x = -1; x <= 1; x++)
+        {
+            const QPointF point(x, y);
+            QPushButton *button = new QPushButton(positionName(point), positions);
+            button->setMinimumHeight(40);
+            button->setAutoDefault(false);
+            connect(button, &QPushButton::clicked, this, [this, point]() { m_area->addPoint(point); });
+            grid->addWidget(button, y + 1, x + 1);
+        }
+    }
+    lay->addWidget(positions);
+
+    const QList<QPair<QString, QPolygonF>> movements =
+    {
+        { tr("Left and right"), QPolygonF({ QPointF(-1, 0), QPointF(1, 0) }) },
+        { tr("Up and down"), QPolygonF({ QPointF(0, -1), QPointF(0, 1) }) },
+        { tr("Diagonal"), QPolygonF({ QPointF(-1, 1), QPointF(1, -1) }) },
+        { tr("Square"), QPolygonF({ QPointF(-1, -1), QPointF(1, -1), QPointF(1, 1), QPointF(-1, 1) }) },
+        { tr("Cross"), QPolygonF({ QPointF(-1, 0), QPointF(1, 0), QPointF(0, 0),
+                                   QPointF(0, -1), QPointF(0, 1), QPointF(0, 0) }) },
+        { tr("Zigzag"), QPolygonF({ QPointF(-1, 1), QPointF(-0.5, -1), QPointF(0, 1),
+                                    QPointF(0.5, -1), QPointF(1, 1) }) }
+    };
+    QComboBox *ready = new QComboBox(tools);
+    ready->addItem(tr("Start from a ready-made movement..."));
+    for (const QPair<QString, QPolygonF> &movement : movements)
+        ready->addItem(movement.first, movement.second);
+    connect(ready, QOverload<int>::of(&QComboBox::activated), this, [this, ready](int index)
+    {
+        if (index > 0)
+            m_area->setPoints(ready->itemData(index).value<QPolygonF>());
+        ready->setCurrentIndex(0);
+    });
+    lay->addWidget(ready);
+
+    m_steps = new QListWidget(tools);
+    m_steps->setAccessibleName(tr("Order of the positions"));
+    connect(m_steps, &QListWidget::currentRowChanged, this, [this](int row) { m_area->select(row); });
+    lay->addWidget(m_steps, 1);
+
+    return tools;
+}
+
+QString EFXPatternDialog::positionName(const QPointF &point)
+{
+    const int x = point.x() < -0.33 ? 0 : point.x() > 0.33 ? 2 : 1;
+    const int y = point.y() < -0.33 ? 0 : point.y() > 0.33 ? 2 : 1;
+    const QString names[3][3] =
+    {
+        { tr("Up left"), tr("Up"), tr("Up right") },
+        { tr("Left"), tr("Center"), tr("Right") },
+        { tr("Down left"), tr("Down"), tr("Down right") }
+    };
+    return names[y][x];
+}
+
+void EFXPatternDialog::setLiveAvailable(bool available)
+{
+    m_live->setVisible(available);
+}
+
+void EFXPatternDialog::slotUpdate()
+{
+    const QPolygonF points = m_area->points();
+    const int selected = m_area->selected();
+    {
+        QSignalBlocker blocker(m_steps);
+        m_steps->clear();
+        for (int i = 0; i < points.size(); i++)
+            m_steps->addItem(QString("%1. %2").arg(i + 1).arg(positionName(points.at(i))));
+        m_steps->setCurrentRow(selected);
+    }
+
+    if (selected >= 0 || m_live->isChecked() == false)
+        emit liveChanged(m_live->isChecked(), selected >= 0 ? points.at(selected) : QPointF());
+    else
+        emit liveChanged(true, points.isEmpty() ? QPointF() : points.first());
 }

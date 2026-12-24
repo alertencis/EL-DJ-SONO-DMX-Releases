@@ -5,6 +5,8 @@
   Copyright (c) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -39,6 +41,7 @@ class QTabWidget;
 class WebAccess;
 class QToolBar;
 class QPixmap;
+class TempoWindow;
 class QAction;
 class QLabel;
 class App;
@@ -158,6 +161,8 @@ public:
     void addToolBarAction(QAction *action);
 
 private:
+    TempoWindow *m_tempoWindow = nullptr;
+
     bool handleFileError(QFile::FileError error);
     bool saveModifiedDoc(const QString & title, const QString & message);
 
@@ -168,6 +173,7 @@ public slots:
     QFile::FileError slotFileSaveAs();
 
     void slotControlMonitor();
+    void slotTempoWindow();
     void slotAddressTool();
     void slotControlFullScreen();
     void slotControlFullScreen(bool usingGeometry);
@@ -196,6 +202,7 @@ private:
     QAction* m_modeToggleAction;
     QAction* m_controlMonitorAction;
     QAction* m_addressToolAction;
+    QAction* m_tempoAction;
     QAction* m_controlFullScreenAction;
     QAction* m_controlBlackoutAction;
     QAction* m_controlPanicAction;

@@ -6,6 +6,8 @@
                 Massimo Callegari
                 Jano Svitok
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -152,7 +154,7 @@ uint ChaserRunner::stepFadeIn(int stepIdx) const
         }
     }
 
-    return speed;
+    return stepFade(stepIdx, speed);
 }
 
 uint ChaserRunner::stepFadeOut(int stepIdx) const
@@ -188,7 +190,20 @@ uint ChaserRunner::stepFadeOut(int stepIdx) const
         }
     }
 
-    return speed;
+    return stepFade(stepIdx, speed);
+}
+
+uint ChaserRunner::stepFade(int stepIdx, uint speed) const
+{
+    if (m_chaser->tempoType() != Function::Beats || speed == Function::defaultSpeed() ||
+        stepIdx < 0 || stepIdx >= m_chaser->stepsCount())
+        return speed;
+
+    Function *function = m_doc->function(m_chaser->steps().at(stepIdx).fid);
+    if (function == NULL || function->tempoType() == Function::Beats)
+        return speed;
+
+    return Function::beatsToTime(speed, m_doc->masterTimer()->beatTimeDuration());
 }
 
 uint ChaserRunner::stepDuration(int stepIdx) const

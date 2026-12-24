@@ -6,6 +6,8 @@
                 Massimo Callegari
                 Jano Svitok
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -81,6 +83,9 @@ private:
 
     /** Get the currently active duration value (See Chaser::SpeedMode) */
     uint stepDuration(int stepIdx) const;
+
+    /** Convert a fade in beats to ms, if the function of the step works in ms */
+    uint stepFade(int stepIdx, uint speed) const;
 
 private:
     bool m_updateOverrideSpeeds;

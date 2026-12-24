@@ -33,6 +33,8 @@
 
 class SpeedDialWidget;
 class EFXPreviewArea;
+class QDialog;
+class QComboBox;
 class Doc;
 
 class EfxUiState;
@@ -88,6 +90,10 @@ private slots:
 
 private:
     EFXPreviewArea* m_previewArea;
+    QComboBox *m_showCombo;
+
+    /** Show a window that can move the fixtures */
+    int execLive(QDialog *dialog);
     QPolygon* m_points;
     QTimer m_testTimer;
 
@@ -143,6 +149,8 @@ private:
 private slots:
     void slotAlgorithmSelected(int algoIndex);
     void slotDrawPatternClicked();
+    void slotZoneClicked();
+    void slotShowMovementSelected(int index);
     void slotWidthSpinChanged(int value);
     void slotHeightSpinChanged(int value);
     void slotXOffsetSpinChanged(int value);

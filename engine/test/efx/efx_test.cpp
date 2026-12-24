@@ -104,7 +104,7 @@ void EFX_Test::initial()
 void EFX_Test::algorithmNames()
 {
     QStringList list = EFX::algorithmList();
-    QCOMPARE(list.size(), 16);
+    QCOMPARE(list.size(), 22);
     QVERIFY(list.contains("Circle"));
     QVERIFY(list.contains("Eight"));
     QVERIFY(list.contains("Line"));
@@ -195,7 +195,9 @@ void EFX_Test::newPatterns()
                 px = x; py = y;
             }
             QVERIFY(minX >= -0.01 && maxX <= 254.01 && minY >= -0.01 && maxY <= 254.01);
-            QVERIFY(maxX - minX > 200 && maxY - minY > 200);
+            // the sweeps use one axis only
+            QVERIFY(algo == EFX::TiltSweep || algo == EFX::FlyOut ? maxX - minX < 1 : maxX - minX > 200);
+            QVERIFY(algo == EFX::PanSweep ? maxY - minY < 1 : maxY - minY > 200);
         }
     }
 }
@@ -237,6 +239,7 @@ void EFX_Test::customPatternXML()
     EFX e(m_doc);
     e.setAlgorithm(EFX::Custom);
     e.setCustomPoints(QPolygonF({ QPointF(-0.25, 1), QPointF(0.123, -0.5), QPointF(1, 0) }));
+    e.setInverted(false, true);
 
     QBuffer buffer;
     buffer.open(QIODevice::ReadWrite | QIODevice::Text);
@@ -250,6 +253,11 @@ void EFX_Test::customPatternXML()
     QVERIFY(loaded.loadXML(reader));
     QCOMPARE(loaded.algorithm(), EFX::Custom);
     QCOMPARE(loaded.customPoints(), e.customPoints());
+    QVERIFY(loaded.isPanInverted() == false && loaded.isTiltInverted());
+
+    EFX copy(m_doc);
+    QVERIFY(copy.copyFrom(&loaded));
+    QVERIFY(copy.isPanInverted() == false && copy.isTiltInverted());
 
     // invalid points are skipped
     QXmlStreamReader broken(QString("<Function Type=\"EFX\"><Algorithm>Custom</Algorithm>"

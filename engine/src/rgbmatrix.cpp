@@ -5,6 +5,8 @@
   Copyright (c) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -701,7 +703,7 @@ void RGBMatrix::write(MasterTimer *timer, QList<Universe *> universes)
             {
                 incrementElapsedBeats();
                 qDebug() << "Elapsed beats:" << elapsedBeats() << ", time elapsed:" << elapsed() << ", step time:" << m_stepBeatDuration;
-                if (elapsedBeats() % duration() == 0)
+                if (duration() == 0 || elapsedBeats() % duration() == 0)
                 {
                     roundCheck();
                     resetElapsed();

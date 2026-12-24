@@ -502,6 +502,7 @@ void EFXFixture::nextStep(QList<Universe *> universes, QSharedPointer<GenericFad
     switch (m_mode)
     {
         case PanTilt:
+            m_parent->toFixture(&valX, &valY);
             setPointPanTilt(universes, fader, valX, valY);
         break;
 

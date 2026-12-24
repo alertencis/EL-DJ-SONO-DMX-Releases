@@ -80,6 +80,9 @@ public:
 
     void setBackgroundAlpha(int alpha);
 
+    /** Write up, down, left and right on the borders */
+    void showDirections(bool enable);
+
 protected:
     /** @reimp */
     void resizeEvent(QResizeEvent* e) override;
@@ -110,6 +113,9 @@ private:
 
     /** The background color alpha */
     int m_bgAlpha;
+
+    /** Flag to write the directions */
+    bool m_directions;
 };
 
 /** @} */

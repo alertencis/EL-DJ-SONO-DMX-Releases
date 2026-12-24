@@ -43,6 +43,8 @@ EFX::EFX(Doc* doc)
     : Function(doc, Function::EFXType)
     , m_algorithm(EFX::Circle)
     , m_isRelative(false)
+    , m_panInverted(false)
+    , m_tiltInverted(false)
     , m_xFrequency(2)
     , m_yFrequency(3)
     , m_xPhase(M_PI / 2.0)
@@ -120,6 +122,8 @@ bool EFX::copyFrom(const Function* function)
         adjustAttribute(efx->attributes().at(i).m_value, i);
 
     m_isRelative = efx->m_isRelative;
+    m_panInverted = efx->m_panInverted;
+    m_tiltInverted = efx->m_tiltInverted;
 
     updateRotationCache();
 
@@ -148,7 +152,23 @@ uint EFX::loopDuration() const
 {
     uint fadeIn = overrideFadeInSpeed() == defaultSpeed() ? fadeInSpeed() : overrideFadeInSpeed();
 
-    return duration() - fadeIn;
+    return speedToMs(duration() - fadeIn);
+}
+
+void EFX::slotBPMChanged(int bpmNumber)
+{
+    Function::slotBPMChanged(bpmNumber);
+
+    for (int i = 0; i < m_fixtures.size(); ++i)
+        m_fixtures[i]->durationChanged();
+}
+
+uint EFX::speedToMs(uint speed) const
+{
+    if (tempoType() != Beats)
+        return speed;
+
+    return beatsToTime(speed, doc()->masterTimer()->beatTimeDuration());
 }
 
 /*****************************************************************************
@@ -191,6 +211,12 @@ QStringList EFX::algorithmList()
     list << algorithmToString(EFX::Spiral);
     list << algorithmToString(EFX::Wave);
     list << algorithmToString(EFX::Heart);
+    list << algorithmToString(EFX::PanSweep);
+    list << algorithmToString(EFX::TiltSweep);
+    list << algorithmToString(EFX::AudienceSweep);
+    list << algorithmToString(EFX::CanCan);
+    list << algorithmToString(EFX::FlyOut);
+    list << algorithmToString(EFX::Ballyhoo);
     list << algorithmToString(EFX::Custom);
     return list;
 }
@@ -230,6 +256,18 @@ QString EFX::algorithmToString(EFX::Algorithm algo)
             return QString(KXMLQLCEFXWaveAlgorithmName);
         case EFX::Heart:
             return QString(KXMLQLCEFXHeartAlgorithmName);
+        case EFX::PanSweep:
+            return QString(KXMLQLCEFXPanSweepAlgorithmName);
+        case EFX::TiltSweep:
+            return QString(KXMLQLCEFXTiltSweepAlgorithmName);
+        case EFX::AudienceSweep:
+            return QString(KXMLQLCEFXAudienceSweepAlgorithmName);
+        case EFX::CanCan:
+            return QString(KXMLQLCEFXCanCanAlgorithmName);
+        case EFX::FlyOut:
+            return QString(KXMLQLCEFXFlyOutAlgorithmName);
+        case EFX::Ballyhoo:
+            return QString(KXMLQLCEFXBallyhooAlgorithmName);
         case EFX::Custom:
             return QString(KXMLQLCEFXCustomAlgorithmName);
     }
@@ -265,6 +303,18 @@ EFX::Algorithm EFX::stringToAlgorithm(const QString& str)
         return EFX::Wave;
     else if (str == QString(KXMLQLCEFXHeartAlgorithmName))
         return EFX::Heart;
+    else if (str == QString(KXMLQLCEFXPanSweepAlgorithmName))
+        return EFX::PanSweep;
+    else if (str == QString(KXMLQLCEFXTiltSweepAlgorithmName))
+        return EFX::TiltSweep;
+    else if (str == QString(KXMLQLCEFXAudienceSweepAlgorithmName))
+        return EFX::AudienceSweep;
+    else if (str == QString(KXMLQLCEFXCanCanAlgorithmName))
+        return EFX::CanCan;
+    else if (str == QString(KXMLQLCEFXFlyOutAlgorithmName))
+        return EFX::FlyOut;
+    else if (str == QString(KXMLQLCEFXBallyhooAlgorithmName))
+        return EFX::Ballyhoo;
     else if (str == QString(KXMLQLCEFXCustomAlgorithmName))
         return EFX::Custom;
     else
@@ -334,7 +384,7 @@ void EFX::rotateAndScale(float *x, float *y) const
 
     if (isRunning())
     {
-        uint fadeIn = overrideFadeInSpeed() == defaultSpeed() ? fadeInSpeed() : overrideFadeInSpeed();
+        uint fadeIn = speedToMs(overrideFadeInSpeed() == defaultSpeed() ? fadeInSpeed() : overrideFadeInSpeed());
         if (fadeIn > 0 && elapsed() <= fadeIn)
         {
             fadeScale = SCALE(float(elapsed()),
@@ -345,6 +395,15 @@ void EFX::rotateAndScale(float *x, float *y) const
 
     *x = (getAttributeValue(XOffset)) + xx * m_cosR * (w * fadeScale) + yy * m_sinR * (h * fadeScale);
     *y = (getAttributeValue(YOffset)) + -xx * m_sinR * (w * fadeScale) + yy * m_cosR * (h * fadeScale);
+}
+
+QPointF EFX::customPointToDmx(const QPointF &point) const
+{
+    float x = point.x();
+    float y = point.y();
+    rotateAndScale(&x, &y);
+    toFixture(&x, &y);
+    return QPointF(x, y);
 }
 
 float EFX::calculateDirection(Function::Direction direction, float iterator) const
@@ -556,6 +615,40 @@ void EFX::calculatePoint(float iterator, float *x, float *y) const
                - cos(4 * iterator) + 2.5) / 14.5;
         break;
 
+    case PanSweep:
+        *x = -cos(iterator);
+        *y = 0;
+        break;
+
+    case TiltSweep:
+        *x = 0;
+        *y = cos(iterator);
+        break;
+
+    case AudienceSweep:
+        // up and down 3 times while going from left to right and back
+        *x = -cos(iterator);
+        *y = sin(iterator * 3);
+        break;
+
+    case CanCan:
+        // jumps from one side to the other, with a kick on each side
+        *x = tanh(6 * sin(iterator));
+        *y = cos(iterator * 2);
+        break;
+
+    case FlyOut:
+        // rises slowly, then falls quickly
+        *x = 0;
+        *y = iterator < M_PI * 1.6 ? 1 - iterator / (M_PI * 0.8) : (iterator - M_PI * 1.6) / (M_PI * 0.2) - 1;
+        break;
+
+    case Ballyhoo:
+        // a circle with a tilt twice as fast
+        *x = sin(iterator);
+        *y = sin(iterator * 2);
+        break;
+
     case Lissajous:
         {
             if (m_xFrequency > 0)
@@ -665,6 +758,38 @@ float EFX::convertOffset(int offset) const
 /*****************************************************************************
  * Is Relative
  *****************************************************************************/
+
+void EFX::setInverted(bool pan, bool tilt)
+{
+    if (pan == m_panInverted && tilt == m_tiltInverted)
+        return;
+
+    m_panInverted = pan;
+    m_tiltInverted = tilt;
+    emit changed(this->id());
+}
+
+bool EFX::isPanInverted() const
+{
+    return m_panInverted;
+}
+
+bool EFX::isTiltInverted() const
+{
+    return m_tiltInverted;
+}
+
+void EFX::toFixture(float *x, float *y) const
+{
+    if (m_panInverted)
+        *x = 2 * getAttributeValue(XOffset) - *x;
+    if (m_tiltInverted)
+        *y = 2 * getAttributeValue(YOffset) - *y;
+
+    /* A zone near the end of the travel must stop there, not start again at the other end */
+    *x = qBound(0.0f, *x, 255.0f);
+    *y = qBound(0.0f, *y, 255.0f);
+}
 
 void EFX::setIsRelative(bool isRelative)
 {
@@ -1012,6 +1137,15 @@ bool EFX::saveXML(QXmlStreamWriter *doc) const
     /* IsRelative */
     doc->writeTextElement(KXMLQLCEFXIsRelative, QString::number(isRelative() ? 1 : 0));
 
+    /* Direction of the fixtures */
+    if (m_panInverted || m_tiltInverted)
+    {
+        doc->writeStartElement(KXMLQLCEFXInverted);
+        doc->writeAttribute("Pan", QString::number(m_panInverted));
+        doc->writeAttribute("Tilt", QString::number(m_tiltInverted));
+        doc->writeEndElement();
+    }
+
     /********************************************
      * X-Axis
      ********************************************/
@@ -1148,6 +1282,12 @@ bool EFX::loadXML(QXmlStreamReader &root)
         {
             /* StartOffset */
             setStartOffset(root.readElementText().toInt());
+        }
+        else if (root.name() == KXMLQLCEFXInverted)
+        {
+            /* Direction of the fixtures */
+            setInverted(root.attributes().value("Pan").toInt() != 0, root.attributes().value("Tilt").toInt() != 0);
+            root.skipCurrentElement();
         }
         else if (root.name() == KXMLQLCEFXIsRelative)
         {

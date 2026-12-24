@@ -5,6 +5,8 @@
   Copyright (C) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -22,6 +24,7 @@
 #define MASTERTIMER_H
 
 #include <QElapsedTimer>
+#include <QAtomicInt>
 #include <QHash>
 #include <QObject>
 #include <QMutex>
@@ -225,6 +228,10 @@ public:
      *  This is quite safe cause even 300bpm should happen every 200ms. */
     void requestBeat();
 
+    /** Align the beats of the "Internal" source to the music, without changing the BPM.
+     *  $msSinceBeat is the time elapsed since the last beat heard */
+    void syncBeat(int msSinceBeat);
+
 signals:
     void bpmNumberChanged(int bpm);
     void beat();
@@ -242,6 +249,8 @@ private:
     QElapsedTimer m_beatTimer;
     /** Time offset in milliseconds when the last beat occurred */
     int m_lastBeatOffset;
+    /** Value of syncBeat() to process at the next tick, or -1 */
+    QAtomicInt m_beatSync;
 };
 
 /** @} */

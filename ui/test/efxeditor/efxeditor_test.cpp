@@ -18,13 +18,20 @@
 #include <QtTest>
 #include <QDialogButtonBox>
 #include <QPushButton>
+#include <QListWidget>
 
 #define private public
 #include "efxeditor.h"
+#include "efxzonedialog.h"
 #undef private
 
 #include "efxeditor_test.h"
 #include "efxpatterndialog.h"
+#include "genericdmxsource.h"
+#include "qlcfixturemode.h"
+#include "qlcfixturedef.h"
+#include "qlcchannel.h"
+#include "fixture.h"
 #include "speeddialwidget.h"
 #include "efx.h"
 #include "doc.h"
@@ -154,6 +161,120 @@ void EFXEditor_Test::drawPattern()
     QCOMPARE(dialog.points().size(), 3);
     QTest::keyClick(area, Qt::Key_Delete);
     QCOMPARE(dialog.points().size(), 3); // nothing selected anymore
+}
+
+void EFXEditor_Test::positions()
+{
+    QCOMPARE(EFXPatternDialog::positionName(QPointF(-1, -1)), QString("Up left"));
+    QCOMPARE(EFXPatternDialog::positionName(QPointF(0.2, 0.9)), QString("Down"));
+
+    EFXPatternDialog dialog((QPolygonF()));
+    auto press = [&dialog](const QString &text)
+    {
+        foreach (QPushButton *button, dialog.findChildren<QPushButton *>())
+            if (button->text() == text)
+                button->click();
+    };
+    press("Left");
+    press("Left"); // already there
+    press("Up right");
+    QCOMPARE(dialog.points(), QPolygonF({ QPointF(-1, 0), QPointF(1, -1) }));
+    QListWidget *steps = dialog.findChild<QListWidget *>();
+    QCOMPARE(steps->count(), 2);
+    QCOMPARE(steps->item(1)->text(), QString("2. Up right"));
+
+    /* The list selects the point in the drawing */
+    steps->setCurrentRow(0);
+    QCOMPARE(dialog.findChild<EFXPatternArea *>()->selected(), 0);
+}
+
+void EFXEditor_Test::liveFixtures()
+{
+    QLCFixtureDef *def = new QLCFixtureDef();
+    def->setManufacturer("Test");
+    def->setModel("Head");
+    def->setType(QLCFixtureDef::MovingHead);
+    QLCFixtureMode *mode = new QLCFixtureMode(def);
+    const QLCChannel::Preset presets[] = { QLCChannel::PositionPan, QLCChannel::PositionTilt, QLCChannel::IntensityMasterDimmer };
+    for (int i = 0; i < 3; i++)
+    {
+        QLCChannel *channel = new QLCChannel();
+        channel->setName(QString::number(i));
+        channel->setPreset(presets[i]);
+        def->addChannel(channel);
+        mode->insertChannel(channel, i);
+    }
+    QLCFixtureHead head;
+    for (int i = 0; i < 3; i++)
+        head.addChannel(i);
+    mode->insertHead(-1, head);
+    mode->cacheHeads();
+    def->addMode(mode);
+    Fixture *fxi = new Fixture(m_doc);
+    fxi->setFixtureDefinition(def, mode);
+    m_doc->addFixture(fxi);
+    EFXFixture *ef = new EFXFixture(m_efx);
+    ef->setHead(GroupHead(fxi->id(), 0));
+    m_efx->addFixture(ef);
+    m_efx->setWidth(100);
+
+    GenericDMXSource source(m_doc);
+    auto show = [&](const QPointF &point)
+    {
+        EFXZoneDialog::showPoint(m_efx, m_doc, &source, point);
+        QMap<quint32, int> values;
+        foreach (const SceneValue &value, source.channels())
+            values[value.channel] = value.value;
+        return values;
+    };
+    /* Right: 127 + 100. Center of the tilt, and light */
+    QCOMPARE(show(QPointF(1, 0)).value(0), 227);
+    QCOMPARE(show(QPointF(1, 0)).value(1), 127);
+    QCOMPARE(show(QPointF(1, 0)).value(2), 255);
+
+    /* Values set right after a release are kept */
+    source.setOutputEnabled(true);
+    source.unsetAll();
+    show(QPointF(1, 0));
+    source.writeDMX(m_doc->masterTimer(), m_doc->inputOutputMap()->universes());
+    QCOMPARE(source.channels().size(), 3);
+
+    /* Fixtures hung the other way: only the output changes */
+    m_efx->setInverted(true, false);
+    QCOMPARE(show(QPointF(1, 0)).value(0), 27);
+    m_efx->setXOffset(20);
+    QCOMPARE(show(QPointF(1, 0)).value(0), 0);
+    m_efx->setInverted(false, false);
+    m_efx->setXOffset(127);
+
+    /* 190 degrees out of the usual 540, and a tilt on the side of the audience */
+    {
+        EFXZoneDialog zone(m_efx, m_doc);
+        zone.slotFacingAudience();
+        QCOMPARE(m_efx->width(), 45);
+        QCOMPARE(m_efx->height(), 43);
+        QCOMPARE(m_efx->yOffset(), 127 + 43);
+        zone.slotTurnAround();
+        QCOMPARE(m_efx->yOffset(), 127 - 43);
+        QVERIFY(m_efx->isTiltInverted());
+        zone.reject();
+        QCOMPARE(m_efx->width(), 100);
+        QCOMPARE(m_efx->yOffset(), 127);
+        QVERIFY(m_efx->isTiltInverted() == false);
+    }
+
+    /* One out of two does the opposite */
+    EFXFixture *second = new EFXFixture(m_efx);
+    second->setHead(GroupHead(fxi->id(), 1));
+    m_efx->addFixture(second);
+    EFXEditor editor(NULL, m_efx, m_doc);
+    editor.m_isRelativeCheckbox->setChecked(true);
+    editor.slotShowMovementSelected(3);
+    QVERIFY(m_efx->isRelative() == false);
+    QCOMPARE(m_efx->algorithm(), EFX::PanSweep);
+    QCOMPARE(m_efx->fixtures().at(0)->startOffset(), 0);
+    QCOMPARE(m_efx->fixtures().at(1)->startOffset(), 180);
+    delete def;
 }
 
 QTEST_MAIN(EFXEditor_Test)

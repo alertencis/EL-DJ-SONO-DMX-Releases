@@ -296,7 +296,13 @@ void Doc::destroyAudioCapture()
     if (m_inputCapture.isNull() == false)
     {
         qDebug() << "Destroying audio capture";
+        /* The tempo of the music uses it: give it the new one */
+        const bool beats = m_ioMap != NULL && m_ioMap->beatGeneratorType() == InputOutputMap::Audio;
+        if (beats)
+            m_ioMap->setBeatGeneratorType(InputOutputMap::Internal);
         m_inputCapture.clear();
+        if (beats)
+            m_ioMap->setBeatGeneratorType(InputOutputMap::Audio);
     }
 }
 

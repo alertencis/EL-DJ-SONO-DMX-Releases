@@ -4,6 +4,8 @@
 
   Copyright (c) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -611,6 +613,13 @@ void ChaserEditor::slotItemChanged(QTreeWidgetItem *item, int column)
 
     ChaserStep step = m_chaser->steps().at(idx);
 
+    /* Beats are changed in the tempo window */
+    if (m_chaser->tempoType() == Function::Beats && column != COL_NOTES)
+    {
+        updateItem(item, step);
+        return;
+    }
+
     uint fadeIn = m_chaser->fadeInMode() == Chaser::Common ? m_chaser->fadeInSpeed() : step.fadeIn;
     uint fadeOut = m_chaser->fadeOutMode() == Chaser::Common ? m_chaser->fadeOutSpeed() : step.fadeOut;
     uint duration = m_chaser->durationMode() == Chaser::Common ? m_chaser->duration() : step.duration;
@@ -1089,6 +1098,8 @@ void ChaserEditor::updateSpeedDials()
         m_speedDials->setDurationTitle(hold);
         break;
     }
+
+    m_speedDials->setEnabled(m_chaser->tempoType() == Function::Time);
 }
 
 /****************************************************************************
@@ -1232,14 +1243,20 @@ void ChaserEditor::updateItem(QTreeWidgetItem* item, ChaserStep& step)
         item->setText(COL_NOTES, step.note);
     step.fid = function->id();
 
+    auto time = [this](uint speed)
+    {
+        return m_chaser->tempoType() == Function::Beats && speed != Function::infiniteSpeed()
+               ? tr("%1 beats").arg(speed / 1000.0) : Function::speedToString(speed);
+    };
+
     switch (m_chaser->fadeInMode())
     {
         case Chaser::Common:
             step.fadeIn = m_chaser->fadeInSpeed();
-            item->setText(COL_FADEIN, Function::speedToString(step.fadeIn));
+            item->setText(COL_FADEIN, time(step.fadeIn));
         break;
         case Chaser::PerStep:
-            item->setText(COL_FADEIN, Function::speedToString(step.fadeIn));
+            item->setText(COL_FADEIN, time(step.fadeIn));
         break;
         default:
             item->setText(COL_FADEIN, QString());
@@ -1250,10 +1267,10 @@ void ChaserEditor::updateItem(QTreeWidgetItem* item, ChaserStep& step)
     {
         case Chaser::Common:
             step.fadeOut = m_chaser->fadeOutSpeed();
-            item->setText(COL_FADEOUT, Function::speedToString(step.fadeOut));
+            item->setText(COL_FADEOUT, time(step.fadeOut));
         break;
         case Chaser::PerStep:
-            item->setText(COL_FADEOUT, Function::speedToString(step.fadeOut));
+            item->setText(COL_FADEOUT, time(step.fadeOut));
         break;
         default:
             item->setText(COL_FADEOUT, QString());
@@ -1266,12 +1283,12 @@ void ChaserEditor::updateItem(QTreeWidgetItem* item, ChaserStep& step)
         case Chaser::Common:
             step.duration = m_chaser->duration();
             step.hold = Function::speedSubtract(step.duration, step.fadeIn);
-            item->setText(COL_HOLD, Function::speedToString(step.hold));
-            item->setText(COL_DURATION, Function::speedToString(step.duration));
+            item->setText(COL_HOLD, time(step.hold));
+            item->setText(COL_DURATION, time(step.duration));
         break;
         case Chaser::PerStep:
-            item->setText(COL_HOLD, Function::speedToString(step.hold));
-            item->setText(COL_DURATION, Function::speedToString(step.duration));
+            item->setText(COL_HOLD, time(step.hold));
+            item->setText(COL_DURATION, time(step.duration));
         break;
     }
 

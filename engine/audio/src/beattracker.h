@@ -67,11 +67,17 @@ public:
     // Returns 0.0 if not enough data yet.
     double getCurrentBpm() const;
 
+    // Steady tempo of the last seconds, more reliable than the single onsets.
+    // Computed twice per second. Returns false if there is nothing new to say,
+    // or no regular rhythm.
+    // msSinceBeat = time elapsed since the last beat of this tempo, or -1 if unclear
+    bool tempo(double &bpm, int &msSinceBeat);
+
 private:
     // Internal helpers
     void allocateFft();
     void initWindow();
-    double computeSpectralFlux();
+    double computeSpectralFlux(double &linearFlux);
     double computeAdaptiveThreshold() const;
 
 private:
@@ -101,6 +107,11 @@ private:
     // Smoothed flux
     double m_fluxSmoothed;
     double m_fluxSmoothingAlpha; // 0=no smoothing, ->1 more smoothing
+
+    // Flux of the last seconds, to find the tempo
+    std::vector<double> m_tempoFlux;
+    int m_framesSinceTempo;
+    double m_tempoBpm;
 
     // Refractory period
     double m_minBeatIntervalSec; // seconds

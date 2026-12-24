@@ -4,6 +4,8 @@
 
   Copyright (C) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -365,6 +367,35 @@ void MasterTimer_Test::restart()
     QVERIFY(mt->runningFunctions() == 3);
 
     mt->stopAllFunctions();
+}
+
+void MasterTimer_Test::syncBeat()
+{
+    MasterTimer *mt = m_doc->masterTimer();
+    mt->setBeatSourceType(MasterTimer::Internal);
+    mt->requestBpmNumber(100); // 600 ms
+
+    /* The tick is called by hand: no thread, no hazard */
+    mt->m_beatTimer.start();
+    mt->m_lastBeatOffset = 0;
+
+    mt->syncBeat(200);
+    mt->timerTick();
+    QVERIFY(qAbs(mt->m_lastBeatOffset - 200) < 30);
+    QVERIFY(qAbs(mt->timeToNextBeat() - 400) < 30);
+
+    /* a small difference is corrected by half */
+    mt->syncBeat(240);
+    mt->timerTick();
+    QVERIFY(qAbs(mt->m_lastBeatOffset - 220) < 30);
+
+    /* shortest way: a beat heard at 550 means that ours was 230 ms late, not 370 early */
+    mt->m_beatTimer.start();
+    mt->m_lastBeatOffset = 180;
+    mt->syncBeat(550);
+    mt->timerTick();
+    QVERIFY(qAbs(mt->m_lastBeatOffset + 50) < 30);
+    QCOMPARE(mt->bpmNumber(), 100);
 }
 
 QTEST_MAIN(MasterTimer_Test)

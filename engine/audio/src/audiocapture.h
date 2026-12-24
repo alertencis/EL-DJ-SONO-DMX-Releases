@@ -148,6 +148,8 @@ signals:
     void dataProcessed(double *spectrumBands, int size, double maxMagnitude, quint32 power);
     void volumeChanged(int volume);
     void beatDetected();
+    /** Steady tempo of the music. $msSinceBeat is -1 if unknown */
+    void tempoDetected(double bpm, int msSinceBeat);
 
 protected:
     QMutex m_mutex;
@@ -171,6 +173,9 @@ protected:
 
     /** Reference to the beat tracking processor */
     BeatTracker *m_beatTracker;
+
+    /** Band listened to find the beat */
+    void setBeatFormat();
 };
 
 /** @} */
