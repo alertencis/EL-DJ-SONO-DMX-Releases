@@ -374,15 +374,16 @@ QHttpConnection *QHttpConnection::enableWebSocket()
     disconnect(m_socket, SIGNAL(readyRead()), this, SLOT(parseRequest()));
 
     m_websocketServer = new QWebSocketServer("QLC+WSServer", QWebSocketServer::NonSecureMode, this);
+    /* Before handleConnection(), which can emit the signal at once */
+    connect(m_websocketServer, SIGNAL(newConnection()),
+            this, SLOT(slotWebSocketNewConnection()));
+
     m_socket->disconnect();
     //m_socket->setParent(m_websocketServer);
     m_socket->rollbackTransaction();
     m_websocketServer->handleConnection(m_socket);
     m_socket = nullptr;
     //emit m_socket->readyRead();
-
-    connect(m_websocketServer, SIGNAL(newConnection()),
-            this, SLOT(slotWebSocketNewConnection()));
 
     return this;
 }

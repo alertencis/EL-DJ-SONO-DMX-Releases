@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -21,6 +23,7 @@
 #include <QDir>
 #include <QFile>
 #include <QHostAddress>
+#include <QRandomGenerator>
 #include <QProcess>
 #include <QSettings>
 
@@ -57,6 +60,7 @@ WebAccessBase::WebAccessBase(Doc *doc, VirtualConsole *vcInstance, SimpleDesk *s
 #endif
     , m_httpServer(nullptr)
     , m_pendingProjectLoaded(false)
+    , m_wrongCodes(0)
 {
     Q_ASSERT(m_doc != nullptr);
     Q_ASSERT(m_vc != nullptr);
@@ -103,6 +107,18 @@ void WebAccessBase::closeServer()
 {
     if (m_httpServer != nullptr)
         m_httpServer->close();
+}
+
+bool WebAccessBase::isListening() const
+{
+    return m_httpServer->isListening();
+}
+
+void WebAccessBase::setAccessCode(const QString &code)
+{
+    m_accessCode = code;
+    m_accessToken = QString("%1%2").arg(QRandomGenerator::system()->generate64(), 16, 16, QChar('0'))
+                                   .arg(QRandomGenerator::system()->generate64(), 16, 16, QChar('0'));
 }
 
 bool WebAccessBase::sendFile(QHttpResponse *response, QString filename, QString contentType) const
@@ -170,8 +186,65 @@ bool WebAccessBase::serveWebFile(QHttpResponse *resp, const QString &reqUrl, con
     return sendFile(resp, webFilePath(reqUrl.mid(1)), contentType);
 }
 
+bool WebAccessBase::checkAccessCode(const QHttpRequest *req, QHttpResponse *resp) const
+{
+    const QString cookie = "dmxaccess=" + m_accessToken;
+    foreach (const QString &part, req->header("cookie").split(';'))
+    {
+        if (part.trimmed() == cookie)
+            return true;
+    }
+
+    QString message;
+    if (req->methodString() == "HTTP_POST" && req->url().path() == "/login")
+    {
+        /* 10 wrong codes in a row: wait one minute, so that the code can't be guessed */
+        if (m_wrongCodes >= 10 && m_lastWrongCode.elapsed() < 60000)
+        {
+            message = tr("Too many wrong codes. Wait one minute.");
+        }
+        else if (QString(req->body()).remove("code=").remove('+').trimmed() == m_accessCode)
+        {
+            m_wrongCodes = 0;
+            resp->setHeader("Set-Cookie", cookie + "; Path=/; HttpOnly; SameSite=Lax");
+            resp->setHeader("Location", "/");
+            resp->setHeader("Content-Length", "0");
+            resp->writeHead(303);
+            resp->end();
+            return false;
+        }
+        else
+        {
+            m_wrongCodes = m_wrongCodes >= 10 ? 1 : m_wrongCodes + 1;
+            m_lastWrongCode.start();
+            message = tr("Wrong code.");
+        }
+    }
+
+    QByteArray page = QString(
+        "<!DOCTYPE html><html><head><meta charset=\"utf-8\">"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>%1</title><style>"
+        "body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
+        "background:#181a1b;color:#fff;font:18px sans-serif;text-align:center}"
+        "input,button{box-sizing:border-box;width:240px;height:54px;margin-top:14px;border-radius:8px;"
+        "border:1px solid #64748b;font-size:24px;text-align:center}button{background:#ffd42a;color:#000}"
+        "</style></head><body><form method=\"post\" action=\"/login\"><h1>%1</h1>"
+        "<label for=\"code\">%2</label><br><input id=\"code\" name=\"code\" inputmode=\"numeric\" "
+        "autocomplete=\"off\" autofocus required><br><button>%3</button><p role=\"alert\">%4</p></form></body></html>")
+        .arg(QString(APPNAME), tr("Code shown on the computer"), tr("Enter"), message).toUtf8();
+
+    resp->setHeader("Content-Type", "text/html");
+    resp->setHeader("Content-Length", QString::number(page.size()));
+    resp->writeHead(401);
+    resp->end(page);
+    return false;
+}
+
 bool WebAccessBase::authenticateRequest(const QHttpRequest *req, QHttpResponse *resp, WebAccessUser &user) const
 {
+    if (!m_accessCode.isEmpty())
+        return checkAccessCode(req, resp);
+
     if (!m_auth)
         return true;
 
@@ -368,7 +441,8 @@ WebAccessBase::CommonRequestResult WebAccessBase::handleCommonHTTPRequest(const 
     }
     else if (reqUrl.endsWith(".svg"))
     {
-        if (sendFile(resp, reqUrl, "image/svg+xml"))
+        /* The icons of the buttons are in the resources */
+        if (sendFile(resp, reqUrl.startsWith("/vcicons/") ? ":" + reqUrl : reqUrl, "image/svg+xml"))
             return CommonRequestResult::Handled;
     }
     else if (reqUrl.endsWith(".ico"))

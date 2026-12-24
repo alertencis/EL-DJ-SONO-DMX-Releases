@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -54,7 +56,10 @@ WebAccess::WebAccess(Doc *doc, VirtualConsole *vcInstance, SimpleDesk *sdInstanc
     WebAccessBase(doc, vcInstance, sdInstance, portNumber, enableAuth, passwdFile, parent)
 {
     connect(m_vc, SIGNAL(loaded()),
-            this, SLOT(slotVCLoaded()));
+            this, SLOT(slotVCLoaded()), Qt::UniqueConnection);
+    /* The buttons do nothing in design mode: the page tells it */
+    connect(m_doc, SIGNAL(modeChanged(Doc::Mode)),
+            this, SLOT(slotModeChanged(Doc::Mode)));
 }
 
 WebAccess::~WebAccess()
@@ -746,7 +751,7 @@ QString WebAccess::getFrameHTML(const VCFrame *frame)
                    "<img src=\"check.png\" title=\"" + tr("Enable/Disable frame") + "\" width=\"27\"></a>\n";
 
             m_JScode += "frameDisableState[" + QString::number(frame->id()) + "] = " + QString::number(frame->isDisabled() ? 1 : 0) + ";\n";
-            connect(frame, SIGNAL(disableStateChanged(bool)), this, SLOT(slotFrameDisableStateChanged(bool)));
+            connect(frame, SIGNAL(disableStateChanged(bool)), this, SLOT(slotFrameDisableStateChanged(bool)), Qt::UniqueConnection);
         }
 
         m_JScode += "framesWidth[" + QString::number(frame->id()) + "] = " + QString::number(origSize.width()) + ";\n";
@@ -772,7 +777,7 @@ QString WebAccess::getFrameHTML(const VCFrame *frame)
             m_JScode += "framesCurrentPage[" + QString::number(frame->id()) + "] = " + QString::number(frame->currentPage()) + ";\n";
             m_JScode += "framesTotalPages[" + QString::number(frame->id()) + "] = " + QString::number(frame->totalPagesNumber()) + ";\n";
 
-            connect(frame, SIGNAL(pageChanged(int)), this, SLOT(slotFramePageChanged(int)));
+            connect(frame, SIGNAL(pageChanged(int)), this, SLOT(slotFramePageChanged(int)), Qt::UniqueConnection);
         }
         m_JScode += "\n";
         str += "</div>\n";
@@ -855,7 +860,7 @@ QString WebAccess::getSoloFrameHTML(const VCSoloFrame *frame)
                    "<img src=\"check.png\" title=\"" + tr("Enable/Disable Solo frame") + "\" width=\"27\"></a>\n";
 
             m_JScode += "frameDisableState[" + QString::number(frame->id()) + "] = " + QString::number(frame->isDisabled() ? 1 : 0) + ";\n";
-            connect(frame, SIGNAL(disableStateChanged(bool)), this, SLOT(slotFrameDisableStateChanged(bool)));
+            connect(frame, SIGNAL(disableStateChanged(bool)), this, SLOT(slotFrameDisableStateChanged(bool)), Qt::UniqueConnection);
         }
 
         m_JScode += "framesWidth[" + QString::number(frame->id()) + "] = " + QString::number(origSize.width()) + ";\n";
@@ -881,7 +886,7 @@ QString WebAccess::getSoloFrameHTML(const VCSoloFrame *frame)
 
             m_JScode += "framesCurrentPage[" + QString::number(frame->id()) + "] = " + QString::number(frame->currentPage()) + ";\n";
             m_JScode += "framesTotalPages[" + QString::number(frame->id()) + "] = " + QString::number(frame->totalPagesNumber()) + ";\n";
-            connect(frame, SIGNAL(pageChanged(int)), this, SLOT(slotFramePageChanged(int)));
+            connect(frame, SIGNAL(pageChanged(int)), this, SLOT(slotFramePageChanged(int)), Qt::UniqueConnection);
         }
         m_JScode += "\n";
         str += "</div>\n";
@@ -929,6 +934,11 @@ QString WebAccess::getButtonHTML(const VCButton *btn) const
     else if (btn->state() == VCButton::Monitoring)
         onCSS = " border: 3px solid #FFAA00;";
 
+    QString icon;
+    if (btn->hasLibraryIcon())
+        icon = QString("<img src=\"%1\" alt=\"%2\" title=\"%2\">")
+                .arg(btn->iconPath().mid(1), btn->caption().toHtmlEscaped());
+
     QString str = "<div class=\"vcbutton-wrapper\" style=\""
             "left: " + QString::number(btn->x()) + "px; "
             "top: " + QString::number(btn->y()) + "px;\">\n";
@@ -944,12 +954,13 @@ QString WebAccess::getButtonHTML(const VCButton *btn) const
             "color: " + btn->foregroundColor().name() + "; " +
             getWidgetBackgroundImage(btn) +
             "background-color: " + btn->backgroundColor().name() + "; " + onCSS + "\">" +
-            btn->caption().toHtmlEscaped() + "</a>\n</div>\n";
+            icon + (icon.isEmpty() || !btn->iconOnly() ? "<span>" + btn->caption().toHtmlEscaped() + "</span>" : QString()) +
+            "</a>\n</div>\n";
 
     connect(btn, SIGNAL(stateChanged(int)),
-            this, SLOT(slotButtonStateChanged(int)));
+            this, SLOT(slotButtonStateChanged(int)), Qt::UniqueConnection);
     connect(btn, SIGNAL(disableStateChanged(bool)),
-            this, SLOT(slotButtonDisableStateChanged(bool)));
+            this, SLOT(slotButtonDisableStateChanged(bool)), Qt::UniqueConnection);
 
     return str;
 }
@@ -1045,9 +1056,9 @@ QString WebAccess::getSliderHTML(const VCSlider *slider)
     str += "</div>\n";
 
     connect(slider, SIGNAL(valueChanged(QString)),
-            this, SLOT(slotSliderValueChanged(QString)));
+            this, SLOT(slotSliderValueChanged(QString)), Qt::UniqueConnection);
     connect(slider, SIGNAL(disableStateChanged(bool)),
-            this, SLOT(slotSliderDisableStateChanged(bool)));
+            this, SLOT(slotSliderDisableStateChanged(bool)), Qt::UniqueConnection);
 
     return str;
 }
@@ -1079,7 +1090,7 @@ QString WebAccess::getLabelHTML(const VCLabel *label) const
             label->caption().toHtmlEscaped() + "</div>\n</div>\n";
 
     connect(label, SIGNAL(disableStateChanged(bool)),
-            this, SLOT(slotLabelDisableStateChanged(bool)));
+            this, SLOT(slotLabelDisableStateChanged(bool)), Qt::UniqueConnection);
 
     return str;
 }
@@ -1118,7 +1129,7 @@ QString WebAccess::getAudioTriggersHTML(const VCAudioTriggers *triggers) const
     str += "</div></div>\n";
 
     connect(triggers, SIGNAL(captureEnabled(bool)),
-            this, SLOT(slotAudioTriggersToggled(bool)));
+            this, SLOT(slotAudioTriggersToggled(bool)), Qt::UniqueConnection);
 
     return str;
 }
@@ -1497,25 +1508,25 @@ QString WebAccess::getCueListHTML(const VCCueList *cue)
     m_JScode += "isDisableCue[" + QString::number(cue->id()) + "] = " + QString::number(cue->isDisabled()) + ";\n";
 
     connect(cue, SIGNAL(stepChanged(int)),
-            this, SLOT(slotCueIndexChanged(int)));
+            this, SLOT(slotCueIndexChanged(int)), Qt::UniqueConnection);
     connect(cue, SIGNAL(stepNoteChanged(int, QString)),
-            this, SLOT(slotCueStepNoteChanged(int, QString)));
+            this, SLOT(slotCueStepNoteChanged(int, QString)), Qt::UniqueConnection);
     connect(cue, SIGNAL(progressStateChanged()),
-            this, SLOT(slotCueProgressStateChanged()));
+            this, SLOT(slotCueProgressStateChanged()), Qt::UniqueConnection);
     connect(cue, SIGNAL(sideFaderButtonChecked()),
-            this, SLOT(slotSideFaderButtonChecked(bool)));
+            this, SLOT(slotSideFaderButtonChecked(bool)), Qt::UniqueConnection);
     connect(cue, SIGNAL(sideFaderButtonToggled()),
-            this, SLOT(slotCueShowSideFaderPanel()));
+            this, SLOT(slotCueShowSideFaderPanel()), Qt::UniqueConnection);
     connect(cue, SIGNAL(sideFaderValueChanged()),
-            this, SLOT(slotCueSideFaderValueChanged()));
+            this, SLOT(slotCueSideFaderValueChanged()), Qt::UniqueConnection);
     connect(cue, SIGNAL(playbackButtonClicked()),
-            this, SLOT(slotCuePlaybackStateChanged()));
+            this, SLOT(slotCuePlaybackStateChanged()), Qt::UniqueConnection);
     connect(cue, SIGNAL(stopButtonClicked()),
-            this, SLOT(slotCuePlaybackStateChanged()));
+            this, SLOT(slotCuePlaybackStateChanged()), Qt::UniqueConnection);
     connect(cue, SIGNAL(playbackStatusChanged()),
-            this, SLOT(slotCuePlaybackStateChanged()));
+            this, SLOT(slotCuePlaybackStateChanged()), Qt::UniqueConnection);
     connect(cue, SIGNAL(disableStateChanged(bool)),
-            this, SLOT(slotCueDisableStateChanged(bool)));
+            this, SLOT(slotCueDisableStateChanged(bool)), Qt::UniqueConnection);
 
     return str;
 }
@@ -1555,7 +1566,7 @@ QString WebAccess::getClockHTML(const VCClock *clock) const
         str += "oncontextmenu=\"javascript:controlWatch(";
         str += QString::number(clock->id()) + ", 'R'); return false;\"";
         connect(clock, SIGNAL(timeChanged(quint32)),
-                this, SLOT(slotClockTimeChanged(quint32)));
+                this, SLOT(slotClockTimeChanged(quint32)), Qt::UniqueConnection);
     }
     else
     {
@@ -1589,7 +1600,7 @@ QString WebAccess::getClockHTML(const VCClock *clock) const
     str += "</a></div>\n";
 
     connect(clock, SIGNAL(disableStateChanged(bool)),
-            this, SLOT(slotClockDisableStateChanged(bool)));
+            this, SLOT(slotClockDisableStateChanged(bool)), Qt::UniqueConnection);
 
     return str;
 }
@@ -1772,7 +1783,7 @@ QString WebAccess::getMatrixHTML(const VCMatrix *matrix)
                 m_JScode += "m_initVal[" + slID + "] = "+QString::number(knob->value())+"; \n";
                 m_JScode += "m_isDragging[" + slID + "] = false;\n";
                 connect(matrix, SIGNAL(matrixControlKnobValueChanged(int, int)),
-                        this, SLOT(slotMatrixControlKnobValueChanged(int, int)));
+                        this, SLOT(slotMatrixControlKnobValueChanged(int, int)), Qt::UniqueConnection);
 
             }
         }
@@ -1784,11 +1795,11 @@ QString WebAccess::getMatrixHTML(const VCMatrix *matrix)
     str += "</div>\n";
 
     connect(matrix, SIGNAL(sliderValueChanged(int)),
-            this, SLOT(slotMatrixSliderValueChanged(int)));
+            this, SLOT(slotMatrixSliderValueChanged(int)), Qt::UniqueConnection);
     connect(matrix, SIGNAL(mtxColorChanged(int)),
-            this, SLOT(slotMatrixColorChanged(int)));
+            this, SLOT(slotMatrixColorChanged(int)), Qt::UniqueConnection);
     connect(matrix, SIGNAL(animationValueChanged(QString)),
-            this, SLOT(slotMatrixAnimationValueChanged(QString)));
+            this, SLOT(slotMatrixAnimationValueChanged(QString)), Qt::UniqueConnection);
 
     return str;
 }
@@ -1948,7 +1959,7 @@ QString WebAccess::getGrandMasterSliderHTML() const
     str += "</div>\n";
 
     connect(m_doc->inputOutputMap(), SIGNAL(grandMasterValueChanged(uchar)),
-            this, SLOT(slotGrandMasterValueChanged(uchar)));
+            this, SLOT(slotGrandMasterValueChanged(uchar)), Qt::UniqueConnection);
 
     return str;
 }
@@ -1971,6 +1982,8 @@ QString WebAccess::getVCHTML()
             "</form>\n"
 
             "<div class=\"controlBar\">\n"
+            "<a class=\"button button-warning\" id=\"operateButton\" href=\"javascript:sendCMD('opMode');\"" +
+            QString(m_doc->mode() == Doc::Operate ? " hidden" : "") + "><span>" + tr("Start the show mode") + "</span></a>\n"
             "<a class=\"button button-blue\" href=\"javascript:document.getElementById('loadTrigger').click();\">\n"
             "<span>" + tr("Load project") + "</span></a>\n"
 
@@ -1978,13 +1991,16 @@ QString WebAccess::getVCHTML()
 
             "<a class=\"button button-blue\" href=\"/config\"><span>" + tr("Configuration") + "</span></a>\n"
 
+            "<a class=\"button button-blue\" id=\"fitButton\" href=\"javascript:toggleFit();\"><span>" + tr("Fit to screen") + "</span></a>\n"
+
             "<div class=\"swInfo\">" + QString(APPNAME) + " " + QString(APPVERSION) + "</div>"
-            "</div>\n";
+            "</div>\n"
+            "<div id=\"connectionLost\" role=\"alert\" hidden>" + tr("Connection lost, trying again...") + "</div>\n";
 
     widgetsHTML += "<div id=\"vc\">\n";
     widgetsHTML += getGrandMasterSliderHTML();
     widgetsHTML += "<div id=\"vcScrollContainer\">\n";
-    widgetsHTML += "<div style=\"position: relative; "
+    widgetsHTML += "<div id=\"vcContents\" style=\"position: relative; "
             "width: " + QString::number(mfSize.width()) +
             "px; height: " + QString::number(mfSize.height()) + "px; "
             "background-color: " + mainFrame->backgroundColor().name() + ";\">\n";
@@ -2003,6 +2019,11 @@ QString WebAccess::getSimpleDeskHTML() const
 {
     QString str = HTML_HEADER;
     return str;
+}
+
+void WebAccess::slotModeChanged(Doc::Mode mode)
+{
+    sendWebSocketMessage(QString("MODE|%1").arg(mode == Doc::Operate ? 1 : 0));
 }
 
 void WebAccess::slotVCLoaded()

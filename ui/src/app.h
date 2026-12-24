@@ -152,6 +152,12 @@ public slots:
 private:
     void initActions();
     void initToolBar();
+
+public:
+    /** Add a button next to the full screen one. Does nothing in kiosk mode */
+    void addToolBarAction(QAction *action);
+
+private:
     bool handleFileError(QFile::FileError error);
     bool saveModifiedDoc(const QString & title, const QString & message);
 

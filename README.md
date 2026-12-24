@@ -40,6 +40,19 @@ Sous Windows, le logiciel s'installe dans son propre dossier, à côté d'un QLC
 - **Filtres** : une liste de couleurs prêtes à l'emploi, avec recherche.
 - **Palettes** : enregistrez vos couleurs pour les réutiliser.
 
+### Console virtuelle
+- **Bibliothèque d'icônes** : plus de 110 icônes (lecture, directions, mouvements, couleurs, lumière, spectacle). En mode conception : clic droit sur un bouton, « Icône », puis « Bibliothèque d'icônes… ». Le texte du bouton peut être masqué.
+
+### Télécommande web
+- **Un bouton dans la barre d'outils** allume et éteint la télécommande, sans ligne de commande.
+- **Depuis un téléphone ou une tablette** sur le même réseau : ouvrez l'adresse affichée et tapez le code à 6 chiffres.
+- **La console s'ajuste à l'écran** et se reconnecte seule après une coupure.
+
+À utiliser sur un réseau de confiance : la connexion n'est pas chiffrée. Si Windows demande l'autorisation du pare-feu, acceptez pour les réseaux privés seulement.
+
+### Projecteurs
+- **Fiches ajoutées** : le matériel d'EL DJ Sono est livré avec le logiciel. Vos fiches personnelles restent prioritaires.
+
 ### Moniteur 2D
 - **Quatre vues :** de dessus, de face, côté gauche et côté droit.
 - **Gobos** affichés sur les projecteurs.
@@ -69,6 +82,6 @@ Pour un essai sans publier : **Actions > Fabrication > Run workflow**, puis choi
 
 EL DJ Sono DMX est une version modifiée de [QLC+](https://www.qlcplus.org/), créé par Heikki Junnila, Massimo Callegari et leurs contributeurs. Il est distribué sous licence Apache 2.0 (voir [COPYING](COPYING)). Ce n'est pas une version officielle de QLC+. Les fichiers modifiés le signalent dans leur en-tête ou dans la liste ci-dessous, et la comparaison avec le premier commit (QLC+ 4.14.4 d'origine) montre chaque changement.
 
-Modifiés sans en-tête : traductions `ui/src/qlcplus_*.ts`, fichiers `CMakeLists.txt`, `variables.cmake` et `qlcconfig.h.*`, installateurs de `platforms/` et `debian/`, icônes `resources/icons/*qlcplus*`, scène 3D de `ui/src/monitor/view3d/`.
+Modifiés sans en-tête : traductions `ui/src/qlcplus_*.ts`, fichiers `CMakeLists.txt`, `variables.cmake` et `qlcconfig.h.*`, installateurs de `platforms/` et `debian/`, icônes `resources/icons/*qlcplus*`, scène 3D de `ui/src/monitor/view3d/`, serveur web de `webaccess/src/qhttpserver/`, styles `webaccess/res/*.css`, `FixturesMap.xml`.
 
 Les installateurs contiennent des logiciels tiers : voir [LICENCES-TIERCES.md](LICENCES-TIERCES.md). Le logo et le nom « EL DJ Sono » ne sont pas couverts par la licence Apache.

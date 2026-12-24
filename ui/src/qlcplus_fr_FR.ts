@@ -6529,6 +6529,10 @@ Durée : %3
         <source>Icon</source>
         <translation>Icône</translation>
     </message>
+    <message>
+        <source>Icon library...</source>
+        <translation>Bibliothèque d'icônes...</translation>
+    </message>
 </context>
 <context>
     <name>VCButtonProperties</name>
@@ -9037,6 +9041,560 @@ Veuillez en choisir une qui affecte un des deux.</translation>
         <location filename="virtualconsole/virtualconsole.cpp" line="1283"/>
         <source>Select background image</source>
         <translation>Choisir une image d&apos;arrière-plan</translation>
+    </message>
+</context>
+<context>
+    <name>VCIconDialog</name>
+    <message>
+        <source>Playback</source>
+        <translation>Lecture</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Lecture</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Arrêt</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Précédent</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Suivant</translation>
+    </message>
+    <message>
+        <source>Rewind</source>
+        <translation>Retour rapide</translation>
+    </message>
+    <message>
+        <source>Fast forward</source>
+        <translation>Avance rapide</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>En boucle</translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation>Aléatoire</translation>
+    </message>
+    <message>
+        <source>On / off</source>
+        <translation>Marche / arrêt</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatique</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Direction</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Gauche</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Droite</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>Haut</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Bas</translation>
+    </message>
+    <message>
+        <source>Up left</source>
+        <translation>Haut gauche</translation>
+    </message>
+    <message>
+        <source>Up right</source>
+        <translation>Haut droite</translation>
+    </message>
+    <message>
+        <source>Down left</source>
+        <translation>Bas gauche</translation>
+    </message>
+    <message>
+        <source>Down right</source>
+        <translation>Bas droite</translation>
+    </message>
+    <message>
+        <source>Left and right</source>
+        <translation>Gauche et droite</translation>
+    </message>
+    <message>
+        <source>Up and down</source>
+        <translation>Haut et bas</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Centre</translation>
+    </message>
+    <message>
+        <source>All directions</source>
+        <translation>Toutes directions</translation>
+    </message>
+    <message>
+        <source>Movement</source>
+        <translation>Mouvement</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Cercle</translation>
+    </message>
+    <message>
+        <source>Eight</source>
+        <translation>Huit</translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation>Ligne</translation>
+    </message>
+    <message>
+        <source>Diagonal</source>
+        <translation>Diagonale</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Carré</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Losange</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Triangle</translation>
+    </message>
+    <message>
+        <source>Leaf</source>
+        <translation>Feuille</translation>
+    </message>
+    <message>
+        <source>Lissajous</source>
+        <translation>Lissajous</translation>
+    </message>
+    <message>
+        <source>Wave</source>
+        <translation>Vague</translation>
+    </message>
+    <message>
+        <source>Spiral</source>
+        <translation>Spirale</translation>
+    </message>
+    <message>
+        <source>Star</source>
+        <translation>Étoile</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Pan (horizontal)</translation>
+    </message>
+    <message>
+        <source>Tilt</source>
+        <translation>Tilt (vertical)</translation>
+    </message>
+    <message>
+        <source>Fan open</source>
+        <translation>Éventail ouvert</translation>
+    </message>
+    <message>
+        <source>Fan closed</source>
+        <translation>Éventail fermé</translation>
+    </message>
+    <message>
+        <source>No movement</source>
+        <translation>Sans mouvement</translation>
+    </message>
+    <message>
+        <source>Slow</source>
+        <translation>Lent</translation>
+    </message>
+    <message>
+        <source>Fast</source>
+        <translation>Rapide</translation>
+    </message>
+    <message>
+        <source>Colours</source>
+        <translation>Couleurs</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Rouge</translation>
+    </message>
+    <message>
+        <source>Orange</source>
+        <translation>Orange</translation>
+    </message>
+    <message>
+        <source>Amber</source>
+        <translation>Ambre</translation>
+    </message>
+    <message>
+        <source>Yellow</source>
+        <translation>Jaune</translation>
+    </message>
+    <message>
+        <source>Lime</source>
+        <translation>Vert citron</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Vert</translation>
+    </message>
+    <message>
+        <source>Dark green</source>
+        <translation>Vert foncé</translation>
+    </message>
+    <message>
+        <source>Turquoise</source>
+        <translation>Turquoise</translation>
+    </message>
+    <message>
+        <source>Cyan</source>
+        <translation>Cyan</translation>
+    </message>
+    <message>
+        <source>Light blue</source>
+        <translation>Bleu ciel</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Bleu</translation>
+    </message>
+    <message>
+        <source>Dark blue</source>
+        <translation>Bleu foncé</translation>
+    </message>
+    <message>
+        <source>Violet</source>
+        <translation>Violet</translation>
+    </message>
+    <message>
+        <source>Purple</source>
+        <translation>Pourpre</translation>
+    </message>
+    <message>
+        <source>Magenta</source>
+        <translation>Magenta</translation>
+    </message>
+    <message>
+        <source>Pink</source>
+        <translation>Rose</translation>
+    </message>
+    <message>
+        <source>Lavender</source>
+        <translation>Lavande</translation>
+    </message>
+    <message>
+        <source>UV</source>
+        <translation>UV</translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation>Blanc</translation>
+    </message>
+    <message>
+        <source>Warm white</source>
+        <translation>Blanc chaud</translation>
+    </message>
+    <message>
+        <source>Cold white</source>
+        <translation>Blanc froid</translation>
+    </message>
+    <message>
+        <source>Red and blue</source>
+        <translation>Rouge et bleu</translation>
+    </message>
+    <message>
+        <source>Red and green</source>
+        <translation>Rouge et vert</translation>
+    </message>
+    <message>
+        <source>Green and blue</source>
+        <translation>Vert et bleu</translation>
+    </message>
+    <message>
+        <source>Red and white</source>
+        <translation>Rouge et blanc</translation>
+    </message>
+    <message>
+        <source>Blue and white</source>
+        <translation>Bleu et blanc</translation>
+    </message>
+    <message>
+        <source>Yellow and violet</source>
+        <translation>Jaune et violet</translation>
+    </message>
+    <message>
+        <source>Orange and blue</source>
+        <translation>Orange et bleu</translation>
+    </message>
+    <message>
+        <source>Pink and blue</source>
+        <translation>Rose et bleu</translation>
+    </message>
+    <message>
+        <source>All colours</source>
+        <translation>Toutes les couleurs</translation>
+    </message>
+    <message>
+        <source>Automatic colours</source>
+        <translation>Couleurs automatiques</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Lumière</translation>
+    </message>
+    <message>
+        <source>Light on</source>
+        <translation>Lumière allumée</translation>
+    </message>
+    <message>
+        <source>Blackout</source>
+        <translation>Noir général</translation>
+    </message>
+    <message>
+        <source>Full intensity</source>
+        <translation>Pleine puissance</translation>
+    </message>
+    <message>
+        <source>Half intensity</source>
+        <translation>Demi-puissance</translation>
+    </message>
+    <message>
+        <source>Strobe</source>
+        <translation>Stroboscope</translation>
+    </message>
+    <message>
+        <source>Beam to the left</source>
+        <translation>Faisceau à gauche</translation>
+    </message>
+    <message>
+        <source>Beam down</source>
+        <translation>Faisceau en bas</translation>
+    </message>
+    <message>
+        <source>Beam to the right</source>
+        <translation>Faisceau à droite</translation>
+    </message>
+    <message>
+        <source>Spot only</source>
+        <translation>Spot seul</translation>
+    </message>
+    <message>
+        <source>Moving head</source>
+        <translation>Lyre</translation>
+    </message>
+    <message>
+        <source>Par</source>
+        <translation>Projecteur PAR</translation>
+    </message>
+    <message>
+        <source>LED bar</source>
+        <translation>Barre LED</translation>
+    </message>
+    <message>
+        <source>Laser</source>
+        <translation>Laser</translation>
+    </message>
+    <message>
+        <source>Gobo</source>
+        <translation>Gobo</translation>
+    </message>
+    <message>
+        <source>Prism</source>
+        <translation>Prisme</translation>
+    </message>
+    <message>
+        <source>Smoke</source>
+        <translation>Fumée</translation>
+    </message>
+    <message>
+        <source>High light</source>
+        <translation>Lumière haute</translation>
+    </message>
+    <message>
+        <source>Low light</source>
+        <translation>Lumière basse</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Spectacle</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Musique</translation>
+    </message>
+    <message>
+        <source>Microphone</source>
+        <translation>Micro</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Son</translation>
+    </message>
+    <message>
+        <source>Equalizer</source>
+        <translation>Égaliseur</translation>
+    </message>
+    <message>
+        <source>Stage</source>
+        <translation>Scène</translation>
+    </message>
+    <message>
+        <source>Person on stage</source>
+        <translation>Personne en scène</translation>
+    </message>
+    <message>
+        <source>Audience</source>
+        <translation>Public</translation>
+    </message>
+    <message>
+        <source>Dance floor</source>
+        <translation>Piste de danse</translation>
+    </message>
+    <message>
+        <source>DJ</source>
+        <translation>Platine DJ</translation>
+    </message>
+    <message>
+        <source>Solid star</source>
+        <translation>Étoile pleine</translation>
+    </message>
+    <message>
+        <source>Heart</source>
+        <translation>Cœur</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>Feu</translation>
+    </message>
+    <message>
+        <source>Snow</source>
+        <translation>Neige</translation>
+    </message>
+    <message>
+        <source>Party</source>
+        <translation>Fête</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Heure</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Attention</translation>
+    </message>
+    <message>
+        <source>Number 1</source>
+        <translation>Numéro 1</translation>
+    </message>
+    <message>
+        <source>Number 2</source>
+        <translation>Numéro 2</translation>
+    </message>
+    <message>
+        <source>Number 3</source>
+        <translation>Numéro 3</translation>
+    </message>
+    <message>
+        <source>Number 4</source>
+        <translation>Numéro 4</translation>
+    </message>
+    <message>
+        <source>Number 5</source>
+        <translation>Numéro 5</translation>
+    </message>
+    <message>
+        <source>Number 6</source>
+        <translation>Numéro 6</translation>
+    </message>
+    <message>
+        <source>Number 7</source>
+        <translation>Numéro 7</translation>
+    </message>
+    <message>
+        <source>Number 8</source>
+        <translation>Numéro 8</translation>
+    </message>
+    <message>
+        <source>Number 9</source>
+        <translation>Numéro 9</translation>
+    </message>
+    <message>
+        <source>Icon library</source>
+        <translation>Bibliothèque d'icônes</translation>
+    </message>
+    <message>
+        <source>Hide the button text (still shown under the mouse)</source>
+        <translation>Masquer le texte du bouton (il reste visible sous la souris)</translation>
+    </message>
+</context>
+<context>
+    <name>WebRemote</name>
+    <message>
+        <source>Web remote control</source>
+        <translation>Télécommande web</translation>
+    </message>
+    <message>
+        <source>Open on this computer</source>
+        <translation>Ouvrir sur cet ordinateur</translation>
+    </message>
+    <message>
+        <source>New code</source>
+        <translation>Nouveau code</translation>
+    </message>
+    <message>
+        <source>Turn on when the program starts</source>
+        <translation>Allumer au démarrage du logiciel</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Éteindre</translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation>Allumer</translation>
+    </message>
+    <message>
+        <source>Control the virtual console from a phone or a tablet, without installing anything.</source>
+        <translation>Pilotez la console virtuelle depuis un téléphone ou une tablette, sans rien installer.</translation>
+    </message>
+    <message>
+        <source>This computer is not connected to a network.</source>
+        <translation>Cet ordinateur n'est pas connecté à un réseau.</translation>
+    </message>
+    <message>
+        <source>On the phone, connected to the same network, open:</source>
+        <translation>Sur le téléphone, connecté au même réseau, ouvrez :</translation>
+    </message>
+    <message>
+        <source>Code:</source>
+        <translation>Code :</translation>
+    </message>
+    <message>
+        <source>Other addresses of this computer:</source>
+        <translation>Autres adresses de cet ordinateur :</translation>
+    </message>
+    <message>
+        <source>Unable to start: the ports %1 to %2 are already used.</source>
+        <translation>Démarrage impossible : les ports %1 à %2 sont déjà utilisés.</translation>
     </message>
 </context>
 </TS>

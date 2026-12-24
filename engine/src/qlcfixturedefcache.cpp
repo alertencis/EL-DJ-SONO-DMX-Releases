@@ -4,6 +4,8 @@
 
   Copyright (c) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -55,6 +57,17 @@ QLCFixtureDef* QLCFixtureDefCache::fixtureDef(
     {
         QLCFixtureDef* def = it.next();
         if (def->manufacturer() == manufacturer && def->model() == model)
+        {
+            def->checkLoaded(m_mapAbsolutePath);
+            return def;
+        }
+    }
+
+    /* Same fixture written with other spaces or letter case, e.g. "BoomTone DJ" and "BoomToneDJ" */
+    auto key = [](QString name) { return name.remove(' ').toLower(); };
+    foreach (QLCFixtureDef *def, m_defs)
+    {
+        if (key(def->manufacturer()) == key(manufacturer) && key(def->model()) == key(model))
         {
             def->checkLoaded(m_mapAbsolutePath);
             return def;

@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -20,6 +22,7 @@
 #ifndef WEBACCESSBASE_H
 #define WEBACCESSBASE_H
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QList>
 #include <QString>
@@ -47,6 +50,12 @@ public:
     virtual ~WebAccessBase();
     void closeServer();
 
+    /** False when the port is already used by another program */
+    bool isListening() const;
+
+    /** Ask for this code once per device. Empty: no code */
+    void setAccessCode(const QString &code);
+
 protected:
     enum class CommonRequestResult
     {
@@ -64,6 +73,7 @@ protected:
     virtual QString webFilePath(const QString &relativePath) const;
     bool servePng(QHttpResponse *resp, const QString &reqUrl) const;
     bool serveWebFile(QHttpResponse *resp, const QString &reqUrl, const QString &contentType) const;
+    bool checkAccessCode(const QHttpRequest *req, QHttpResponse *resp) const;
     bool authenticateRequest(const QHttpRequest *req, QHttpResponse *resp, WebAccessUser &user) const;
     bool acceptWebSocket(QHttpResponse *resp, const WebAccessUser &user);
     QByteArray extractProjectXml(const QHttpRequest *req) const;
@@ -99,6 +109,13 @@ protected:
     QHttpServer *m_httpServer;
     QList<QHttpConnection *> m_webSocketsList;
     bool m_pendingProjectLoaded;
+
+private:
+    QString m_accessCode;
+    /** Given to the devices that sent the right code. Changes at each start */
+    QString m_accessToken;
+    mutable int m_wrongCodes;
+    mutable QElapsedTimer m_lastWrongCode;
 };
 
 #endif // WEBACCESSBASE_H

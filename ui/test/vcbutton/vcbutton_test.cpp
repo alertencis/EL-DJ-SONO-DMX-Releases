@@ -5,6 +5,8 @@
   Copyright (C) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -29,6 +31,8 @@
 #include "qlcfixturedefcache.h"
 #include "qlcinputsource.h"
 #include "virtualconsole.h"
+#include "vcicondialog.h"
+#include "vciconlist.h"
 #include "vcbutton_test.h"
 #include "mastertimer.h"
 #include "qlcmacros.h"
@@ -231,6 +235,60 @@ void VCButton_Test::iconPath()
     btn.slotResetIcon();
     QCOMPARE(btn.iconPath(), QString());
     QCOMPARE(m_doc->isModified(), true);
+}
+
+void VCButton_Test::libraryIcon()
+{
+    /* Each icon of the list exists and can be drawn */
+    int count = 0;
+    for (const auto &icon : VCICONS)
+    {
+        if (icon.file == nullptr)
+            continue;
+        QString file = VCIconDialog::path() + icon.file + ".svg";
+        QVERIFY2(QFile::exists(file), icon.file);
+        QVERIFY2(QIcon(file).pixmap(32, 32).isNull() == false, icon.file);
+        count++;
+    }
+    QVERIFY(count > 100);
+
+    QWidget w;
+    QString red = VCIconDialog::path() + "colour/red.svg";
+    VCIconDialog dialog(&w, red, true);
+    QCOMPARE(dialog.iconPath(), red);
+    QCOMPARE(dialog.iconOnly(), true);
+
+    VCButton btn(&w, m_doc);
+    btn.setCaption("Rouge");
+    btn.setIconPath(red);
+    btn.setIconOnly(true);
+    QCOMPARE(btn.hasLibraryIcon(), true);
+    QCOMPARE(btn.toolTip(), QString("Rouge"));
+
+    /* The path is kept as is, with or without a saved project */
+    foreach (QString path, QStringList() << QString() << QDir::tempPath())
+    {
+        m_doc->setWorkspacePath(path);
+        QBuffer buffer;
+        buffer.open(QIODevice::WriteOnly | QIODevice::Text);
+        QXmlStreamWriter writer(&buffer);
+        QCOMPARE(btn.saveXML(&writer), true);
+        writer.setDevice(NULL);
+        buffer.close();
+
+        buffer.open(QIODevice::ReadOnly | QIODevice::Text);
+        QXmlStreamReader reader(&buffer);
+        reader.readNextStartElement();
+        VCButton copy(&w, m_doc);
+        QCOMPARE(copy.loadXML(reader), true);
+        QCOMPARE(copy.iconPath(), red);
+        QCOMPARE(copy.iconOnly(), true);
+        QCOMPARE(copy.caption(), QString("Rouge"));
+    }
+
+    /* Blackout has its own icon */
+    btn.setAction(VCButton::Blackout);
+    QCOMPARE(btn.hasLibraryIcon(), false);
 }
 
 void VCButton_Test::on()
@@ -497,9 +555,10 @@ void VCButton_Test::customMenu()
     QMenu* menu = btn.customMenu(NULL);
     QVERIFY(menu != NULL);
     QCOMPARE(menu->title(), tr("Icon"));
-    QCOMPARE(menu->actions().size(), 2);
-    QCOMPARE(menu->actions()[0], btn.m_chooseIconAction);
-    QCOMPARE(menu->actions()[1], btn.m_resetIconAction);
+    QCOMPARE(menu->actions().size(), 3);
+    QCOMPARE(menu->actions()[0], btn.m_iconLibraryAction);
+    QCOMPARE(menu->actions()[1], btn.m_chooseIconAction);
+    QCOMPARE(menu->actions()[2], btn.m_resetIconAction);
     delete menu;
 }
 

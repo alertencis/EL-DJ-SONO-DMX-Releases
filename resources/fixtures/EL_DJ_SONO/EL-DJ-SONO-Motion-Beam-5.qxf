@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1-2</Version>
+  <Author>Generated from BoomToneDJ Manual</Author>
+ </Creator>
+ <Manufacturer>EL DJ SONO</Manufacturer>
+ <Model>Motion Beam 5</Model>
+ <Type>Moving Head</Type>
+ <Channel Name="Dimmer général">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Dimmer 0-100%</Capability>
+ </Channel>
+ <Channel Name="Strobe">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="0">Pas de strobe</Capability>
+  <Capability Min="1" Max="255">Strobe lent à rapide</Capability>
+ </Channel>
+ <Channel Name="Mouvement XY / Son">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="7">Pas de fonction</Capability>
+  <Capability Min="8" Max="22">XY Mouvement 01</Capability>
+  <Capability Min="23" Max="37">XY Mouvement 02</Capability>
+  <Capability Min="38" Max="52">XY Mouvement 03</Capability>
+  <Capability Min="53" Max="67">XY Mouvement 04</Capability>
+  <Capability Min="68" Max="82">XY Mouvement 05</Capability>
+  <Capability Min="83" Max="97">XY Mouvement 06</Capability>
+  <Capability Min="98" Max="112">XY Mouvement 07</Capability>
+  <Capability Min="113" Max="127">XY Mouvement 08</Capability>
+  <Capability Min="128" Max="142">XY Mouvement 09</Capability>
+  <Capability Min="143" Max="157">XY Mouvement 10</Capability>
+  <Capability Min="158" Max="172">XY Mouvement 11</Capability>
+  <Capability Min="173" Max="187">XY Mouvement 12</Capability>
+  <Capability Min="188" Max="202">XY Mouvement 13</Capability>
+  <Capability Min="203" Max="217">XY Mouvement 14</Capability>
+  <Capability Min="218" Max="232">XY Mouvement 15</Capability>
+  <Capability Min="233" Max="247">XY Mouvement 16</Capability>
+  <Capability Min="248" Max="255">Mode Son</Capability>
+ </Channel>
+ <Channel Name="Vitesse mouvements">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Vitesse mouvements lent à rapide</Capability>
+ </Channel>
+ <Channel Name="Défilement de couleurs">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="14">Pas de fonction</Capability>
+  <Capability Min="15" Max="255">Enchaînement de couleurs</Capability>
+ </Channel>
+ <Channel Name="Vitesse défilement couleurs">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Vitesse défilement lent à rapide</Capability>
+ </Channel>
+ <Channel Name="Pan 0-360°">
+  <Group Byte="0">Pan</Group>
+  <Capability Min="0" Max="255">Pan 0° ~ 360°</Capability>
+ </Channel>
+ <Channel Name="Pan fine" Preset="NoFunction"/>
+ <Channel Name="Vitesse Pan">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Vitesse Pan rapide à lent</Capability>
+ </Channel>
+ <Channel Name="Rotation Pan infinie">
+  <Group Byte="0">Pan</Group>
+  <Capability Min="0" Max="5">Stop</Capability>
+  <Capability Min="6" Max="126">Rotation infinie rapide à lent</Capability>
+  <Capability Min="127" Max="128">Stop</Capability>
+  <Capability Min="129" Max="249">Rotation inversée infinie rapide à lent</Capability>
+  <Capability Min="250" Max="255">Stop</Capability>
+ </Channel>
+ <Channel Name="Tilt1 0-180°">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="255">Tilt1 0° ~ 180°</Capability>
+ </Channel>
+ <Channel Name="Tilt1 fine" Preset="NoFunction"/>
+ <Channel Name="Vitesse Tilt1">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Vitesse Tilt1 rapide à lent</Capability>
+ </Channel>
+ <Channel Name="Rotation Tilt1 infinie">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="5">Stop</Capability>
+  <Capability Min="6" Max="126">Rotation infinie rapide à lent</Capability>
+  <Capability Min="127" Max="128">Stop</Capability>
+  <Capability Min="129" Max="249">Rotation inversée infinie rapide à lent</Capability>
+  <Capability Min="250" Max="255">Stop</Capability>
+ </Channel>
+ <Channel Name="Couleurs Tilt1">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="7">none</Capability>
+  <Capability Min="8" Max="24">rouge</Capability>
+  <Capability Min="25" Max="41">vert</Capability>
+  <Capability Min="42" Max="57">bleu</Capability>
+  <Capability Min="58" Max="74">blanc</Capability>
+  <Capability Min="75" Max="90">jaune </Capability>
+  <Capability Min="91" Max="107">violet</Capability>
+  <Capability Min="108" Max="123">rose</Capability>
+  <Capability Min="124" Max="140">bleu ciel</Capability>
+  <Capability Min="141" Max="156">vert pale</Capability>
+  <Capability Min="157" Max="173">bleu</Capability>
+  <Capability Min="174" Max="255">other</Capability>
+ </Channel>
+ <Channel Name="Tilt2 0-180°">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="255">Tilt2 0° ~ 180°</Capability>
+ </Channel>
+ <Channel Name="Tilt2 fine" Preset="NoFunction"/>
+ <Channel Name="Vitesse Tilt2">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Vitesse Tilt2 rapide à lent</Capability>
+ </Channel>
+ <Channel Name="Rotation Tilt2 infinie">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="5">Stop</Capability>
+  <Capability Min="6" Max="126">Rotation infinie rapide à lent</Capability>
+  <Capability Min="127" Max="128">Stop</Capability>
+  <Capability Min="129" Max="249">Rotation inversée infinie rapide à lent</Capability>
+  <Capability Min="250" Max="255">Stop</Capability>
+ </Channel>
+ <Channel Name="Tilt3 0-180°">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="255">Tilt3 0° ~ 180°</Capability>
+ </Channel>
+ <Channel Name="Tilt3 fine" Preset="NoFunction"/>
+ <Channel Name="Vitesse Tilt3">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Vitesse Tilt3 rapide à lent</Capability>
+ </Channel>
+ <Channel Name="Rotation Tilt3 infinie">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="5">Stop</Capability>
+  <Capability Min="6" Max="126">Rotation infinie rapide à lent</Capability>
+  <Capability Min="127" Max="128">Stop</Capability>
+  <Capability Min="129" Max="249">Rotation inversée infinie rapide à lent</Capability>
+  <Capability Min="250" Max="255">Stop</Capability>
+ </Channel>
+ <Channel Name="Tilt4 0-180°">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="255">Tilt4 0° ~ 180°</Capability>
+ </Channel>
+ <Channel Name="Tilt4 fine" Preset="NoFunction"/>
+ <Channel Name="Vitesse Tilt4">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Vitesse Tilt4 rapide à lent</Capability>
+ </Channel>
+ <Channel Name="Rotation Tilt4 infinie">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="5">Stop</Capability>
+  <Capability Min="6" Max="126">Rotation infinie rapide à lent</Capability>
+  <Capability Min="127" Max="128">Stop</Capability>
+  <Capability Min="129" Max="249">Rotation inversée infinie rapide à lent</Capability>
+  <Capability Min="250" Max="255">Stop</Capability>
+ </Channel>
+ <Channel Name="Tilt5 0-180°">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="255">Tilt5 0° ~ 180°</Capability>
+ </Channel>
+ <Channel Name="Tilt5 fine" Preset="NoFunction"/>
+ <Channel Name="Vitesse Tilt5">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Vitesse Tilt5 rapide à lent</Capability>
+ </Channel>
+ <Channel Name="Rotation Tilt5 infinie">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="5">Stop</Capability>
+  <Capability Min="6" Max="126">Rotation infinie rapide à lent</Capability>
+  <Capability Min="127" Max="128">Stop</Capability>
+  <Capability Min="129" Max="249">Rotation inversée infinie rapide à lent</Capability>
+  <Capability Min="250" Max="255">Stop</Capability>
+ </Channel>
+ <Channel Name="Couleurs Tilt2">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="7">none</Capability>
+  <Capability Min="8" Max="24">rouge</Capability>
+  <Capability Min="25" Max="41">vert</Capability>
+  <Capability Min="42" Max="57">bleu</Capability>
+  <Capability Min="58" Max="74">blanc</Capability>
+  <Capability Min="75" Max="90">jaune </Capability>
+  <Capability Min="91" Max="107">violet</Capability>
+  <Capability Min="108" Max="123">rose</Capability>
+  <Capability Min="124" Max="140">bleu ciel</Capability>
+  <Capability Min="141" Max="156">vert pale</Capability>
+  <Capability Min="157" Max="173">bleu</Capability>
+  <Capability Min="174" Max="255">other</Capability>
+ </Channel>
+ <Channel Name="Couleurs Tilt3">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="7">none</Capability>
+  <Capability Min="8" Max="24">rouge</Capability>
+  <Capability Min="25" Max="41">vert</Capability>
+  <Capability Min="42" Max="57">bleu</Capability>
+  <Capability Min="58" Max="74">blanc</Capability>
+  <Capability Min="75" Max="90">jaune </Capability>
+  <Capability Min="91" Max="107">violet</Capability>
+  <Capability Min="108" Max="123">rose</Capability>
+  <Capability Min="124" Max="140">bleu ciel</Capability>
+  <Capability Min="141" Max="156">vert pale</Capability>
+  <Capability Min="157" Max="173">bleu</Capability>
+  <Capability Min="174" Max="255">other</Capability>
+ </Channel>
+ <Channel Name="Couleurs Tilt4">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="7">none</Capability>
+  <Capability Min="8" Max="24">rouge</Capability>
+  <Capability Min="25" Max="41">vert</Capability>
+  <Capability Min="42" Max="57">bleu</Capability>
+  <Capability Min="58" Max="74">blanc</Capability>
+  <Capability Min="75" Max="90">jaune </Capability>
+  <Capability Min="91" Max="107">violet</Capability>
+  <Capability Min="108" Max="123">rose</Capability>
+  <Capability Min="124" Max="140">bleu ciel</Capability>
+  <Capability Min="141" Max="156">vert pale</Capability>
+  <Capability Min="157" Max="173">bleu</Capability>
+  <Capability Min="174" Max="255">other</Capability>
+ </Channel>
+ <Channel Name="Couleurs Tilt5">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="7">none</Capability>
+  <Capability Min="8" Max="24">rouge</Capability>
+  <Capability Min="25" Max="41">vert</Capability>
+  <Capability Min="42" Max="57">bleu</Capability>
+  <Capability Min="58" Max="74">blanc</Capability>
+  <Capability Min="75" Max="90">jaune </Capability>
+  <Capability Min="91" Max="107">violet</Capability>
+  <Capability Min="108" Max="123">rose</Capability>
+  <Capability Min="124" Max="140">bleu ciel</Capability>
+  <Capability Min="141" Max="156">vert pale</Capability>
+  <Capability Min="157" Max="173">bleu</Capability>
+  <Capability Min="174" Max="255">other</Capability>
+ </Channel>
+ <Mode Name="6 canaux">
+  <Channel Number="0">Dimmer général</Channel>
+  <Channel Number="1">Strobe</Channel>
+  <Channel Number="2">Mouvement XY / Son</Channel>
+  <Channel Number="3">Vitesse mouvements</Channel>
+  <Channel Number="4">Défilement de couleurs</Channel>
+  <Channel Number="5">Vitesse défilement couleurs</Channel>
+ </Mode>
+ <Mode Name="18 canaux">
+  <Channel Number="0">Pan 0-360°</Channel>
+  <Channel Number="1">Vitesse Pan</Channel>
+  <Channel Number="2">Rotation Pan infinie</Channel>
+  <Channel Number="3">Tilt1 0-180°</Channel>
+  <Channel Number="4">Rotation Tilt1 infinie</Channel>
+  <Channel Number="5">Couleurs Tilt1</Channel>
+  <Channel Number="6">Tilt2 0-180°</Channel>
+  <Channel Number="7">Rotation Tilt2 infinie</Channel>
+  <Channel Number="8">Couleurs Tilt2</Channel>
+  <Channel Number="9">Tilt3 0-180°</Channel>
+  <Channel Number="10">Rotation Tilt3 infinie</Channel>
+  <Channel Number="11">Couleurs Tilt3</Channel>
+  <Channel Number="12">Tilt4 0-180°</Channel>
+  <Channel Number="13">Rotation Tilt4 infinie</Channel>
+  <Channel Number="14">Couleurs Tilt4</Channel>
+  <Channel Number="15">Tilt5 0-180°</Channel>
+  <Channel Number="16">Rotation Tilt5 infinie</Channel>
+  <Channel Number="17">Couleurs Tilt5</Channel>
+ </Mode>
+ <Mode Name="29 canaux">
+  <Channel Number="0">Dimmer général</Channel>
+  <Channel Number="1">Strobe</Channel>
+  <Channel Number="2">Mouvement XY / Son</Channel>
+  <Channel Number="3">Vitesse mouvements</Channel>
+  <Channel Number="4">Défilement de couleurs</Channel>
+  <Channel Number="5">Vitesse défilement couleurs</Channel>
+  <Channel Number="6">Pan 0-360°</Channel>
+  <Channel Number="7">Vitesse Pan</Channel>
+  <Channel Number="8">Rotation Pan infinie</Channel>
+  <Channel Number="9">Tilt1 0-180°</Channel>
+  <Channel Number="10">Vitesse Tilt1</Channel>
+  <Channel Number="11">Rotation Tilt1 infinie</Channel>
+  <Channel Number="12">Couleurs Tilt1</Channel>
+  <Channel Number="13">Tilt2 0-180°</Channel>
+  <Channel Number="14">Vitesse Tilt2</Channel>
+  <Channel Number="15">Rotation Tilt2 infinie</Channel>
+  <Channel Number="16">Couleurs Tilt2</Channel>
+  <Channel Number="17">Tilt3 0-180°</Channel>
+  <Channel Number="18">Vitesse Tilt3</Channel>
+  <Channel Number="19">Rotation Tilt3 infinie</Channel>
+  <Channel Number="20">Couleurs Tilt3</Channel>
+  <Channel Number="21">Tilt4 0-180°</Channel>
+  <Channel Number="22">Vitesse Tilt4</Channel>
+  <Channel Number="23">Rotation Tilt4 infinie</Channel>
+  <Channel Number="24">Couleurs Tilt4</Channel>
+  <Channel Number="25">Tilt5 0-180°</Channel>
+  <Channel Number="26">Vitesse Tilt5</Channel>
+  <Channel Number="27">Rotation Tilt5 infinie</Channel>
+  <Channel Number="28">Couleurs Tilt5</Channel>
+ </Mode>
+ <Mode Name="31 canaux">
+  <Channel Number="0">Dimmer général</Channel>
+  <Channel Number="1">Strobe</Channel>
+  <Channel Number="2">Pan 0-360°</Channel>
+  <Channel Number="3">Pan fine</Channel>
+  <Channel Number="4">Vitesse Pan</Channel>
+  <Channel Number="5">Rotation Pan infinie</Channel>
+  <Channel Number="6">Tilt1 0-180°</Channel>
+  <Channel Number="7">Tilt1 fine</Channel>
+  <Channel Number="8">Vitesse Tilt1</Channel>
+  <Channel Number="9">Rotation Tilt1 infinie</Channel>
+  <Channel Number="10">Couleurs Tilt1</Channel>
+  <Channel Number="11">Tilt2 0-180°</Channel>
+  <Channel Number="12">Tilt2 fine</Channel>
+  <Channel Number="13">Vitesse Tilt2</Channel>
+  <Channel Number="14">Rotation Tilt2 infinie</Channel>
+  <Channel Number="15">Couleurs Tilt2</Channel>
+  <Channel Number="16">Tilt3 0-180°</Channel>
+  <Channel Number="17">Tilt3 fine</Channel>
+  <Channel Number="18">Vitesse Tilt3</Channel>
+  <Channel Number="19">Rotation Tilt3 infinie</Channel>
+  <Channel Number="20">Couleurs Tilt3</Channel>
+  <Channel Number="21">Tilt4 0-180°</Channel>
+  <Channel Number="22">Tilt4 fine</Channel>
+  <Channel Number="23">Vitesse Tilt4</Channel>
+  <Channel Number="24">Rotation Tilt4 infinie</Channel>
+  <Channel Number="25">Couleurs Tilt4</Channel>
+  <Channel Number="26">Tilt5 0-180°</Channel>
+  <Channel Number="27">Tilt5 fine</Channel>
+  <Channel Number="28">Vitesse Tilt5</Channel>
+  <Channel Number="29">Rotation Tilt5 infinie</Channel>
+  <Channel Number="30">Couleurs Tilt5</Channel>
+ </Mode>
+ <Physical>
+  <Bulb Type="" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="5-pin"/>
+ </Physical>
+</FixtureDefinition>

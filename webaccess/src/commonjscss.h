@@ -26,6 +26,7 @@
     "<!DOCTYPE html>\n" \
     "<head>\n" \
     "<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">\n" \
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" \
     "<link rel=\"shortcut icon\" href=\"/favicon.ico\">\n" \
     "<link rel=\"apple-touch-icon\" type=\"image/png\" sizes=\"192x192\" href=\"/favicon-192x192.png\">\n" \
     "<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"/favicon-192x192.png\">\n" \

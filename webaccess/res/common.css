@@ -1,6 +1,10 @@
 .controlBar {
  width: 100%;
  height: 40px;
+ overflow-x: auto;
+ overflow-y: hidden;
+ scrollbar-width: none;
+ white-space: nowrap;
  background: #181a1b;
  font: 20px/1.2em sans-serif;
  color: #ffffff;
@@ -47,6 +51,42 @@
 
 .button-blue:active {
  background: #4477a1;
+}
+
+.button-warning {
+ background: #ffd42a;
+ color: #000;
+}
+
+.button-on {
+ border-color: #ffd42a;
+}
+
+[hidden] {
+ display: none !important;
+}
+
+#connectionLost {
+ position: fixed;
+ z-index: 1000;
+ left: 0;
+ right: 0;
+ bottom: 0;
+ padding: 12px;
+ background: #b91c1c;
+ color: #fff;
+ font: bold 18px sans-serif;
+ text-align: center;
+}
+
+@media (max-width: 1000px) {
+ .swInfo {
+  display: none;
+ }
+
+ .controlBar .button {
+  font-size: 16px;
+ }
 }
 
 .swInfo {

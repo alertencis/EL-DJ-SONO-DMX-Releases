@@ -144,6 +144,7 @@ add_library(${module_name}
     virtualconsole/vcaudiotriggers.cpp virtualconsole/vcaudiotriggers.h
     virtualconsole/vcaudiotriggersproperties.cpp virtualconsole/vcaudiotriggersproperties.h virtualconsole/vcaudiotriggersproperties.ui
     virtualconsole/vcbutton.cpp virtualconsole/vcbutton.h
+    virtualconsole/vcicondialog.cpp virtualconsole/vcicondialog.h virtualconsole/vciconlist.h
     updatechecker.cpp updatechecker.h
     virtualconsole/vcbuttonproperties.cpp virtualconsole/vcbuttonproperties.h virtualconsole/vcbuttonproperties.ui
     virtualconsole/vcclock.cpp virtualconsole/vcclock.h

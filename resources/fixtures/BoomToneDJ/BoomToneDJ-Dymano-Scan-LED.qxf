@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.12.8</Version>
+  <Author>Manuel Dymano Scan LED</Author>
+ </Creator>
+ <Manufacturer>BoomToneDJ</Manufacturer>
+ <Model>Dymano Scan LED</Model>
+ <Type>Scanner</Type>
+ <Channel Name="Shutter / Strobe">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="7">Fermé (inopérant)</Capability>
+  <Capability Min="8" Max="255">Stroboscope - lent (8) à rapide (255)</Capability>
+ </Channel>
+ <Channel Name="Dimmer">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Luminosité - sombre (0) à brillant (255)</Capability>
+ </Channel>
+ <Channel Name="Pan (Axe X)">
+  <Group Byte="0">Pan</Group>
+  <Capability Min="0" Max="255">Pan 170° - gauche à droite</Capability>
+ </Channel>
+ <Channel Name="Tilt (Axe Y)">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="255">Tilt 80° - bas à haut</Capability>
+ </Channel>
+ <Channel Name="Vitesse Pan/Tilt">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Vitesse moteur XY - rapide (0) à lent (255)</Capability>
+ </Channel>
+ <Channel Name="Roue de Couleurs">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="7" Preset="ColorMacro" Res1="#FFFFFF">Blanc</Capability>
+  <Capability Min="8" Max="15" Preset="ColorDoubleMacro" Res1="#FFFFFF" Res2="#800080">Blanc + Violet</Capability>
+  <Capability Min="16" Max="23" Preset="ColorMacro" Res1="#800080">Violet</Capability>
+  <Capability Min="24" Max="31" Preset="ColorDoubleMacro" Res1="#800080" Res2="#00FF00">Violet + Vert</Capability>
+  <Capability Min="32" Max="39" Preset="ColorMacro" Res1="#00FF00">Vert</Capability>
+  <Capability Min="40" Max="47" Preset="ColorDoubleMacro" Res1="#00FF00" Res2="#ADD8E6">Vert + Bleu clair</Capability>
+  <Capability Min="48" Max="55" Preset="ColorMacro" Res1="#ADD8E6">Bleu clair</Capability>
+  <Capability Min="56" Max="63" Preset="ColorDoubleMacro" Res1="#ADD8E6" Res2="#FFC0CB">Bleu clair + Rose</Capability>
+  <Capability Min="64" Max="71" Preset="ColorMacro" Res1="#FFC0CB">Rose</Capability>
+  <Capability Min="72" Max="79" Preset="ColorDoubleMacro" Res1="#FFC0CB" Res2="#00008B">Rose + Bleu foncé</Capability>
+  <Capability Min="80" Max="87" Preset="ColorMacro" Res1="#00008B">Bleu foncé</Capability>
+  <Capability Min="88" Max="95" Preset="ColorDoubleMacro" Res1="#00008B" Res2="#FFFF00">Bleu foncé + Jaune</Capability>
+  <Capability Min="96" Max="103" Preset="ColorMacro" Res1="#FFFF00">Jaune</Capability>
+  <Capability Min="104" Max="111" Preset="ColorDoubleMacro" Res1="#FFFF00" Res2="#FFA500">Jaune + Orange</Capability>
+  <Capability Min="112" Max="119" Preset="ColorMacro" Res1="#FFA500">Orange</Capability>
+  <Capability Min="120" Max="127" Preset="ColorDoubleMacro" Res1="#FFA500" Res2="#FFFFFF">Orange + Blanc</Capability>
+  <Capability Min="128" Max="191">Rotation roue couleurs - avant (lent à rapide)</Capability>
+  <Capability Min="192" Max="255">Rotation roue couleurs - arrière (lent à rapide)</Capability>
+ </Channel>
+ <Channel Name="Roue de Gobos">
+  <Group Byte="0">Gobo</Group>
+  <Capability Min="0" Max="7">Ouvert (aucun gobo)</Capability>
+  <Capability Min="8" Max="15">Gobo 1</Capability>
+  <Capability Min="16" Max="23">Gobo 2</Capability>
+  <Capability Min="24" Max="31">Gobo 3</Capability>
+  <Capability Min="32" Max="39">Gobo 4</Capability>
+  <Capability Min="40" Max="47">Gobo 5</Capability>
+  <Capability Min="48" Max="55">Gobo 6</Capability>
+  <Capability Min="56" Max="63">Gobo 7</Capability>
+  <Capability Min="64" Max="71">Gobo 1 + Shake lent à rapide</Capability>
+  <Capability Min="72" Max="79">Gobo 2 + Shake lent à rapide</Capability>
+  <Capability Min="80" Max="87">Gobo 3 + Shake lent à rapide</Capability>
+  <Capability Min="88" Max="95">Gobo 4 + Shake lent à rapide</Capability>
+  <Capability Min="96" Max="103">Gobo 5 + Shake lent à rapide</Capability>
+  <Capability Min="104" Max="111">Gobo 6 + Shake lent à rapide</Capability>
+  <Capability Min="112" Max="119">Gobo 7 + Shake lent à rapide</Capability>
+  <Capability Min="120" Max="127">Ouvert (aucun gobo)</Capability>
+  <Capability Min="128" Max="191">Rotation roue gobos - avant (lent à rapide)</Capability>
+  <Capability Min="192" Max="255">Rotation roue gobos - arrière (lent à rapide)</Capability>
+ </Channel>
+ <Channel Name="Vitesse automatique / Contrôle son">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="2">Aucune action</Capability>
+  <Capability Min="3" Max="84">Vitesse lente</Capability>
+  <Capability Min="85" Max="169">Vitesse rapide</Capability>
+  <Capability Min="170" Max="255">Contrôle par le son (microphone)</Capability>
+ </Channel>
+ <Channel Name="Reset">
+  <Group Byte="0">Maintenance</Group>
+  <Capability Min="0" Max="254">Aucune action</Capability>
+  <Capability Min="255" Max="255">Reset système</Capability>
+ </Channel>
+ <Mode Name="Mode 9 canaux">
+  <Channel Number="0">Shutter / Strobe</Channel>
+  <Channel Number="1">Dimmer</Channel>
+  <Channel Number="2">Pan (Axe X)</Channel>
+  <Channel Number="3">Tilt (Axe Y)</Channel>
+  <Channel Number="4">Vitesse Pan/Tilt</Channel>
+  <Channel Number="5">Roue de Couleurs</Channel>
+  <Channel Number="6">Roue de Gobos</Channel>
+  <Channel Number="7">Vitesse automatique / Contrôle son</Channel>
+  <Channel Number="8">Reset</Channel>
+  <Head>
+   <Channel>0</Channel>
+   <Channel>1</Channel>
+   <Channel>2</Channel>
+   <Channel>3</Channel>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+   <Channel>6</Channel>
+   <Channel>7</Channel>
+   <Channel>8</Channel>
+  </Head>
+ </Mode>
+ <Physical>
+  <Bulb Type="LED" Lumens="0" ColourTemperature="6000"/>
+  <Dimensions Weight="3.96" Width="187" Height="361" Depth="216"/>
+  <Lens Name="Other" DegreesMin="15" DegreesMax="15"/>
+  <Focus Type="Mirror" PanMax="170" TiltMax="80"/>
+  <Technical PowerConsumption="35" DmxConnector="3-pin"/>
+ </Physical>
+</FixtureDefinition>

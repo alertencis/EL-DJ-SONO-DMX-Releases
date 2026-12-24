@@ -34,6 +34,7 @@ private slots:
     void duplicates();
     void add();
     void reload();
+    void similarNames();
     void fixtureDef();
 	void load();
     void defDirectories();

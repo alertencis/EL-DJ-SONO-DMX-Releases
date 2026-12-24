@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -21,6 +23,7 @@
 #define WEBACCESS_H
 
 #include "webaccessbase.h"
+#include "doc.h"
 
 class VCAudioTriggers;
 class VirtualConsole;
@@ -34,7 +37,6 @@ class VCLabel;
 class VCFrame;
 class VCClock;
 class VCMatrix;
-class Doc;
 
 class QHttpRequest;
 class QHttpResponse;
@@ -77,6 +79,7 @@ protected slots:
     void slotFunctionStopped(quint32 fid) override;
 
     void slotVCLoaded();
+    void slotModeChanged(Doc::Mode mode);
     void slotButtonStateChanged(int state);
     void slotButtonDisableStateChanged(bool disable);
     void slotLabelDisableStateChanged(bool disable);

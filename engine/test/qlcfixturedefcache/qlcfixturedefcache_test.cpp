@@ -4,6 +4,8 @@
 
   Copyright (C) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -144,6 +146,15 @@ void QLCFixtureDefCache_Test::reload()
 
     cache.reloadFixtureDef(def);
     QVERIFY(def->channels().count() == 5);
+}
+
+void QLCFixtureDefCache_Test::similarNames()
+{
+    // other spaces and letter case, when the exact name does not exist
+    QVERIFY(cache.fixtureDef("BoomTone DJ", "Dymano Scan LED") != NULL);
+    QVERIFY(cache.fixtureDef("CONTEST", "LED-WINGS") != NULL);
+    QVERIFY(cache.fixtureDef("EL DJ SONO ", "Motion Beam 5") != NULL);
+    QVERIFY(cache.fixtureDef("CONTEST", "LED") == NULL);
 }
 
 void QLCFixtureDefCache_Test::fixtureDef()

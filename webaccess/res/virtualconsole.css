@@ -29,6 +29,32 @@ input:focus-visible {
  text-align: center;
 }
 
+.vcbutton {
+ flex-direction: column;
+ touch-action: manipulation;
+ user-select: none;
+ -webkit-user-select: none;
+}
+
+.vcbutton img {
+ flex: 1 1 0;
+ min-height: 0;
+ max-width: 100%;
+ padding: 3px;
+ box-sizing: border-box;
+ pointer-events: none;
+}
+
+.vcbutton span {
+ max-width: 100%;
+}
+
+.vcbutton img + span {
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+}
+
 .vcbutton-disabled {
  color: #a0a0a0!important;
 }

@@ -4,6 +4,8 @@
 
   Copyright (C) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -41,6 +43,7 @@ private slots:
     void fgcolor();
     void resetColors();
     void iconPath();
+    void libraryIcon();
     void on();
     void keySequence();
     void copy();

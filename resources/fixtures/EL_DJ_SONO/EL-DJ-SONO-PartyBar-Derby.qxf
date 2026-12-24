@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1-2</Version>
+  <Author>Custom</Author>
+ </Creator>
+ <Manufacturer>EL DJ SONO</Manufacturer>
+ <Model>PartyBar Derby</Model>
+ <Type>Color Changer</Type>
+ <Channel Name="Macro / Mode">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="10">No function</Capability>
+  <Capability Min="11" Max="50">Colour macro A1 (fixed colours)</Capability>
+  <Capability Min="51" Max="100">Colour macro A2 (colour changer)</Capability>
+  <Capability Min="101" Max="150">Colour macro A3 (multicolour)</Capability>
+  <Capability Min="151" Max="200">Colour macro A4 (sound mode)</Capability>
+  <Capability Min="201" Max="255">Colour macro A5 (strobe)</Capability>
+ </Channel>
+ <Channel Name="Colour Selection">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="39">All colours</Capability>
+  <Capability Min="40" Max="59" Preset="ColorMacro" Res1="#ff0000">Red</Capability>
+  <Capability Min="60" Max="79" Preset="ColorMacro" Res1="#00ff00">Green</Capability>
+  <Capability Min="80" Max="99" Preset="ColorMacro" Res1="#0000ff">Blue</Capability>
+  <Capability Min="100" Max="119" Preset="ColorMacro" Res1="#ffff00">Yellow</Capability>
+  <Capability Min="120" Max="139" Preset="ColorMacro" Res1="#00ffff">Cyan</Capability>
+  <Capability Min="140" Max="159" Preset="ColorMacro" Res1="#800080">Purple</Capability>
+  <Capability Min="160" Max="179" Preset="ColorMacro" Res1="#ff00ff">Red + Blue</Capability>
+  <Capability Min="180" Max="199" Preset="ColorMacro" Res1="#ffff00">Red + Green</Capability>
+  <Capability Min="200" Max="219" Preset="ColorMacro" Res1="#00ff80">Green + Blue</Capability>
+  <Capability Min="220" Max="255" Preset="ColorMacro" Res1="#ffffff">Red + Green + Blue</Capability>
+ </Channel>
+ <Channel Name="Speed">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Speed (0 = slow, 255 = fast)</Capability>
+ </Channel>
+ <Channel Name="Master Dimmer">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Master intensity (0 = off, 255 = full)</Capability>
+ </Channel>
+ <Channel Name="Red">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Red intensity</Capability>
+ </Channel>
+ <Channel Name="Green">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Green intensity</Capability>
+ </Channel>
+ <Channel Name="Blue">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Blue intensity</Capability>
+ </Channel>
+ <Channel Name="White">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">White intensity</Capability>
+ </Channel>
+ <Mode Name="8 Channel">
+  <Channel Number="0">Macro / Mode</Channel>
+  <Channel Number="1">Colour Selection</Channel>
+  <Channel Number="2">Speed</Channel>
+  <Channel Number="3">Master Dimmer</Channel>
+  <Channel Number="4">Red</Channel>
+  <Channel Number="5">Green</Channel>
+  <Channel Number="6">Blue</Channel>
+  <Channel Number="7">White</Channel>
+  <Head>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+   <Channel>6</Channel>
+   <Channel>7</Channel>
+  </Head>
+ </Mode>
+ <Mode Name="4 Channel RGBW">
+  <Channel Number="0">Red</Channel>
+  <Channel Number="1">Green</Channel>
+  <Channel Number="2">Blue</Channel>
+  <Channel Number="3">White</Channel>
+  <Head>
+   <Channel>0</Channel>
+   <Channel>1</Channel>
+   <Channel>2</Channel>
+   <Channel>3</Channel>
+  </Head>
+ </Mode>
+ <Mode Name="1 Channel">
+  <Channel Number="0">Master Dimmer</Channel>
+ </Mode>
+ <Physical>
+  <Bulb Type="" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="5-pin"/>
+ </Physical>
+</FixtureDefinition>

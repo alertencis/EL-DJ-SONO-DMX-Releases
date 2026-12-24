@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -18,6 +20,7 @@
 */
 
 var websocket;
+var connectionLost = false;
 function sendCMD(cmd) {
  websocket.send("QLC+CMD|" + cmd);
 }
@@ -26,10 +29,16 @@ function connect() {
   var url = "ws://" + window.location.host + "/qlcplusWS";
   websocket = new WebSocket(url);
   websocket.onopen = function () {
-    //alert(\"Websocket open!\");
+    // The page may be out of date after a connection loss
+    if (connectionLost) window.location.reload();
   };
 
   websocket.onclose = function () {
+    connectionLost = true;
+    var lostObj = document.getElementById("connectionLost");
+    if (lostObj) lostObj.hidden = false;
+    // Turned off and on again, or new code: the server asks for the code
+    fetch("/").then(function (res) { if (res.status === 401) window.location.reload(); }, function () {});
     console.log(
       "QLC+ connection is closed. Reconnect will be attempted in 1 second."
     );
@@ -40,7 +49,7 @@ function connect() {
 
   websocket.onerror = function () {
     console.error("QLC+ connection encountered error. Closing socket");
-    ws.close();
+    websocket.close();
   };
 
   websocket.onmessage = function (ev) {
@@ -50,7 +59,10 @@ function connect() {
       grandMasterValueChanged(msgParams[1], msgParams[2]);
     }
 
-    if (msgParams[1] === "BUTTON") {
+    if (msgParams[0] === "MODE") {
+      var operateObj = document.getElementById("operateButton");
+      if (operateObj) operateObj.hidden = (msgParams[1] === "1");
+    } else if (msgParams[1] === "BUTTON") {
       wsSetButtonState(msgParams[0], msgParams[2]);
     } else if (msgParams[1] === "BUTTON_DISABLE") {
       setButtonDisableState(msgParams[0], msgParams[2]);

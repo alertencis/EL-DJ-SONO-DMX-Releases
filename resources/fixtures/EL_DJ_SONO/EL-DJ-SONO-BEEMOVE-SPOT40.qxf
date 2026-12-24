@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1-2</Version>
+  <Author>Custom - Source: Manuel officiel CONOR N968203</Author>
+ </Creator>
+ <Manufacturer>EL DJ SONO</Manufacturer>
+ <Model>BEEMOVE SPOT40</Model>
+ <Type>Moving Head</Type>
+ <Channel Name="Pan">
+  <Group Byte="0">Pan</Group>
+  <Capability Min="0" Max="255">Pan 0° to 540°</Capability>
+ </Channel>
+ <Channel Name="Pan Fine" Preset="NoFunction"/>
+ <Channel Name="Tilt">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="255">Tilt 0° to 270°</Capability>
+ </Channel>
+ <Channel Name="Tilt Fine" Preset="NoFunction"/>
+ <Channel Name="Colour Wheel">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="9" Preset="ColorMacro" Res1="#ffffff">Open (White) - No function</Capability>
+  <Capability Min="10" Max="19" Preset="ColorMacro" Res1="#ff0000">RED</Capability>
+  <Capability Min="20" Max="29" Preset="ColorMacro" Res1="#ffff00">jaune</Capability>
+  <Capability Min="30" Max="39" Preset="ColorMacro" Res1="#0000ff">bleu</Capability>
+  <Capability Min="40" Max="49" Preset="ColorMacro" Res1="#00ff00">Green</Capability>
+  <Capability Min="50" Max="59" Preset="ColorMacro" Res1="#ff8000">orange</Capability>
+  <Capability Min="60" Max="69" Preset="ColorMacro" Res1="#ff69b4">rose</Capability>
+  <Capability Min="70" Max="79" Preset="ColorMacro" Res1="#87ceeb">bleu cyel </Capability>
+  <Capability Min="80" Max="89">rose et bleu</Capability>
+  <Capability Min="90" Max="99">rose orange </Capability>
+  <Capability Min="100" Max="109">vert orange</Capability>
+  <Capability Min="110" Max="119">bleu vert</Capability>
+  <Capability Min="120" Max="129">jaune et bleux</Capability>
+  <Capability Min="130" Max="139">jaune rouge</Capability>
+  <Capability Min="140" Max="149">rouge</Capability>
+  <Capability Min="150" Max="189">mote auto lent </Capability>
+  <Capability Min="190" Max="255">mode auto rapide </Capability>
+ </Channel>
+ <Channel Name="Gobo">
+  <Group Byte="0">Gobo</Group>
+  <Capability Min="0" Max="8">Open (Spot)</Capability>
+  <Capability Min="9" Max="17">Gobo 1</Capability>
+  <Capability Min="18" Max="26">Gobo 2</Capability>
+  <Capability Min="27" Max="35">Gobo 3</Capability>
+  <Capability Min="36" Max="44">Gobo 4</Capability>
+  <Capability Min="45" Max="53">Gobo 5</Capability>
+  <Capability Min="54" Max="62">Gobo 6</Capability>
+  <Capability Min="63" Max="63">Gobo 7</Capability>
+  <Capability Min="64" Max="71">Gobo reversal (inverse)</Capability>
+  <Capability Min="72" Max="127">Gobo shake</Capability>
+  <Capability Min="128" Max="255">Gobo scroll slow to fast</Capability>
+ </Channel>
+ <Channel Name="Strobe">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="9">No strobe (open)</Capability>
+  <Capability Min="10" Max="255">Strobe slow to fast</Capability>
+ </Channel>
+ <Channel Name="Dimmer">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Dimmer 0% to 100%</Capability>
+ </Channel>
+ <Channel Name="Pan/Tilt Speed">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Pan/Tilt speed (0=fast, 255=slow)</Capability>
+ </Channel>
+ <Channel Name="Auto / Music Programs">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="59">No function</Capability>
+  <Capability Min="60" Max="84">Auto program 3</Capability>
+  <Capability Min="85" Max="109">Auto program 2</Capability>
+  <Capability Min="110" Max="134">Auto program 1</Capability>
+  <Capability Min="135" Max="159">Auto program 0</Capability>
+  <Capability Min="160" Max="184">Music program 3</Capability>
+  <Capability Min="185" Max="209">Music program 2</Capability>
+  <Capability Min="210" Max="234">Music program 1</Capability>
+  <Capability Min="235" Max="255">Music program 0</Capability>
+ </Channel>
+ <Channel Name="Pan/Tilt Macros + Reset">
+  <Group Byte="0">Maintenance</Group>
+  <Capability Min="0" Max="20">No function</Capability>
+  <Capability Min="21" Max="100">Pan running programs</Capability>
+  <Capability Min="101" Max="200">Tilt running programs</Capability>
+  <Capability Min="201" Max="249">Pan + Tilt running programs</Capability>
+  <Capability Min="250" Max="255">Reset</Capability>
+ </Channel>
+ <Channel Name="Reset">
+  <Group Byte="0">Maintenance</Group>
+  <Capability Min="0" Max="249">No function</Capability>
+  <Capability Min="250" Max="255">Reset</Capability>
+ </Channel>
+ <Channel Name="LED Ring">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="4">No function</Capability>
+  <Capability Min="5" Max="19">rouge </Capability>
+  <Capability Min="20" Max="34">vert</Capability>
+  <Capability Min="35" Max="49">bleu</Capability>
+  <Capability Min="50" Max="64">jaune</Capability>
+  <Capability Min="65" Max="79">violet </Capability>
+  <Capability Min="80" Max="94">bleu ciel</Capability>
+  <Capability Min="95" Max="109">bleu blanc </Capability>
+  <Capability Min="110" Max="117">auto  couleur </Capability>
+  <Capability Min="118" Max="255">trou qui trourne </Capability>
+ </Channel>
+ <Mode Name="12 Channel">
+  <Channel Number="0">Pan</Channel>
+  <Channel Number="1">Pan Fine</Channel>
+  <Channel Number="2">Tilt</Channel>
+  <Channel Number="3">Tilt Fine</Channel>
+  <Channel Number="4">Colour Wheel</Channel>
+  <Channel Number="5">Gobo</Channel>
+  <Channel Number="6">Strobe</Channel>
+  <Channel Number="7">Dimmer</Channel>
+  <Channel Number="8">Pan/Tilt Speed</Channel>
+  <Channel Number="9">Auto / Music Programs</Channel>
+  <Channel Number="10">Pan/Tilt Macros + Reset</Channel>
+  <Channel Number="11">LED Ring</Channel>
+  <Head>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+   <Channel>6</Channel>
+   <Channel>7</Channel>
+  </Head>
+ </Mode>
+ <Mode Name="10 Channel">
+  <Channel Number="0">Pan</Channel>
+  <Channel Number="1">Tilt</Channel>
+  <Channel Number="2">Colour Wheel</Channel>
+  <Channel Number="3">Gobo</Channel>
+  <Channel Number="4">Strobe</Channel>
+  <Channel Number="5">Dimmer</Channel>
+  <Channel Number="6">Pan/Tilt Speed</Channel>
+  <Channel Number="7">Auto / Music Programs</Channel>
+  <Channel Number="8">Reset</Channel>
+  <Channel Number="9">LED Ring</Channel>
+  <Head>
+   <Channel>2</Channel>
+   <Channel>3</Channel>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+  </Head>
+ </Mode>
+ <Physical>
+  <Bulb Type="" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="5-pin"/>
+ </Physical>
+</FixtureDefinition>

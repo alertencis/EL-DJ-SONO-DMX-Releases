@@ -98,6 +98,9 @@ public:
 
     /// Stop the server and listening for new connections.
     void close();
+
+    /// False when the port could not be opened
+    bool isListening() const { return m_tcpServer != nullptr; }
 Q_SIGNALS:
     /// Emitted when a client makes a new request to the server.
     /** The slot should use the given @c request and @c response

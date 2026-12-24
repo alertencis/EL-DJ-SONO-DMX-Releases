@@ -41,10 +41,7 @@
   #include "debugbox.h"
 #endif
 
-#include "virtualconsole.h"
-#include "simpledesk.h"
-#include "webaccess.h"
-#include "webaccessauth.h"
+#include "webremote.h"
 #include "app.h"
 #include "doc.h"
 #include "updatechecker.h"
@@ -364,18 +361,11 @@ int main(int argc, char** argv)
     if (QLCArgs::kioskMode == true && QLCArgs::closeButtonRect.isValid() == true)
         app.createKioskCloseButton(QLCArgs::closeButtonRect);
 
+    WebRemote *webRemote = new WebRemote(&app);
     if (QLCArgs::enableWebAccess == true)
-    {
-        WebAccess *webAccess = new WebAccess(app.doc(), VirtualConsole::instance(), SimpleDesk::instance(),
-                                             QLCArgs::webAccessPort, QLCArgs::enableWebAuth, QLCArgs::webAccessPasswordFile);
-
-        QObject::connect(webAccess, SIGNAL(toggleDocMode()),
-                &app, SLOT(slotModeToggle()));
-        QObject::connect(webAccess, SIGNAL(loadProject(QString)),
-                &app, SLOT(slotLoadDocFromMemory(QString)));
-        QObject::connect(webAccess, SIGNAL(storeAutostartProject(QString)),
-                &app, SLOT(slotSaveAutostart(QString)));
-    }
+        webRemote->start(QLCArgs::webAccessPort, QLCArgs::enableWebAuth, QLCArgs::webAccessPasswordFile);
+    else
+        webRemote->autoStart();
 
     /* Not for a computer dedicated to a show */
     if (QLCArgs::operate == false && QLCArgs::kioskMode == false && QLCArgs::noGui == false)

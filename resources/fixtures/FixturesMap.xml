@@ -23,6 +23,9 @@
     <F n="AFX-Spot-180-LED" m="Spot 180 LED"/>
     <F n="AFX-Spot-60-LED" m="Spot 60 LED"/>
   </M>
+  <M n="AFX_Light">
+    <F n="AFX-Light-8BEAM-FX" m="8BEAM-FX"/>
+  </M>
   <M n="AGPtek">
     <F n="AGPtek-RGB-6ch-crystal-ball" m="RGB 6ch crystal ball"/>
   </M>
@@ -312,6 +315,7 @@
     <F n="Blizzard-Lighting-Weather-System" m="Weather System"/>
   </M>
   <M n="BoomToneDJ">
+    <F n="BoomToneDJ-Dymano-Scan-LED" m="Dymano Scan LED"/>
     <F n="BoomToneDJ-Froggy-LED-RGBW" m="Froggy LED RGBW"/>
     <F n="BoomToneDJ-KUB-500-RGB" m="KUB 500 RGB"/>
     <F n="BoomToneDJ-LED-PAR-7X10W-5in1" m="LED PAR 7X10W 5in1"/>
@@ -575,6 +579,7 @@
     <F n="Chauvet-Scorpion-Bar-RG" m="Scorpion Bar RG"/>
     <F n="Chauvet-Scorpion-Dual-RGB" m="Scorpion Dual RGB"/>
     <F n="Chauvet-Scorpion-Dual" m="Scorpion Dual"/>
+    <F n="Chauvet-Scorpion-GBC-2.0" m="Scorpion GBC 2.0"/>
     <F n="Chauvet-Scorpion-Storm-FX-RGB" m="Scorpion Storm FX RGB"/>
     <F n="Chauvet-Scorpion-Storm-RGX" m="Scorpion Storm RGX"/>
     <F n="Chauvet-Shocker-90-IRC-QRG" m="Shocker 90 IRC&#10;QRG"/>
@@ -691,6 +696,8 @@
     <F n="Contest-EvoraB2R" m="Evora B2R"/>
     <F n="Contest-HazeTEC" m="HazeTEC"/>
     <F n="Contest-irLED64-18x10FIVE" m="irLED64-18x10FIVE"/>
+    <F n="Contest-LED-GUN-9541" m="LED-GUN 9541"/>
+    <F n="Contest-LED-WINGS" m="LED-WINGS"/>
     <F n="Contest-LedColor" m="LedColor"/>
     <F n="Contest-Mini-Head-10W" m="Mini-Head 10W"/>
     <F n="Contest-MiniCube-6TCb" m="MiniCube-6TCb"/>
@@ -726,6 +733,16 @@
   <M n="EK">
     <F n="EK-E3-LED-Spot" m="E3 LED Spot"/>
     <F n="EK-R3-Wash" m="R3 Wash"/>
+  </M>
+  <M n="EL_DJ_SONO">
+    <F n="EL-DJ-SONO-BEEMOVE-SPOT40" m="BEEMOVE SPOT40"/>
+    <F n="EL-DJ-SONO-LPC010" m="LPC010"/>
+    <F n="EL-DJ-SONO-MINI-GOBO-MOVIN-HEAD-LIGHT" m="MINI GOBO MOVIN HEAD LIGHT"/>
+    <F n="EL-DJ-SONO-MINI-MOVIN-HEAD-LIGHT" m="MINI MOVIN HEAD LIGHT"/>
+    <F n="EL-DJ-SONO-mini-spider-light" m="mini spider light"/>
+    <F n="EL-DJ-SONO-Motion-Beam-5" m="Motion Beam 5"/>
+    <F n="EL-DJ-SONO-PartyBar-Derby" m="PartyBar Derby"/>
+    <F n="EL-DJ-SONO-ZQ02021-Beam-Pro-100W" m="ZQ02021 Beam Pro 100W"/>
   </M>
   <M n="Elation">
     <F n="Elation-Color-Spot-150" m="Color Spot 150"/>
@@ -1094,6 +1111,7 @@
   </M>
   <M n="Ibiza">
     <F n="Ibiza-400-RGB" m="400 RGB"/>
+    <F n="Ibiza-lmh250" m="lmh250"/>
     <F n="Ibiza-Mini-Moving-STAR-WASH" m="Mini-Moving - STAR-WASH"/>
     <F n="Ibiza-PAR-LED-710" m="PAR LED 710"/>
     <F n="Ibiza-PAR-LED-712IR" m="PAR LED 712IR"/>

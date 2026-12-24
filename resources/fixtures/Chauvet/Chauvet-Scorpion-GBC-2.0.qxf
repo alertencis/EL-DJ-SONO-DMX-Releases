@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1-2</Version>
+  <Author>Manual Import</Author>
+ </Creator>
+ <Manufacturer>Chauvet</Manufacturer>
+ <Model>Scorpion GBC 2.0</Model>
+ <Type>Laser</Type>
+ <Channel Name="Control Mode">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="17">Mode Manuel</Capability>
+  <Capability Min="18" Max="35">Automatique Rapide Couleur 1 (Vert)</Capability>
+  <Capability Min="36" Max="53">Automatique Lent Couleur 1 (Vert)</Capability>
+  <Capability Min="54" Max="71">Automatique Rapide Couleur 2 (Bleu)</Capability>
+  <Capability Min="72" Max="89">Automatique Lent Couleur 2 (Bleu)</Capability>
+  <Capability Min="90" Max="107">Automatique Rapide Couleur 3 (Cyan)</Capability>
+  <Capability Min="108" Max="125">Automatique Lent Couleur 3 (Cyan)</Capability>
+  <Capability Min="126" Max="143">Automatique Rapide Couleurs Mixtes</Capability>
+  <Capability Min="144" Max="161">Automatique Lent Couleurs Mixtes</Capability>
+  <Capability Min="162" Max="179">Son Couleur 1 (Vert)</Capability>
+  <Capability Min="180" Max="197">Son Couleur 2 (Bleu)</Capability>
+  <Capability Min="198" Max="215">Son Couleur 3 (Cyan)</Capability>
+  <Capability Min="216" Max="233">Son Couleurs Mixtes</Capability>
+  <Capability Min="234" Max="255">Aléatoire (Auto)</Capability>
+ </Channel>
+ <Channel Name="Sélection Motif (CH1 entre 0-17 seulement)">
+  <Group Byte="0">Beam</Group>
+  <Capability Min="0" Max="7">Motif 1 - Cercle plein</Capability>
+  <Capability Min="8" Max="15">Motif 2 - Cercle</Capability>
+  <Capability Min="16" Max="23">Motif 3 - Triangle</Capability>
+  <Capability Min="24" Max="31">Motif 4 - Carré plein</Capability>
+  <Capability Min="32" Max="39">Motif 5 - Rectangle pointillé</Capability>
+  <Capability Min="40" Max="47">Motif 6 - Carré</Capability>
+  <Capability Min="48" Max="55">Motif 7 - Croix</Capability>
+  <Capability Min="56" Max="63">Motif 8 - Étoile</Capability>
+  <Capability Min="64" Max="71">Motif 9 - Équerre</Capability>
+  <Capability Min="72" Max="79">Motif 10 - X</Capability>
+  <Capability Min="80" Max="87">Motif 11 - Spirale</Capability>
+  <Capability Min="88" Max="95">Motif 12 - Demi-cercles</Capability>
+  <Capability Min="96" Max="103">Motif 13 - Arc</Capability>
+  <Capability Min="104" Max="111">Motif 14 - Parenthèse</Capability>
+  <Capability Min="112" Max="119">Motif 15 - Double triangle</Capability>
+  <Capability Min="120" Max="127">Motif 16 - Zigzag</Capability>
+  <Capability Min="128" Max="135">Motif 17 - Triangle grand</Capability>
+  <Capability Min="136" Max="143">Motif 18 - Double V</Capability>
+  <Capability Min="144" Max="151">Motif 19 - Rectangle large</Capability>
+  <Capability Min="152" Max="159">Motif 20 - Ligne pleine</Capability>
+  <Capability Min="160" Max="167">Motif 21 - Tirets espacés</Capability>
+  <Capability Min="168" Max="175">Motif 22 - Tirets épais</Capability>
+  <Capability Min="176" Max="183">Motif 23 - Vide</Capability>
+  <Capability Min="184" Max="191">Motif 24 - Croix fine</Capability>
+  <Capability Min="192" Max="199">Motif 25 - Lignes diagonales</Capability>
+  <Capability Min="200" Max="207">Motif 26 - Chevrons</Capability>
+  <Capability Min="208" Max="215">Motif 27 - Petit carré</Capability>
+  <Capability Min="216" Max="223">Motif 28 - Deux petits carrés</Capability>
+  <Capability Min="224" Max="231">Motif 29 - Cercle ouvert</Capability>
+  <Capability Min="232" Max="235">Motif 30 - Points</Capability>
+  <Capability Min="236" Max="247">Motif 31 - Points espacés</Capability>
+  <Capability Min="248" Max="255">Motif 32 - Points dispersés</Capability>
+ </Channel>
+ <Channel Name="Sélection Couleur">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="24">Blackout</Capability>
+  <Capability Min="25" Max="49">Couleur Préprogrammée</Capability>
+  <Capability Min="50" Max="74">Couleur 1 (Vert)</Capability>
+  <Capability Min="75" Max="99">Couleur 2 (Bleu)</Capability>
+  <Capability Min="100" Max="124">Couleur 3 (Cyan)</Capability>
+  <Capability Min="125" Max="149">Alternance Couleur 1/2</Capability>
+  <Capability Min="150" Max="174">Alternance Couleur 2/3</Capability>
+  <Capability Min="175" Max="199">Alternance Couleur 1/3</Capability>
+  <Capability Min="200" Max="224">Alternance Couleur 1/2/3</Capability>
+  <Capability Min="225" Max="255">Défilement Couleurs</Capability>
+ </Channel>
+ <Channel Name="Vitesse Changement Couleur">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="4">Stop</Capability>
+  <Capability Min="5" Max="255">Lent à Rapide</Capability>
+ </Channel>
+ <Channel Name="Zoom">
+  <Group Byte="0">Beam</Group>
+  <Capability Min="0" Max="127">100% à 5%</Capability>
+  <Capability Min="128" Max="169">Macro Zoom Avant</Capability>
+  <Capability Min="170" Max="209">Macro Zoom Arrière</Capability>
+  <Capability Min="210" Max="255">Macro Zoom Avant et Arrière</Capability>
+ </Channel>
+ <Channel Name="Mouvement Axe X - Pan">
+  <Group Byte="0">Pan</Group>
+  <Capability Min="0" Max="127">128 positions sur l'axe Y</Capability>
+  <Capability Min="128" Max="191">Gauche vers Droite vers Gauche (Lent à Rapide)</Capability>
+  <Capability Min="192" Max="255">Gauche vers Droite vers Gauche (Rapide à Lent)</Capability>
+ </Channel>
+ <Channel Name="Mouvement Axe Y - Tilt">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="127">128 positions sur l'axe X</Capability>
+  <Capability Min="128" Max="191">Haut vers Bas vers Haut (Lent à Rapide)</Capability>
+  <Capability Min="192" Max="255">Haut vers Bas vers Haut (Rapide à Lent)</Capability>
+ </Channel>
+ <Channel Name="Roulement Axe X">
+  <Group Byte="0">Pan</Group>
+  <Capability Min="0" Max="127">Roulement Axe Y - Positions</Capability>
+  <Capability Min="128" Max="191">Roulement (Lent à Rapide)</Capability>
+  <Capability Min="192" Max="255">Roulement (Rapide à Lent)</Capability>
+ </Channel>
+ <Channel Name="Roulement Axe Y">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="127">Roulement Axe Y - Positions</Capability>
+  <Capability Min="128" Max="191">Roulement (Lent à Rapide)</Capability>
+  <Capability Min="192" Max="255">Roulement (Rapide à Lent)</Capability>
+ </Channel>
+ <Channel Name="Rotation">
+  <Group Byte="0">Pan</Group>
+  <Capability Min="0" Max="127">Roulement Axe Z - Positions</Capability>
+  <Capability Min="128" Max="191">Rotation Sens Horaire</Capability>
+  <Capability Min="192" Max="255">Rotation Sens Anti-Horaire</Capability>
+ </Channel>
+ <Mode Name="10 Canaux">
+  <Physical>
+   <Bulb Type="Laser" Lumens="0" ColourTemperature="0"/>
+   <Dimensions Weight="2.7" Width="276" Height="187" Depth="215"/>
+   <Lens Name="Other" DegreesMin="1" DegreesMax="36"/>
+   <Focus Type="Head" PanMax="43" TiltMax="39"/>
+   <Technical PowerConsumption="16" DmxConnector="3-pin"/>
+  </Physical>
+  <Channel Number="0">Control Mode</Channel>
+  <Channel Number="1">Sélection Motif (CH1 entre 0-17 seulement)</Channel>
+  <Channel Number="2">Sélection Couleur</Channel>
+  <Channel Number="3">Vitesse Changement Couleur</Channel>
+  <Channel Number="4">Zoom</Channel>
+  <Channel Number="5">Mouvement Axe X - Pan</Channel>
+  <Channel Number="6">Mouvement Axe Y - Tilt</Channel>
+  <Channel Number="7">Roulement Axe X</Channel>
+  <Channel Number="8">Roulement Axe Y</Channel>
+  <Channel Number="9">Rotation</Channel>
+ </Mode>
+ <Physical>
+  <Bulb Type="" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="2.7" Width="276" Height="187" Depth="215"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="5-pin"/>
+ </Physical>
+</FixtureDefinition>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1-2</Version>
+  <Author>EL DJ SONO</Author>
+ </Creator>
+ <Manufacturer>Ibiza</Manufacturer>
+ <Model>lmh250</Model>
+ <Type>Moving Head</Type>
+ <Channel Name="pan">
+  <Group Byte="0">Pan</Group>
+  <Capability Min="0" Max="255">pan</Capability>
+ </Channel>
+ <Channel Name="tilt">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="255">0-100%</Capability>
+ </Channel>
+ <Channel Name="pan 1">
+  <Group Byte="0">Nothing</Group>
+  <Capability Min="0" Max="255">pan</Capability>
+ </Channel>
+ <Channel Name="tilt 2">
+  <Group Byte="0">Nothing</Group>
+  <Capability Min="0" Max="255">pan</Capability>
+ </Channel>
+ <Channel Name="rouge">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">0-100%</Capability>
+ </Channel>
+ <Channel Name="blue">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">0-100%</Capability>
+ </Channel>
+ <Channel Name="vert">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">0-100%</Capability>
+ </Channel>
+ <Channel Name="blanc">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">0-100%</Capability>
+ </Channel>
+ <Channel Name="arc ciel">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="9">no</Capability>
+  <Capability Min="10" Max="255">couleur arc ciel</Capability>
+ </Channel>
+ <Channel Name="strobe">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="9">no</Capability>
+  <Capability Min="10" Max="255">strobe</Capability>
+ </Channel>
+ <Channel Name="variateur">
+  <Group Byte="0">Nothing</Group>
+  <Capability Min="0" Max="255">Sans nom</Capability>
+ </Channel>
+ <Channel Name="speed move">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">0-100%</Capability>
+ </Channel>
+ <Channel Name="effect">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="69">no</Capability>
+  <Capability Min="70" Max="109">black out</Capability>
+  <Capability Min="110" Max="129">no</Capability>
+  <Capability Min="130" Max="149">reset</Capability>
+  <Capability Min="150" Max="169">no</Capability>
+  <Capability Min="170" Max="189">mode auto</Capability>
+  <Capability Min="190" Max="209">no</Capability>
+  <Capability Min="210" Max="255">mode musique</Capability>
+ </Channel>
+ <Channel Name="lumiere">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">0-100%</Capability>
+ </Channel>
+ <Mode Name="13">
+  <Channel Number="0">pan</Channel>
+  <Channel Number="1">pan 1</Channel>
+  <Channel Number="2">tilt</Channel>
+  <Channel Number="3">tilt 2</Channel>
+  <Channel Number="4">variateur</Channel>
+  <Channel Number="5">lumiere</Channel>
+  <Channel Number="6">strobe</Channel>
+  <Channel Number="7">rouge</Channel>
+  <Channel Number="8">vert</Channel>
+  <Channel Number="9">blue</Channel>
+  <Channel Number="10">blanc</Channel>
+  <Channel Number="11">effect</Channel>
+  <Channel Number="12">arc ciel</Channel>
+  <Channel Number="13">speed move</Channel>
+ </Mode>
+ <Physical>
+  <Bulb Type="" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="5-pin"/>
+ </Physical>
+</FixtureDefinition>

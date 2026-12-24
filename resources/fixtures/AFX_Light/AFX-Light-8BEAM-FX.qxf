@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1-2</Version>
+  <Author>AFX Light 8BEAM-FX</Author>
+ </Creator>
+ <Manufacturer>AFX Light</Manufacturer>
+ <Model>8BEAM-FX</Model>
+ <Type>Moving Head</Type>
+ <Channel Name="Motor 1 (Tilt 1)" Preset="PositionTilt"/>
+ <Channel Name="Motor 2 (Tilt 2)" Preset="PositionPan"/>
+ <Channel Name="Dimmer général">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Intensité 0-100%</Capability>
+ </Channel>
+ <Channel Name="Strobe">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="9">Pas de strobe</Capability>
+  <Capability Min="10" Max="255">Strobe lent à rapide</Capability>
+ </Channel>
+ <Channel Name="Rouge (global)">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Rouge 0-100%</Capability>
+ </Channel>
+ <Channel Name="Vert (global)">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Vert 0-100%</Capability>
+ </Channel>
+ <Channel Name="Bleu (global)">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Bleu 0-100%</Capability>
+ </Channel>
+ <Channel Name="Blanc (global)">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">Blanc 0-100%</Capability>
+ </Channel>
+ <Channel Name="Sélection programme (10CH)">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="7">Pas de programme</Capability>
+  <Capability Min="8" Max="17">Programme 1</Capability>
+  <Capability Min="18" Max="27">Programme 2</Capability>
+  <Capability Min="28" Max="37">Programme 3</Capability>
+  <Capability Min="38" Max="47">Programme 4</Capability>
+  <Capability Min="48" Max="57">Programme 5</Capability>
+  <Capability Min="58" Max="67">Programme 6</Capability>
+  <Capability Min="68" Max="77">Programme 7</Capability>
+  <Capability Min="78" Max="87">Programme 8</Capability>
+  <Capability Min="88" Max="97">Programme 9</Capability>
+  <Capability Min="98" Max="107">Programme 10</Capability>
+  <Capability Min="108" Max="117">Programme 11</Capability>
+  <Capability Min="118" Max="127">Programme 12</Capability>
+  <Capability Min="128" Max="136">Programme 13</Capability>
+  <Capability Min="137" Max="146">Programme 14</Capability>
+  <Capability Min="147" Max="156">Programme 15</Capability>
+  <Capability Min="157" Max="166">Programme 16</Capability>
+  <Capability Min="167" Max="176">Programme 17</Capability>
+  <Capability Min="177" Max="186">Programme 18</Capability>
+  <Capability Min="187" Max="196">Programme 19</Capability>
+  <Capability Min="197" Max="206">Programme 20</Capability>
+  <Capability Min="207" Max="216">Programme 21</Capability>
+  <Capability Min="217" Max="226">Programme 22</Capability>
+  <Capability Min="227" Max="236">Programme 23</Capability>
+  <Capability Min="237" Max="246">Programme 24</Capability>
+  <Capability Min="247" Max="255">Programme 25</Capability>
+ </Channel>
+ <Channel Name="Vitesse programme (10CH)">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Lent à rapide</Capability>
+ </Channel>
+ <Channel Name="LED 1 Rouge">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Rouge 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 1 Vert">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Vert 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 1 Bleu">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Bleu 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 1 Blanc">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">Blanc 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 2 Rouge">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Rouge 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 2 Vert">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Vert 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 2 Bleu">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Bleu 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 2 Blanc">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">Blanc 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 3 Rouge">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Rouge 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 3 Vert">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Vert 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 3 Bleu">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Bleu 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 3 Blanc">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">Blanc 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 4 Rouge">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Rouge 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 4 Vert">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Vert 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 4 Bleu">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Bleu 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 4 Blanc">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">Blanc 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 5 Rouge">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Rouge 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 5 Vert">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Vert 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 5 Bleu">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Bleu 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 5 Blanc">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">Blanc 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 6 Rouge">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Rouge 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 6 Vert">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Vert 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 6 Bleu">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Bleu 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 6 Blanc">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">Blanc 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 7 Rouge">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Rouge 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 7 Vert">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Vert 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 7 Bleu">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Bleu 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 7 Blanc">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">Blanc 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 8 Rouge">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Red</Colour>
+  <Capability Min="0" Max="255">Rouge 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 8 Vert">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Green</Colour>
+  <Capability Min="0" Max="255">Vert 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 8 Bleu">
+  <Group Byte="0">Intensity</Group>
+  <Colour>Blue</Colour>
+  <Capability Min="0" Max="255">Bleu 0-100%</Capability>
+ </Channel>
+ <Channel Name="LED 8 Blanc">
+  <Group Byte="0">Intensity</Group>
+  <Colour>White</Colour>
+  <Capability Min="0" Max="255">Blanc 0-100%</Capability>
+ </Channel>
+ <Mode Name="10 Canaux">
+  <Channel Number="0">Motor 1 (Tilt 1)</Channel>
+  <Channel Number="1">Motor 2 (Tilt 2)</Channel>
+  <Channel Number="2">Dimmer général</Channel>
+  <Channel Number="3">Strobe</Channel>
+  <Channel Number="4">Rouge (global)</Channel>
+  <Channel Number="5">Vert (global)</Channel>
+  <Channel Number="6">Bleu (global)</Channel>
+  <Channel Number="7">Blanc (global)</Channel>
+  <Channel Number="8">Sélection programme (10CH)</Channel>
+  <Channel Number="9">Vitesse programme (10CH)</Channel>
+  <Head>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+   <Channel>6</Channel>
+   <Channel>7</Channel>
+  </Head>
+ </Mode>
+ <Mode Name="36 Canaux">
+  <Channel Number="0">Motor 1 (Tilt 1)</Channel>
+  <Channel Number="1">Motor 2 (Tilt 2)</Channel>
+  <Channel Number="2">Dimmer général</Channel>
+  <Channel Number="3">Strobe</Channel>
+  <Channel Number="4">LED 1 Rouge</Channel>
+  <Channel Number="5">LED 1 Vert</Channel>
+  <Channel Number="6">LED 1 Bleu</Channel>
+  <Channel Number="7">LED 1 Blanc</Channel>
+  <Channel Number="8">LED 2 Rouge</Channel>
+  <Channel Number="9">LED 2 Vert</Channel>
+  <Channel Number="10">LED 2 Bleu</Channel>
+  <Channel Number="11">LED 2 Blanc</Channel>
+  <Channel Number="12">LED 3 Rouge</Channel>
+  <Channel Number="13">LED 3 Vert</Channel>
+  <Channel Number="14">LED 3 Bleu</Channel>
+  <Channel Number="15">LED 3 Blanc</Channel>
+  <Channel Number="16">LED 4 Rouge</Channel>
+  <Channel Number="17">LED 4 Vert</Channel>
+  <Channel Number="18">LED 4 Bleu</Channel>
+  <Channel Number="19">LED 4 Blanc</Channel>
+  <Channel Number="20">LED 5 Rouge</Channel>
+  <Channel Number="21">LED 5 Vert</Channel>
+  <Channel Number="22">LED 5 Bleu</Channel>
+  <Channel Number="23">LED 5 Blanc</Channel>
+  <Channel Number="24">LED 6 Rouge</Channel>
+  <Channel Number="25">LED 6 Vert</Channel>
+  <Channel Number="26">LED 6 Bleu</Channel>
+  <Channel Number="27">LED 6 Blanc</Channel>
+  <Channel Number="28">LED 7 Rouge</Channel>
+  <Channel Number="29">LED 7 Vert</Channel>
+  <Channel Number="30">LED 7 Bleu</Channel>
+  <Channel Number="31">LED 7 Blanc</Channel>
+  <Channel Number="32">LED 8 Rouge</Channel>
+  <Channel Number="33">LED 8 Vert</Channel>
+  <Channel Number="34">LED 8 Bleu</Channel>
+  <Channel Number="35">LED 8 Blanc</Channel>
+ </Mode>
+ <Physical>
+  <Bulb Type="" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="3-pin"/>
+ </Physical>
+</FixtureDefinition>

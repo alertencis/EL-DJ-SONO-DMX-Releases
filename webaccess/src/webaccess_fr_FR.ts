@@ -212,6 +212,18 @@
         <source>Configuration</source>
         <translation>Configuration</translation>
     </message>
+    <message>
+        <source>Fit to screen</source>
+        <translation>Ajuster à l'écran</translation>
+    </message>
+    <message>
+        <source>Start the show mode</source>
+        <translation>Passer en mode opération</translation>
+    </message>
+    <message>
+        <source>Connection lost, trying again...</source>
+        <translation>Connexion perdue, nouvel essai...</translation>
+    </message>
 </context>
 <context>
     <name>WebAccessBase</name>
@@ -275,6 +287,22 @@
         <location filename="webaccessbase.cpp" line="614"/>
         <source>Autostart configuration changed</source>
         <translation type="unfinished">Configuration du démarrage automatique modifiée</translation>
+    </message>
+    <message>
+        <source>Too many wrong codes. Wait one minute.</source>
+        <translation>Trop de codes faux. Attendez une minute.</translation>
+    </message>
+    <message>
+        <source>Wrong code.</source>
+        <translation>Code faux.</translation>
+    </message>
+    <message>
+        <source>Code shown on the computer</source>
+        <translation>Code affiché sur l'ordinateur</translation>
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation>Entrer</translation>
     </message>
 </context>
 <context>

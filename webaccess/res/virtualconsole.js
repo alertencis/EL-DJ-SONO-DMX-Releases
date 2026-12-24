@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -20,6 +22,35 @@
 function initVirtualConsole() {
  updateTime();
 }
+
+/* Zoom of the console, remembered on each device.
+   Never below half size: the buttons would be too small for a finger, the page scrolls instead */
+function fitToScreen() {
+ var contents = document.getElementById("vcContents");
+ var container = document.getElementById("vcScrollContainer");
+ var fit = localStorage.getItem("fit") !== "0";
+ var width = 1, height = 1;
+ contents.style.zoom = 1;
+ for (var i = 0; i < contents.children.length; i++) {
+  var widget = contents.children[i];
+  width = Math.max(width, widget.offsetLeft + widget.offsetWidth);
+  height = Math.max(height, widget.offsetTop + widget.offsetHeight);
+ }
+ contents.style.width = width + "px";
+ contents.style.height = height + "px";
+ if (fit) {
+  contents.style.zoom = Math.max(0.5, Math.min(container.clientWidth / width, container.clientHeight / height));
+ }
+ document.getElementById("fitButton").classList.toggle("button-on", fit);
+}
+
+function toggleFit() {
+ localStorage.setItem("fit", localStorage.getItem("fit") !== "0" ? "0" : "1");
+ fitToScreen();
+}
+
+window.addEventListener("load", fitToScreen);
+window.addEventListener("resize", fitToScreen);
 
 function grandMasterValueChanged(value, displayValue) {
  obj = document.getElementById("vcGMSlider");
@@ -61,11 +92,11 @@ window.addEventListener("load",() => {
  for (var btn of buttons) {
   btn.addEventListener("touchstart", (event) => {
    event.preventDefault();
-   buttonPress(event.target.id);
+   buttonPress(event.currentTarget.id);
   }, false);
   btn.addEventListener("touchend", (event) => {
    event.preventDefault();
-   buttonRelease(event.target.id);
+   buttonRelease(event.currentTarget.id);
   }, false);
  }
 });

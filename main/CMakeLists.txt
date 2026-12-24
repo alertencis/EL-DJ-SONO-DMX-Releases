@@ -2,6 +2,7 @@ set(module_name "qlcplus")
 
 add_executable(${module_name} WIN32
     main.cpp
+    webremote.cpp webremote.h
 )
 
 target_include_directories(${module_name} PRIVATE

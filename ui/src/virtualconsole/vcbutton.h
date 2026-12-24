@@ -5,6 +5,8 @@
   Copyright (c) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -43,6 +45,7 @@ class QEvent;
 
 #define KXMLQLCVCButton     QStringLiteral("Button")
 #define KXMLQLCVCButtonIcon QStringLiteral("Icon")
+#define KXMLQLCVCButtonIconOnly QStringLiteral("IconOnly")
 
 #define KXMLQLCVCButtonFunction     QStringLiteral("Function")
 #define KXMLQLCVCButtonFunctionID   QStringLiteral("ID")
@@ -152,6 +155,15 @@ public:
     /** Set the icon's path */
     void setIconPath(const QString& iconPath);
 
+    /** True when the icon comes from the built-in library: it fills the button */
+    bool hasLibraryIcon() const;
+
+    /** Hide the caption when a library icon is shown */
+    bool iconOnly() const;
+    void setIconOnly(bool enable);
+
+    void setCaption(const QString& text) override;
+
 private:
 
     /** Reload icon file from disk */
@@ -159,6 +171,7 @@ private:
 
 public slots:
     void slotChooseIcon();
+    void slotIconLibrary();
     void slotResetIcon();
 
 protected:
@@ -166,6 +179,9 @@ protected:
     QIcon m_icon;
     QSize m_iconSize;
 
+    bool m_iconOnly;
+
+    QAction* m_iconLibraryAction;
     QAction* m_chooseIconAction;
     QAction* m_resetIconAction;
 

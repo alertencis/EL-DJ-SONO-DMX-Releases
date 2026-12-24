@@ -776,6 +776,12 @@ void App::initActions()
     }
 }
 
+void App::addToolBarAction(QAction *action)
+{
+    if (m_toolbar != NULL)
+        m_toolbar->insertAction(m_controlFullScreenAction, action);
+}
+
 void App::initToolBar()
 {
     m_toolbar = new QToolBar(tr("Workspace"), this);

@@ -5,6 +5,8 @@
   Copyright (c) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -206,7 +208,7 @@ QString Doc::workspacePath() const
 
 QString Doc::normalizeComponentPath(const QString& filePath) const
 {
-    if (filePath.isEmpty())
+    if (filePath.isEmpty() || filePath.startsWith(":/"))
         return filePath;
 
     QFileInfo f(filePath);
@@ -223,7 +225,7 @@ QString Doc::normalizeComponentPath(const QString& filePath) const
 
 QString Doc::denormalizeComponentPath(const QString& filePath) const
 {
-    if (filePath.isEmpty())
+    if (filePath.isEmpty() || filePath.startsWith(":/"))
         return filePath;
 
     return QFileInfo(QDir(workspacePath()), filePath).absoluteFilePath();

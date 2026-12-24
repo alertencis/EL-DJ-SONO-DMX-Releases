@@ -5,6 +5,8 @@
   Copyright (c) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -57,6 +59,7 @@
 #include "vcsoloframe.h"
 #include "vcbutton.h"
 #include "function.h"
+#include "vcicondialog.h"
 #include "apputil.h"
 #include "chaser.h"
 #include "doc.h"
@@ -69,6 +72,7 @@ const QSize VCButton::defaultSize(QSize(50, 50));
 
 VCButton::VCButton(QWidget* parent, Doc* doc) : VCWidget(parent, doc)
     , m_iconPath()
+    , m_iconOnly(false)
     , m_blackoutFadeOutTime(0)
     , m_startupIntensityEnabled(false)
     , m_startupIntensity(1.0)
@@ -82,13 +86,17 @@ VCButton::VCButton(QWidget* parent, Doc* doc) : VCWidget(parent, doc)
     m_function = Function::invalidId();
 
     setType(VCWidget::ButtonWidget);
+    m_action = Action(-1); // avoid use of uninitialized value
     setCaption(QString());
     setState(Inactive);
-    m_action = Action(-1); // avoid use of uninitialized value
     setAction(Toggle);
     setFrameStyle(KVCFrameStyleNone);
 
     /* Menu actions */
+    m_iconLibraryAction = new QAction(QIcon(":/color.png"), tr("Icon library..."), this);
+    connect(m_iconLibraryAction, SIGNAL(triggered(bool)),
+            this, SLOT(slotIconLibrary()));
+
     m_chooseIconAction = new QAction(QIcon(":/image.png"), tr("Choose..."),
                                      this);
     m_chooseIconAction->setShortcut(QKeySequence("SHIFT+C"));
@@ -160,6 +168,7 @@ bool VCButton::copyFrom(const VCWidget* widget)
 
     /* Copy button-specific stuff */
     setIconPath(button->iconPath());
+    setIconOnly(button->iconOnly());
     setKeySequence(button->keySequence());
     setFunction(button->function());
     enableStartupIntensity(button->isStartupIntensityEnabled());
@@ -300,6 +309,52 @@ void VCButton::setIconPath(const QString& iconPath)
     update();
 }
 
+bool VCButton::hasLibraryIcon() const
+{
+    return m_iconPath.startsWith(VCIconDialog::path()) && m_action != Blackout && m_action != StopAll;
+}
+
+bool VCButton::iconOnly() const
+{
+    return m_iconOnly;
+}
+
+void VCButton::setIconOnly(bool enable)
+{
+    m_iconOnly = enable;
+    updateIcon();
+    m_doc->setModified();
+    update();
+}
+
+void VCButton::setCaption(const QString& text)
+{
+    VCWidget::setCaption(text);
+    updateIcon();
+}
+
+void VCButton::slotIconLibrary()
+{
+    /* No point coming here if there is no VC */
+    VirtualConsole *vc = VirtualConsole::instance();
+    if (vc == NULL)
+        return;
+
+    VCIconDialog dialog(this, iconPath(), iconPath().isEmpty() || iconOnly());
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+
+    foreach (VCWidget *widget, vc->selectedWidgets())
+    {
+        VCButton *button = qobject_cast<VCButton*> (widget);
+        if (button != NULL)
+        {
+            button->setIconPath(dialog.iconPath());
+            button->setIconOnly(dialog.iconOnly());
+        }
+    }
+}
+
 void VCButton::slotChooseIcon()
 {
     /* No point coming here if there is no VC */
@@ -348,6 +403,9 @@ void VCButton::updateIcon()
         m_icon = QIcon();
         m_iconSize = QSize(-1, -1);
     }
+
+    /* The hidden caption stays readable under the mouse */
+    setToolTip(hasLibraryIcon() && m_iconOnly ? caption() : QString());
 }
 
 void VCButton::slotResetIcon()
@@ -884,6 +942,7 @@ QMenu* VCButton::customMenu(QMenu* parentMenu) const
 {
     QMenu* menu = new QMenu(parentMenu);
     menu->setTitle(tr("Icon"));
+    menu->addAction(m_iconLibraryAction);
     menu->addAction(m_chooseIconAction);
     menu->addAction(m_resetIconAction);
 
@@ -924,6 +983,7 @@ bool VCButton::loadXML(QXmlStreamReader &root)
     loadXMLCommon(root);
 
     /* Icon */
+    setIconOnly(root.attributes().value(KXMLQLCVCButtonIconOnly) == KXMLQLCTrue);
     setIconPath(m_doc->denormalizeComponentPath(root.attributes().value(KXMLQLCVCButtonIcon).toString()));
 
     /* Children */
@@ -1000,6 +1060,8 @@ bool VCButton::saveXML(QXmlStreamWriter *doc)
 
     /* Icon */
     doc->writeAttribute(KXMLQLCVCButtonIcon, m_doc->normalizeComponentPath(iconPath()));
+    if (iconOnly())
+        doc->writeAttribute(KXMLQLCVCButtonIconOnly, KXMLQLCTrue);
 
     /* Window state */
     saveXMLWindowState(doc);
@@ -1070,8 +1132,11 @@ void VCButton::paintEvent(QPaintEvent* e)
         option.state |= QStyle::State_Enabled;
 
     /* Icon */
-    option.icon = m_icon;
-    option.iconSize = m_iconSize;
+    if (hasLibraryIcon() == false)
+    {
+        option.icon = m_icon;
+        option.iconSize = m_iconSize;
+    }
 
     /* Paint the button */
     QPainter painter(this);
@@ -1101,7 +1166,20 @@ void VCButton::paintEvent(QPaintEvent* e)
     }
 
     /* Paint caption with text wrapping */
-    if (caption().isEmpty() == false)
+    if (hasLibraryIcon())
+    {
+        QRect area = rect().adjusted(6, 6, -6, -6);
+        if (m_iconOnly == false && caption().isEmpty() == false)
+        {
+            QRect textArea = area;
+            textArea.setTop(area.bottom() - qMin(fontMetrics().height(), area.height() / 2));
+            area.setBottom(textArea.top() - 1);
+            style()->drawItemText(&painter, textArea, Qt::AlignCenter, palette(), (mode() == Doc::Operate),
+                                  fontMetrics().elidedText(caption(), Qt::ElideRight, textArea.width()));
+        }
+        m_icon.paint(&painter, area);
+    }
+    else if (caption().isEmpty() == false)
     {
         style()->drawItemText(&painter,
                               rect(),

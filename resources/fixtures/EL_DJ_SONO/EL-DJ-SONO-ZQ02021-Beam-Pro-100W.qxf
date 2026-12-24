@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.1-2</Version>
+  <Author>Custom</Author>
+ </Creator>
+ <Manufacturer>EL DJ SONO</Manufacturer>
+ <Model>ZQ02021 Beam Pro 100W</Model>
+ <Type>Moving Head</Type>
+ <Channel Name="Pan">
+  <Group Byte="0">Pan</Group>
+  <Capability Min="0" Max="255">Pan 0° to 540°</Capability>
+ </Channel>
+ <Channel Name="Pan Fine" Preset="NoFunction"/>
+ <Channel Name="Tilt">
+  <Group Byte="0">Tilt</Group>
+  <Capability Min="0" Max="255">Tilt 0° to 270°</Capability>
+ </Channel>
+ <Channel Name="Tilt Fine" Preset="NoFunction"/>
+ <Channel Name="Colour Wheel">
+  <Group Byte="0">Colour</Group>
+  <Capability Min="0" Max="15" Preset="ColorMacro" Res1="#ffffff">Open (White)</Capability>
+  <Capability Min="16" Max="31" Preset="ColorMacro" Res1="#ff0000">Red</Capability>
+  <Capability Min="32" Max="47">jaune</Capability>
+  <Capability Min="48" Max="63">vert</Capability>
+  <Capability Min="64" Max="79">orange</Capability>
+  <Capability Min="80" Max="95">bleu</Capability>
+  <Capability Min="96" Max="111" Preset="ColorMacro" Res1="#aa55ff">violet</Capability>
+  <Capability Min="112" Max="127" Preset="ColorMacro" Res1="#0000ff">bleu</Capability>
+  <Capability Min="128" Max="255">slow fast no referance</Capability>
+ </Channel>
+ <Channel Name="Gobo Wheel">
+  <Group Byte="0">Gobo</Group>
+  <Capability Min="0" Max="9">Open (no gobo)</Capability>
+  <Capability Min="10" Max="19">Gobo 1</Capability>
+  <Capability Min="20" Max="29">Gobo 2</Capability>
+  <Capability Min="30" Max="39">Gobo 3</Capability>
+  <Capability Min="40" Max="49">Gobo 4</Capability>
+  <Capability Min="50" Max="59">Gobo 5</Capability>
+  <Capability Min="60" Max="69">Gobo 6</Capability>
+  <Capability Min="70" Max="79">Gobo 7</Capability>
+  <Capability Min="80" Max="127">Gobo 8</Capability>
+  <Capability Min="128" Max="189">Gobo shake slow→fast</Capability>
+  <Capability Min="190" Max="255">Gobo scroll slow→fast</Capability>
+ </Channel>
+ <Channel Name="Prism">
+  <Group Byte="0">Prism</Group>
+  <Capability Min="0" Max="9">No prism (open)</Capability>
+  <Capability Min="10" Max="127">18-facet prism IN</Capability>
+  <Capability Min="128" Max="189">Prism rotate CW slow→fast</Capability>
+  <Capability Min="190" Max="255">Prism rotate CCW slow→fast</Capability>
+ </Channel>
+ <Channel Name="Shutter / Strobe">
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="9">Shutter closed (blackout)</Capability>
+  <Capability Min="10" Max="99">Shutter open</Capability>
+  <Capability Min="100" Max="199">Strobe slow→fast (0–25 Hz)</Capability>
+  <Capability Min="200" Max="209">Random strobe</Capability>
+  <Capability Min="210" Max="255">Pulse effect</Capability>
+ </Channel>
+ <Channel Name="Dimmer">
+  <Group Byte="0">Intensity</Group>
+  <Capability Min="0" Max="255">Dimmer 0% to 100%</Capability>
+ </Channel>
+ <Channel Name="mode auto">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="255">Focus</Capability>
+ </Channel>
+ <Channel Name="Pan/Tilt Speed">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="225">Speed fast→slow</Capability>
+  <Capability Min="226" Max="235">Blackout on pan/tilt move</Capability>
+  <Capability Min="236" Max="255">No blackout on move</Capability>
+ </Channel>
+ <Channel Name="Special Functions">
+  <Group Byte="0">Maintenance</Group>
+  <Capability Min="0" Max="79">No function</Capability>
+  <Capability Min="80" Max="84">All motors reset</Capability>
+  <Capability Min="85" Max="87">Scan motor reset</Capability>
+  <Capability Min="88" Max="90">Colour wheel reset</Capability>
+  <Capability Min="91" Max="93">Gobo wheel reset</Capability>
+  <Capability Min="94" Max="96">Prism reset</Capability>
+  <Capability Min="97" Max="99">Focus reset</Capability>
+  <Capability Min="100" Max="119">Internal program 1</Capability>
+  <Capability Min="120" Max="139">Internal program 2</Capability>
+  <Capability Min="140" Max="159">Internal program 3</Capability>
+  <Capability Min="160" Max="179">Internal program 4</Capability>
+  <Capability Min="180" Max="199">Sound active mode</Capability>
+  <Capability Min="200" Max="219">Master/slave sync</Capability>
+  <Capability Min="220" Max="255">Reserved</Capability>
+ </Channel>
+ <Channel Name="No function" Preset="NoFunction"/>
+ <Mode Name="12 Channel">
+  <Channel Number="0">Pan</Channel>
+  <Channel Number="1">Pan Fine</Channel>
+  <Channel Number="2">Tilt</Channel>
+  <Channel Number="3">Tilt Fine</Channel>
+  <Channel Number="4">No function</Channel>
+  <Channel Number="5">Dimmer</Channel>
+  <Channel Number="6">Shutter / Strobe</Channel>
+  <Channel Number="7">Colour Wheel</Channel>
+  <Channel Number="8">Gobo Wheel</Channel>
+  <Channel Number="9">Prism</Channel>
+  <Channel Number="10">mode auto</Channel>
+  <Channel Number="11">Pan/Tilt Speed</Channel>
+  <Channel Number="12">Special Functions</Channel>
+  <Head>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+   <Channel>6</Channel>
+   <Channel>7</Channel>
+   <Channel>8</Channel>
+   <Channel>9</Channel>
+  </Head>
+ </Mode>
+ <Mode Name="8 Channel">
+  <Channel Number="0">Pan</Channel>
+  <Channel Number="1">Tilt</Channel>
+  <Channel Number="2">Colour Wheel</Channel>
+  <Channel Number="3">Gobo Wheel</Channel>
+  <Channel Number="4">Prism</Channel>
+  <Channel Number="5">Shutter / Strobe</Channel>
+  <Channel Number="6">Dimmer</Channel>
+  <Channel Number="7">Special Functions</Channel>
+  <Head>
+   <Channel>2</Channel>
+   <Channel>3</Channel>
+   <Channel>4</Channel>
+   <Channel>5</Channel>
+   <Channel>6</Channel>
+  </Head>
+ </Mode>
+ <Physical>
+  <Bulb Type="" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="5-pin"/>
+ </Physical>
+</FixtureDefinition>
