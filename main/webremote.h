@@ -35,11 +35,13 @@ public:
     /** Start with the options of the command line, without code */
     void start(int port, bool enableAuth, const QString &passwordFile);
 
-    /** Start if the user asked for it in the window */
+    /** Start if the user asked for it in the window, or in the project */
     void autoStart();
 
 private slots:
     void slotShowWindow();
+    /** The project that has just been opened has its own code */
+    void slotWebCodeLoaded();
 
 private:
     /** Start with the code of the user. False if no port is available */
@@ -50,6 +52,9 @@ private:
     /** Digits to type on the phone. Created once, then remembered */
     static QString code(bool renew = false);
 
+    /** Remember the code chosen by the user, and use it from now on */
+    void changeCode(const QString &code);
+
     /** Addresses to open on the phone, the most likely first */
     QStringList addresses() const;
 
@@ -59,6 +64,8 @@ private:
     WebAccess *m_webAccess;
     int m_port;
     bool m_useCode;
+    /** The code asked by the running remote control */
+    QString m_code;
 };
 
 #endif

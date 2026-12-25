@@ -38,6 +38,7 @@
 #include <Qt3DRender/QPaintedTextureImage>
 
 #include "previewcontext.h"
+#include "fixtureutils.h"
 
 class Doc;
 class Fixture;
@@ -89,6 +90,10 @@ typedef struct
     /** Reference to the texture used to render the
      *  currently selected gobo picture */
     GoboTextureImage *m_goboTexture;
+    /** The beams of a fixture that has several of them */
+    FixtureBeams m_beams;
+    /** The channels that can close or strobe the light */
+    QVector<int> m_shutterChannels;
 } SceneItem;
 
 class MainView3D final : public PreviewContext

@@ -6,6 +6,8 @@
                 Stefan Krumm
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -143,6 +145,7 @@ VCXYPad::VCXYPad(QWidget* parent, Doc* doc) : VCWidget(parent, doc)
     m_hRangeSlider->setMaximumPosition(256);
     m_vRangeSlider->setMaximumPosition(256);
 
+    connect(m_area, SIGNAL(positionChanged(const QPointF&)), this, SIGNAL(positionChanged()));
     connect(m_area, SIGNAL(positionChanged(const QPointF&)),
             this, SLOT(slotPositionChanged(const QPointF&)));
     connect(this, SIGNAL(fixturePositions(const QVariantList)),
@@ -354,6 +357,25 @@ QRectF VCXYPad::computeCommonDegreesRange() const
     }
 
     return commonRange;
+}
+
+QPointF VCXYPad::position() const
+{
+    return m_area->position(false);
+}
+
+void VCXYPad::setPosition(QPointF point)
+{
+    if (acceptsInput() == false)
+        return;
+
+    QRectF range = m_area->rangeWindow();
+    if (range.isValid() == false)
+        range = QRectF(0, 0, 256, 256);
+
+    m_area->setPosition(QPointF(CLAMP(point.x(), range.left(), range.right()),
+                                CLAMP(point.y(), range.top(), range.bottom())));
+    m_area->update();
 }
 
 void VCXYPad::updateDegreesRange()
@@ -657,6 +679,8 @@ void VCXYPad::addPreset(const VCXYPadPreset &preset)
 
     connect(presetButton, SIGNAL(clicked(bool)),
             this, SLOT(slotPresetClicked(bool)));
+    /* After the slot above: the other buttons are up to date */
+    connect(presetButton, SIGNAL(clicked(bool)), this, SIGNAL(presetClicked()));
 
     if (mode() == Doc::Design)
         presetWidget->setEnabled(false);
@@ -685,6 +709,32 @@ void VCXYPad::resetPresets()
         delete preset;
     }
     m_presets.clear();
+}
+
+void VCXYPad::clickPreset(int id)
+{
+    if (acceptsInput() == false)
+        return;
+
+    for (auto it = m_presets.constBegin(); it != m_presets.constEnd(); ++it)
+    {
+        if (it.value()->m_id == id)
+        {
+            qobject_cast<QPushButton *>(it.key())->click();
+            return;
+        }
+    }
+}
+
+QStringList VCXYPad::activePresets() const
+{
+    QStringList ids;
+    for (auto it = m_presets.constBegin(); it != m_presets.constEnd(); ++it)
+    {
+        if (qobject_cast<QPushButton *>(it.key())->isChecked())
+            ids << QString::number(it.value()->m_id);
+    }
+    return ids;
 }
 
 QList<VCXYPadPreset *> VCXYPad::presets() const

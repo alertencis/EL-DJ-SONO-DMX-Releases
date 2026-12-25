@@ -5,6 +5,8 @@
   Copyright (c) Massimo Callegari
   Copyright (c) Eric Arnebäck
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -82,10 +84,15 @@ Entity
     readonly property Layer spotlightScatteringLayer: Layer { }
 
     property real coneBottomRadius: distCutoff * Math.tan(cutoffAngle) + coneTopRadius
-    property real coneTopRadius: transform ? (0.24023 / 2) * transform.scale3D.x * 0.7 : 0.0 // (diameter / 2) * scale * magic number
+    /* Size of the head and of its lens in the mesh. 0: the default ones */
+    property real meshHeadLength: 0
+    property real meshLensRadius: 0
+    property real coneTopRadius: transform ? (meshLensRadius ? meshLensRadius : (0.24023 / 2) * 0.7) * transform.scale3D.x : 0.0
 
     property real headLength:
     {
+        if (meshHeadLength)
+            return meshHeadLength * transform.scale3D.x
         switch(meshType)
         {
             case MainView3D.NoMeshType: return 0;
@@ -222,6 +229,16 @@ Entity
             cutoffAngle = (((((focusMaxDegrees - focusMinDegrees) / 255.0) * value) + focusMinDegrees) / 2.0) * (Math.PI / 180.0)
     }
 
+    /* The disc belongs to the head, to move with it */
+    function setupLens(headEntity, layer, effect)
+    {
+        if (meshLensRadius === 0)
+            return
+        lens.sceneLayer = layer
+        lens.sceneEffect = effect
+        lens.parent = headEntity
+    }
+
     function setupScattering(sceneEntity)
     {
         if (sceneEntity.coneMesh.length !== distCutoff)
@@ -251,6 +268,14 @@ Entity
     }
 
     ShutterAnimator { id: sAnimator }
+
+    LensEntity
+    {
+        id: lens
+        fxItem: fixtureEntity
+        lensRadius: fixtureEntity.meshLensRadius
+        lensY: -fixtureEntity.meshHeadLength / 2
+    }
 
     QQ2.NumberAnimation on panRotation
     {

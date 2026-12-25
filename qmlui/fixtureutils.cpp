@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -17,7 +19,9 @@
   limitations under the License.
 */
 
+#include <QRegularExpression>
 #include <QDebug>
+#include <QMap>
 
 #include "monitorproperties.h"
 #include "qlcfixturemode.h"
@@ -382,6 +386,274 @@ QColor FixtureUtils::applyColorFilter(QColor source, QColor filter)
                   source.blueF() * filter.blueF() * 255.0);
 }
 
+/** Colors named in a text, in order. The longest names come first */
+static QList<QColor> namedColors(QString text)
+{
+    static const QList<QPair<QRegularExpression, QColor>> names = {
+        {QRegularExpression("bleu\\W+(ciel|cyel|clair)|cyan|turquoise|(light|sky|pale)\\W+blue"), QColor(0, 210, 255)},
+        {QRegularExpression("bleu\\w*|blue"), QColor(0, 0, 255)},
+        {QRegularExpression("violet\\w*|purple|indigo|lavender|\\buv\\b"), QColor(138, 43, 226)},
+        {QRegularExpression("magenta"), QColor(255, 0, 255)},
+        {QRegularExpression("\\brose\\b|\\bpink"), QColor(255, 80, 180)},
+        {QRegularExpression("\\brouge\\w*|\\bred\\b"), QColor(255, 0, 0)},
+        {QRegularExpression("\\bverte?s?\\b|green|\\blime"), QColor(0, 255, 0)},
+        {QRegularExpression("jaune\\w*|yellow"), QColor(255, 255, 0)},
+        {QRegularExpression("orange\\w*|amber|\\bambre"), QColor(255, 140, 0)},
+        {QRegularExpression("blanc\\w*|white"), QColor(255, 255, 255)}
+    };
+
+    QMap<int, QColor> found;
+    for (const QPair<QRegularExpression, QColor> &name : names)
+    {
+        QRegularExpressionMatchIterator it = name.first.globalMatch(text);
+        while (it.hasNext())
+        {
+            const QRegularExpressionMatch match = it.next();
+            found.insert(match.capturedStart(), name.second);
+            /* "light blue" must not be found again as "blue" */
+            text.replace(match.capturedStart(), match.capturedLength(), QString(match.capturedLength(), '_'));
+        }
+    }
+    return found.values();
+}
+
+QColor FixtureUtils::capabilityColor(const QLCCapability *cap)
+{
+    if (cap == nullptr)
+        return QColor();
+
+    QColor icon;
+    if (cap->presetType() == QLCCapability::SingleColor || cap->presetType() == QLCCapability::DoubleColor)
+        icon = cap->resource(0).value<QColor>();
+
+    static const QRegularExpression moving("auto|rotat|rainbow|arc.en.ciel|chang|cycl|slow|fast|lent|rapid|altern");
+    static const QRegularExpression oneWord("^\\w+$");
+    const QString text = cap->name().toLower();
+    if (text.contains(moving))
+        return icon;
+
+    const QList<QColor> colors = namedColors(text);
+    if (colors.isEmpty())
+        return icon;
+    if (icon.isValid() == false)
+        return colors.first();
+    /* "Red + Blue" can be a mix */
+    if (colors.count() > 1)
+        return icon;
+
+    const QColor named = colors.first();
+    if (named.saturation() == 0)
+        return icon.saturation() > 150 ? named : icon;
+    if (icon.saturation() < 40)
+        return named;
+    /* An icon may show a more precise shade. Warm colors are close to each other */
+    const int distance = qAbs(named.hue() - icon.hue());
+    const int limit = named.hue() <= 60 || text.contains(oneWord) ? 25 : 65;
+    return qMin(distance, 360 - distance) <= limit ? icon : named;
+}
+
+/** "Motor 1" and "Motor 2" give the same text */
+static QString withoutNumbers(const QString &name)
+{
+    static const QRegularExpression numbers("\\(.*\\)|\\d+|\\s+");
+    return QString(name).remove(numbers).toLower();
+}
+
+static QStringList rangeNames(const QLCChannel *ch)
+{
+    QStringList names;
+    foreach (const QLCCapability *cap, ch->capabilities())
+        names << cap->name();
+    return names;
+}
+
+FixtureBeams FixtureUtils::beams(Fixture *fixture)
+{
+    /* shortcut: every beam is drawn with its own light, beyond this number the picture is not smooth */
+    const int maxBeams = 12;
+
+    FixtureBeams result;
+    result.pan = QLCChannel::invalid();
+    if (fixture == nullptr || fixture->fixtureMode() == nullptr)
+        return result;
+
+    static const QRegularExpression notPosition("rotat|infini|endless|continu|speed|vitesse");
+    static const QRegularExpression notBeam("ring|anneau|halo|aura|wheel|roue");
+    QVector<quint32> pans;
+    QVector<FixtureBeam> lights, wheels;
+    const QLCChannel *firstWheel = nullptr;
+    FixtureBeam current = { QVector<quint32>(), QLCChannel::invalid(), -1 };
+
+    /* Colors that start again, or several channels with the same colors: there are several beams */
+    for (quint32 i = 0; i < fixture->channels(); i++)
+    {
+        const QLCChannel *ch = fixture->channel(i);
+        if (ch == nullptr || ch->controlByte() != QLCChannel::MSB)
+            continue;
+
+        const QString name = ch->name().toLower();
+        if (ch->group() == QLCChannel::Tilt && name.contains(notPosition) == false)
+            result.tilts << i;
+        else if (ch->group() == QLCChannel::Pan && name.contains(notPosition) == false)
+            pans << i;
+        else if (ch->group() == QLCChannel::Intensity && ch->colour() != QLCChannel::NoColour)
+        {
+            foreach (quint32 other, current.lights)
+            {
+                if (fixture->channel(other)->colour() == ch->colour())
+                {
+                    lights << current;
+                    current.lights.clear();
+                    break;
+                }
+            }
+            current.lights << i;
+        }
+        else if (ch->capabilities().count() > 3 && name.contains(notBeam) == false &&
+                 (firstWheel == nullptr ? ch->group() == QLCChannel::Colour
+                                        : rangeNames(ch) == rangeNames(firstWheel)))
+        {
+            if (firstWheel == nullptr)
+                firstWheel = ch;
+            wheels << FixtureBeam{ QVector<quint32>(), i, -1 };
+        }
+    }
+    lights << current;
+
+    /* Two motors with the same name tilt two bars, even if one is declared as a pan */
+    if (pans.count() == 1 && result.tilts.count() == 1 &&
+        withoutNumbers(fixture->channel(pans[0])->name()) == withoutNumbers(fixture->channel(result.tilts[0])->name()))
+    {
+        result.tilts << pans.takeFirst();
+        std::sort(result.tilts.begin(), result.tilts.end());
+    }
+    if (pans.isEmpty() == false)
+        result.pan = pans.first();
+
+    result.beams = wheels.count() > 1 ? wheels : lights;
+    foreach (const FixtureBeam &beam, result.beams)
+    {
+        if (beam.lights.count() != result.beams.first().lights.count())
+            result.beams.clear();
+    }
+
+    /* A single moving head can have several zones of LEDs: it's still one beam */
+    const bool head = fixture->type() == QLCFixtureDef::MovingHead || fixture->type() == QLCFixtureDef::Scanner;
+    if (result.beams.count() < 2 || result.beams.count() > maxBeams || (head && result.tilts.count() < 2))
+        result.beams.clear();
+
+    for (int i = 0; i < result.beams.count() && result.tilts.isEmpty() == false; i++)
+        result.beams[i].tilt = i * qMin(result.tilts.count(), result.beams.count()) / result.beams.count();
+
+    return result;
+}
+
+QColor FixtureUtils::beamColor(Fixture *fixture, const FixtureBeams &beams, int index)
+{
+    const FixtureBeam &beam = beams.beams.at(index);
+    if (beam.wheel != QLCChannel::invalid())
+    {
+        const uchar value = fixture->channelValueAt(beam.wheel);
+        const QLCCapability *cap = fixture->channel(beam.wheel)->searchCapability(value);
+        QColor color = capabilityColor(cap);
+        if (color.isValid())
+            return color;
+        /* The icons are often set on the first beam only */
+        color = capabilityColor(fixture->channel(beams.beams.first().wheel)->searchCapability(value));
+        if (color.isValid())
+            return color;
+        static const QRegularExpression off("^(none|off|black.*|noir|\\S*teint|aucun\\w*|no function|pas de fonction)$");
+        return value == 0 || (cap != nullptr && cap->name().toLower().contains(off)) ? Qt::black : Qt::white;
+    }
+
+    int red = 0, green = 0, blue = 0;
+    foreach (quint32 i, beam.lights)
+    {
+        const QColor led(QRgb(fixture->channel(i)->colour()));
+        const int value = fixture->channelValueAt(i);
+        red += led.red() * value / 255;
+        green += led.green() * value / 255;
+        blue += led.blue() * value / 255;
+    }
+    return QColor(qMin(red, 255), qMin(green, 255), qMin(blue, 255));
+}
+
+int FixtureUtils::shutterPreset(const QLCChannel *ch, const QLCCapability *cap)
+{
+    if (cap == nullptr)
+        return QLCCapability::Custom;
+
+    switch (cap->preset())
+    {
+        case QLCCapability::StrobeRandom:
+        case QLCCapability::StrobeRandomSlowToFast:
+            return QLCCapability::StrobeSlowToFast;
+        case QLCCapability::StrobeRandomFastToSlow:
+            return QLCCapability::StrobeFastToSlow;
+        case QLCCapability::Custom:
+            break;
+        default:
+            return cap->preset() >= QLCCapability::ShutterOpen && cap->preset() <= QLCCapability::RampDownFreqRange ?
+                   int(cap->preset()) : int(QLCCapability::Custom);
+    }
+    if (ch->group() == QLCChannel::Colour || ch->group() == QLCChannel::Gobo)
+        return QLCCapability::Custom;
+
+    static const QRegularExpression none("(no|pas de|sans|without)\\W+(strob|flash|function|fonction)|^(no|non|off|aucun\\w*)$");
+    static const QRegularExpression strobe("strob|flash");
+    static const QRegularExpression speed("slow|fast|lent|rapid|speed|vitesse|hz|\\d\\D+\\d");
+    static const QRegularExpression slower("(fast|rapide)\\W.*(slow|lent)");
+    static const QRegularExpression closed("clos|ferm|\\bblack.?out$|^\\S?teint");
+    static const QRegularExpression open("open|ouvert");
+
+    const QString text = cap->name().toLower();
+    const bool strobeChannel = ch->name().toLower().contains(strobe);
+    const bool shutterChannel = strobeChannel || ch->group() == QLCChannel::Shutter;
+
+    if (text.contains(none))
+        return shutterChannel ? QLCCapability::ShutterOpen : QLCCapability::Custom;
+    if (shutterChannel && text.contains(open))
+        return QLCCapability::ShutterOpen;
+    if (shutterChannel && text.contains(closed))
+        return QLCCapability::ShutterClose;
+    if (ch->group() == QLCChannel::Shutter && text.contains("puls"))
+        return QLCCapability::PulseSlowToFast;
+    if (text.contains(strobe) ||
+        (strobeChannel && ch->group() != QLCChannel::Intensity && text.contains(speed)))
+        return text.contains(slower) ? QLCCapability::StrobeFastToSlow : QLCCapability::StrobeSlowToFast;
+
+    return QLCCapability::Custom;
+}
+
+bool FixtureUtils::hasShutter(const QLCChannel *ch)
+{
+    if (ch->preset() == QLCChannel::ShutterStrobeSlowFast || ch->preset() == QLCChannel::ShutterStrobeFastSlow)
+        return true;
+    foreach (const QLCCapability *cap, ch->capabilities())
+    {
+        if (shutterPreset(ch, cap) != QLCCapability::Custom)
+            return true;
+    }
+    return false;
+}
+
+qreal FixtureUtils::dimmerLevel(const QLCChannel *ch, uchar value)
+{
+    const QLCCapability *cap = ch->searchCapability(value);
+    if (cap == nullptr || hasShutter(ch) == false)
+        return qreal(value) / 255.0;
+
+    switch (shutterPreset(ch, cap))
+    {
+        case QLCCapability::Custom:
+            return cap->min() == cap->max() ? 1.0 : qreal(value - cap->min()) / (cap->max() - cap->min());
+        case QLCCapability::ShutterClose:
+            return 0;
+        default:
+            return 1.0;
+    }
+}
+
 void FixtureUtils::positionTimings(const QLCChannel *ch, uchar value, int &panDuration, int &tiltDuration)
 {
     panDuration = -1;
@@ -485,7 +757,10 @@ int FixtureUtils::shutterTimings(const QLCChannel *ch, uchar value, int &highTim
             if (cap == nullptr)
                 break;
 
-            capPreset = cap->preset();
+            capPreset = shutterPreset(ch, cap);
+            /* A speed of strobe that starts from zero */
+            if (value == 0 && capPreset != QLCCapability::ShutterClose)
+                capPreset = QLCCapability::ShutterOpen;
             switch (capPreset)
             {
                 case QLCCapability::ShutterOpen:

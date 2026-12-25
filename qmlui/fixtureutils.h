@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -23,6 +25,7 @@
 #include <QColor>
 #include <QPointF>
 #include <QVector3D>
+#include <QVector>
 
 class Doc;
 class Fixture;
@@ -30,6 +33,25 @@ class QLCChannel;
 class QLCCapability;
 class QLCFixtureMode;
 class MonitorProperties;
+
+/** One beam of a fixture that has several of them: LED bar, spider... */
+struct FixtureBeam
+{
+    /** Channels of the colored LEDs */
+    QVector<quint32> lights;
+    /** Channel with ranges of colors, or QLCChannel::invalid() */
+    quint32 wheel;
+    /** Index of the motor that tilts this beam, or -1 */
+    int tilt;
+};
+
+struct FixtureBeams
+{
+    /** Empty when the fixture has only one beam */
+    QVector<FixtureBeam> beams;
+    QVector<quint32> tilts;
+    quint32 pan;
+};
 
 class FixtureUtils final
 {
@@ -65,6 +87,26 @@ public:
     static QColor headColor(Fixture *fixture, int headIndex = 0);
 
     static QColor applyColorFilter(QColor source, QColor filter);
+
+    /** Color of a range of a color channel. The text wins when the icon is missing or
+     *  shows another color. Invalid if the range is not a color */
+    static QColor capabilityColor(const QLCCapability *cap);
+
+    /** Find the beams of $fixture, even if its definition doesn't declare them */
+    static FixtureBeams beams(Fixture *fixture);
+
+    /** Color of one of the beams, without the main dimmer */
+    static QColor beamColor(Fixture *fixture, const FixtureBeams &beams, int index);
+
+    /** Light level (0.0 - 1.0) given by a dimmer channel, that can also have ranges of strobe */
+    static qreal dimmerLevel(const QLCChannel *ch, uchar value);
+
+    /** QLCCapability::Preset of a range that acts on the shutter, from its preset or from its text.
+     *  QLCCapability::Custom if it doesn't */
+    static int shutterPreset(const QLCChannel *ch, const QLCCapability *cap);
+
+    /** True if at least one range of $ch acts on the shutter */
+    static bool hasShutter(const QLCChannel *ch);
 
     /** Calculate the pan/tilt speed depending on the $ch preset */
     static void positionTimings(const QLCChannel *ch, uchar value, int &panDuration, int &tiltDuration);

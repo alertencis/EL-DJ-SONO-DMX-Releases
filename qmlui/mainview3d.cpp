@@ -20,6 +20,7 @@
   limitations under the License.
 */
 
+#include <QRegularExpression>
 #include <QDebug>
 #include <QTexture>
 #include <QPainter>
@@ -48,6 +49,28 @@
 #include "monitorproperties.h"
 
 //#define SHOW_FRAMEGRAPH
+
+/** Mesh of a moving head: wash, beam or spot */
+static QString movingHeadMesh(const Fixture *fixture)
+{
+    const QString name = fixture->fixtureDef()->name().toLower();
+    const qreal degrees = fixture->fixtureMode() != nullptr ? fixture->fixtureMode()->physical().lensDegreesMax() : 0;
+    bool gobos = false, leds = false;
+    for (quint32 i = 0; i < fixture->channels(); i++)
+    {
+        const QLCChannel *ch = fixture->channel(i);
+        if (ch->group() == QLCChannel::Gobo)
+            gobos = true;
+        else if (ch->group() == QLCChannel::Intensity && ch->colour() == QLCChannel::Red)
+            leds = true;
+    }
+
+    if (name.contains("wash") || (leds && gobos == false))
+        return "moving_head_wash.dae";
+    if (name.contains(QRegularExpression("\\bbeam")) || (degrees > 0 && degrees < 8))
+        return "moving_head_beam.dae";
+    return "moving_head.dae";
+}
 
 static bool isQt3DSupportedFixtureType(QLCFixtureDef::FixtureType type)
 {
@@ -664,6 +687,37 @@ void MainView3D::createFixtureItem(quint32 fxID, quint16 headIndex, quint16 link
     mesh->m_selectionBox = nullptr;
     m_createItemCount++;
 
+    for (int i = 0; i < int(fixture->channels()); i++)
+    {
+        const QLCChannel *ch = fixture->channel(quint32(i));
+        if (ch != nullptr && (ch->group() == QLCChannel::Shutter || FixtureUtils::hasShutter(ch)))
+            mesh->m_shutterChannels << i;
+    }
+    if (fixture->type() == QLCFixtureDef::ColorChanger || fixture->type() == QLCFixtureDef::MovingHead)
+        mesh->m_beams = FixtureUtils::beams(fixture);
+    const int beamsCount = mesh->m_beams.beams.count();
+
+    if (beamsCount > 0)
+    {
+        mesh->m_goboTexture = new GoboTextureImage(512, 512, openGobo);
+
+        QQmlComponent component(m_view->engine(), QUrl("qrc:/BeamBar3DItem.qml"));
+        newItem = qobject_cast<QEntity *>(component.create());
+        if (newItem == nullptr)
+        {
+            qWarning() << "Fixture 3D item creation failed:" << component.errors();
+            m_createItemCount--;
+            delete mesh->m_goboTexture;
+            delete mesh;
+            return;
+        }
+        /* Two motors: two bars side by side. Otherwise, a single row */
+        const int rows = mesh->m_beams.tilts.count() == 2 && beamsCount % 2 == 0 ? 2 : 1;
+        newItem->setProperty("headsNumber", beamsCount);
+        newItem->setProperty("headsLayout", QSizeF(beamsCount / rows, rows));
+        newItem->setProperty("hasPan", mesh->m_beams.pan != QLCChannel::invalid());
+    }
+    else
 #ifdef QMLUI // the beams of the bars are unfinished: QLC+ 4 shows them as pixels
     if (fixture->type() == QLCFixtureDef::LEDBarBeams)
     {
@@ -733,15 +787,26 @@ void MainView3D::createFixtureItem(quint32 fxID, quint16 headIndex, quint16 link
     }
     newItem->setParent(m_sceneRootEntity);
 
-    switch (fixture->type())
+    if (beamsCount > 0)
+        meshPath.clear();
+    else switch (fixture->type())
     {
         case QLCFixtureDef::ColorChanger:
         case QLCFixtureDef::Dimmer:
             meshPath.append("par.dae");
+            newItem->setProperty("meshHeadLength", 0.352);
+            newItem->setProperty("meshLensRadius", 0.128);
             newItem->setProperty("meshType", FixtureMeshType::ParMeshType);
         break;
         case QLCFixtureDef::MovingHead:
-            meshPath.append("moving_head.dae");
+        {
+            const QString meshName = movingHeadMesh(fixture);
+            const bool wash = meshName.contains("wash"), beam = meshName.contains("beam");
+            meshPath.append(meshName);
+            /* The same sizes as in resources/meshes/fixtures/generate.py */
+            newItem->setProperty("meshHeadLength", wash ? 0.262 : beam ? 0.67 : 0.62);
+            newItem->setProperty("meshLensRadius", wash ? 0.21 : beam ? 0.13 : 0.105);
+        }
             newItem->setProperty("meshType", FixtureMeshType::MovingHeadMeshType);
         break;
         case QLCFixtureDef::Scanner:
@@ -1140,6 +1205,21 @@ void MainView3D::initializeFixture(quint32 itemID, QEntity *fxEntity, const QSce
         fxEntity->setProperty("sceneEffect", QVariant::fromValue(sceneEffect));
         // set physical dimension
         meshRef->m_volume.m_extents = fxSize;
+        const FixtureBeams &beams = meshRef->m_beams;
+        if (beams.beams.isEmpty() == false)
+        {
+            const QSize layout = fxEntity->property("headsLayout").toSizeF().toSize();
+            const QLCPhysical phy = fxMode->physical();
+            if (phy.width() == 0 || phy.depth() == 0)
+                fxSize = QVector3D(0.16 * layout.width(), 0.3, 0.16 * layout.height());
+            meshRef->m_volume.m_extents = fxSize;
+            if (phy.focusPanMax())
+                fxEntity->setProperty("panMaxDegrees", phy.focusPanMax());
+            if (phy.focusTiltMax())
+                fxEntity->setProperty("tiltMaxDegrees", phy.focusTiltMax());
+            if (phy.lensDegreesMin() == 0)
+                focusMin = focusMax = 6;
+        }
         fxEntity->setProperty("phySize", QVariant::fromValue(fxSize));
     }
 
@@ -1182,6 +1262,13 @@ void MainView3D::initializeFixture(quint32 itemID, QEntity *fxEntity, const QSce
 
         meshRef->m_rootItem->setProperty("focusMinDegrees", focusMin);
         meshRef->m_rootItem->setProperty("focusMaxDegrees", focusMax);
+
+        /* The lens that lights up, in front of the head */
+        if (loader)
+            QMetaObject::invokeMethod(meshRef->m_rootItem, "setupLens",
+                                      Q_ARG(QVariant, QVariant::fromValue(meshRef->m_headItem)),
+                                      Q_ARG(QVariant, QVariant::fromValue(sceneDeferredLayer)),
+                                      Q_ARG(QVariant, QVariant::fromValue(sceneEffect)));
 
         QMetaObject::invokeMethod(meshRef->m_rootItem, "setupScattering",
                                   Q_ARG(QVariant, QVariant::fromValue(m_sceneRootEntity)));
@@ -1284,8 +1371,11 @@ void MainView3D::setFixtureWhite(Fixture *fixture)
                               m_monProps->fixtureHeadIndex(subID), m_monProps->fixtureLinkedIndex(subID)), nullptr);
         if (item == nullptr || item->m_rootItem == nullptr)
             continue;
-        for (int head = 0; head < fixture->heads(); head++)
+        const int heads = qMax(fixture->heads(), int(item->m_beams.beams.count()));
+        for (int head = 0; head < heads; head++)
         {
+            if (item->m_beams.beams.isEmpty() == false && head >= item->m_beams.beams.count())
+                break;
             QMetaObject::invokeMethod(item->m_rootItem, "setHeadIntensity", Q_ARG(QVariant, head), Q_ARG(QVariant, 1.0));
             QMetaObject::invokeMethod(item->m_rootItem, "setHeadRGBColor", Q_ARG(QVariant, head),
                                       Q_ARG(QVariant, QColor(Qt::white)));
@@ -1339,9 +1429,32 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
 
     quint32 masterDimmerChannel = fixture->masterIntensityChannel();
     qreal masterDimmerValue = masterDimmerChannel != QLCChannel::invalid() ?
-                              qreal(fixture->channelValueAt(int(masterDimmerChannel))) / 255.0 : 1.0;
+                              FixtureUtils::dimmerLevel(fixture->channel(masterDimmerChannel),
+                                  fixture->channelValueAt(int(masterDimmerChannel))) : 1.0;
 
-    for (int headIdx = 0; headIdx < fixture->heads(); headIdx++)
+    const FixtureBeams &beams = meshItem->m_beams;
+    const bool severalBeams = beams.beams.isEmpty() == false;
+    auto changed = [&](int i) { return previous.isEmpty() || fixture->channelValueAt(i) != uchar(previous.at(i)); };
+
+    if (severalBeams)
+    {
+        for (int i = 0; i < beams.beams.count(); i++)
+        {
+            QMetaObject::invokeMethod(fixtureItem, "setHeadIntensity",
+                                      Q_ARG(QVariant, i), Q_ARG(QVariant, masterDimmerValue));
+            QMetaObject::invokeMethod(fixtureItem, "setHeadRGBColor", Q_ARG(QVariant, i),
+                                      Q_ARG(QVariant, FixtureUtils::beamColor(fixture, beams, i)));
+            const int tilt = beams.beams.at(i).tilt;
+            if (tilt >= 0 && changed(beams.tilts.at(tilt)))
+                QMetaObject::invokeMethod(fixtureItem, "setHeadTilt", Q_ARG(QVariant, i),
+                                          Q_ARG(QVariant, fixture->channelValueAt(beams.tilts.at(tilt))));
+        }
+        if (beams.pan != QLCChannel::invalid() && changed(beams.pan))
+            QMetaObject::invokeMethod(fixtureItem, "setPan",
+                                      Q_ARG(QVariant, fixture->channelValueAt(beams.pan)));
+    }
+
+    for (int headIdx = 0; headIdx < fixture->heads() && severalBeams == false; headIdx++)
     {
         quint32 headDimmerChannel = fixture->channelNumber(QLCChannel::Intensity, QLCChannel::MSB, headIdx);
         if (headDimmerChannel == QLCChannel::invalid())
@@ -1350,7 +1463,8 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
         qreal intensityValue = 1.0;
 
         if (headDimmerChannel != QLCChannel::invalid())
-            intensityValue = qreal(fixture->channelValueAt(int(headDimmerChannel))) / 255.0;
+            intensityValue = FixtureUtils::dimmerLevel(fixture->channel(headDimmerChannel),
+                                                       fixture->channelValueAt(int(headDimmerChannel)));
 
         if (headDimmerChannel != masterDimmerChannel)
             intensityValue *= masterDimmerValue;
@@ -1377,6 +1491,11 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
             continue;
 
         uchar value = fixture->channelValueAt(i);
+
+        /* Already done for each beam */
+        if (severalBeams && (ch->group() == QLCChannel::Pan || ch->group() == QLCChannel::Tilt ||
+                             ch->group() == QLCChannel::Colour || ch->group() == QLCChannel::Gobo))
+            continue;
 
         switch (ch->group())
         {
@@ -1419,15 +1538,12 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
                 if (colorSet && value == 0)
                     break;
 
-                QLCCapability *cap = ch->searchCapability(value);
-
-                if (cap == nullptr ||
-                   (cap->presetType() != QLCCapability::SingleColor &&
-                    cap->presetType() != QLCCapability::DoubleColor))
+                /* A decorative ring doesn't color the beam */
+                static const QRegularExpression ring("ring|anneau|halo|aura", QRegularExpression::CaseInsensitiveOption);
+                if (ch->name().contains(ring))
                     break;
 
-                QColor wheelColor1 = cap->resource(0).value<QColor>();
-                //QColor wheelColor2 = cap->resource(1).value<QColor>();
+                const QColor wheelColor1 = FixtureUtils::capabilityColor(ch->searchCapability(value));
 
                 if (wheelColor1.isValid())
                 {
@@ -1500,22 +1616,30 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
                 }
             }
             break;
-            case QLCChannel::Shutter:
-            {
-                if (previous.length() && value == uchar(previous.at(i)))
-                    break;
-
-                int high = 200, low = 800;
-                int capPreset = FixtureUtils::shutterTimings(ch, value, high, low);
-
-                QMetaObject::invokeMethod(fixtureItem, "setShutter",
-                        Q_ARG(QVariant, capPreset),
-                        Q_ARG(QVariant, low), Q_ARG(QVariant, high));
-            }
-            break;
             default:
             break;
         }
+    }
+
+    /* A closed channel stops the light, then a strobe wins over the open ones */
+    if (std::any_of(meshItem->m_shutterChannels.begin(), meshItem->m_shutterChannels.end(), changed))
+    {
+        int preset = QLCCapability::ShutterOpen, high = 200, low = 800;
+        for (int i : meshItem->m_shutterChannels)
+        {
+            int chHigh = 200, chLow = 800;
+            const int chPreset = FixtureUtils::shutterTimings(fixture->channel(quint32(i)),
+                                                              fixture->channelValueAt(i), chHigh, chLow);
+            if (chPreset == QLCCapability::ShutterOpen || chPreset == QLCCapability::Custom)
+                continue;
+            preset = chPreset;
+            high = chHigh;
+            low = chLow;
+            if (preset == QLCCapability::ShutterClose)
+                break;
+        }
+        QMetaObject::invokeMethod(fixtureItem, "setShutter", Q_ARG(QVariant, preset),
+                                  Q_ARG(QVariant, low), Q_ARG(QVariant, high));
     }
 
     if (setPosition)

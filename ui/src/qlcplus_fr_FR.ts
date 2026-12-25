@@ -585,6 +585,22 @@
 <context>
     <name>App</name>
     <message>
+        <source>Colors of the program</source>
+        <translation>Couleurs du logiciel</translation>
+    </message>
+    <message>
+        <source>Same as the computer</source>
+        <translation>Comme l&apos;ordinateur</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Noir</translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation>Blanc</translation>
+    </message>
+    <message>
         <source>Tempo and auto mode</source>
         <translation>Tempo et mode auto</translation>
     </message>
@@ -9688,8 +9704,24 @@ Veuillez en choisir une qui affecte un des deux.</translation>
         <translation>Ouvrir sur cet ordinateur</translation>
     </message>
     <message>
-        <source>New code</source>
-        <translation>Nouveau code</translation>
+        <source>Random code</source>
+        <translation>Code au hasard</translation>
+    </message>
+    <message>
+        <source>Your code (6 to 12 digits):</source>
+        <translation>Votre code (6 à 12 chiffres) :</translation>
+    </message>
+    <message>
+        <source>Use this code</source>
+        <translation>Utiliser ce code</translation>
+    </message>
+    <message>
+        <source>Keep the code in the project, and turn on when it is opened</source>
+        <translation>Garder le code dans le projet, et allumer à son ouverture</translation>
+    </message>
+    <message>
+        <source>Anyone who has the project file can read the code.</source>
+        <translation>Toute personne qui a le fichier du projet peut lire le code.</translation>
     </message>
     <message>
         <source>Turn on when the program starts</source>

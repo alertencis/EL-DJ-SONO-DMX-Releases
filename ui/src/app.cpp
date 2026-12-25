@@ -21,6 +21,7 @@
   limitations under the License.
 */
 
+#include <QActionGroup>
 #include <QToolButton>
 #include <QtWidgets>
 #include <unistd.h>
@@ -90,6 +91,8 @@ typedef BOOL (WINAPI *SetProcessInformationType)(
 #define SETTINGS_WORKINGPATH   QStringLiteral("workspace/workingpath")
 #define SETTINGS_RECENTFILE    QStringLiteral("workspace/recent")
 #define KXMLQLCWorkspaceWindow QStringLiteral("CurrentWindow")
+#define KXMLWebRemote QStringLiteral("WebRemote")
+#define KXMLWebRemoteCode QStringLiteral("Code")
 
 #define MAX_RECENT_FILES    10
 
@@ -488,6 +491,7 @@ void App::clearDocument()
     m_doc->inputOutputMap()->resetUniverses();
     m_doc->inputOutputMap()->setBeatGeneratorType(InputOutputMap::Disabled);
     setFileName(QString());
+    m_webCode.clear();
     m_doc->resetModified();
     m_doc->inputOutputMap()->startUniverses();
     m_doc->masterTimer()->start();
@@ -805,6 +809,22 @@ void App::initToolBar()
     m_toolbar->addAction(m_addressToolAction);
     m_toolbar->addAction(m_tempoAction);
     m_toolbar->addSeparator();
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    QAction *themeAction = new QAction(QIcon(":/theme.svg"), tr("Colors of the program"), this);
+    QMenu *themeMenu = new QMenu(this);
+    QActionGroup *themeGroup = new QActionGroup(themeMenu);
+    const QList<QPair<QString, QString>> themes = {{"", tr("Same as the computer")}, {"dark", tr("Black")}, {"light", tr("White")}};
+    for (const QPair<QString, QString> &theme : themes)
+    {
+        QAction *action = themeMenu->addAction(theme.second, this, [theme]() { AppUtil::setTheme(theme.first); });
+        action->setCheckable(true);
+        action->setChecked(AppUtil::theme() == theme.first);
+        themeGroup->addAction(action);
+    }
+    themeAction->setMenu(themeMenu);
+    m_toolbar->addAction(themeAction);
+    qobject_cast<QToolButton*> (m_toolbar->widgetForAction(themeAction))->setPopupMode(QToolButton::InstantPopup);
+#endif
     m_toolbar->addAction(m_controlFullScreenAction);
     m_toolbar->addAction(m_helpIndexAction);
     m_toolbar->addAction(m_helpAboutAction);
@@ -924,11 +944,10 @@ void App::updateFileOpenMenu(QString addRecent)
     if (m_fileOpenMenu == NULL)
     {
         m_fileOpenMenu = new QMenu(this);
-        QPalette p = palette();
-        QString style = QString("QMenu { background: %1;"
+        QString style = QString("QMenu { background: palette(window);"
                         "border: 1px solid black; font:bold; }"
                         "QMenu::item { background-color: transparent; padding: 5px 10px 5px 10px; border: 1px solid black; }"
-                        "QMenu::item:selected { background-color: #2D8CFF; }").arg(p.color(QPalette::Window).name());
+                        "QMenu::item:selected { background-color: #2D8CFF; }");
         m_fileOpenMenu->setStyleSheet(style);
         connect(m_fileOpenMenu, SIGNAL(triggered(QAction*)),
                 this, SLOT(slotRecentFileClicked(QAction*)));
@@ -1434,6 +1453,8 @@ QFile::FileError App::loadXML(const QString& fileName)
             setFileName(fileName);
             m_doc->resetModified();
             retval = QFile::NoError;
+            if (m_webCode.isEmpty() == false)
+                emit webCodeLoaded();
         }
     }
     else
@@ -1485,6 +1506,13 @@ bool App::loadXML(QXmlStreamReader& doc, bool goToConsole, bool fromMemory)
             /* Legacy support code, nowadays in Doc */
             Function::loader(doc, m_doc);
         }
+        else if (doc.name() == KXMLWebRemote)
+        {
+            const QString code = doc.attributes().value(KXMLWebRemoteCode).toString();
+            if (isWebCodeValid(code))
+                m_webCode = code;
+            doc.skipCurrentElement();
+        }
         else if (doc.name() == KXMLQLCCreator)
         {
             /* Ignore creator information */
@@ -1523,6 +1551,25 @@ bool App::loadXML(QXmlStreamReader& doc, bool goToConsole, bool fromMemory)
     m_doc->inputOutputMap()->startUniverses();
 
     return true;
+}
+
+QString App::webCode() const
+{
+    return m_webCode;
+}
+
+void App::setWebCode(const QString &code)
+{
+    if (code == m_webCode)
+        return;
+    m_webCode = code;
+    m_doc->setModified();
+}
+
+bool App::isWebCodeValid(const QString &code)
+{
+    static const QRegularExpression digits("^[0-9]{6,12}\\z");
+    return code.contains(digits);
 }
 
 QFile::FileError App::saveXML(const QString& fileName, bool autosave)
@@ -1564,6 +1611,13 @@ QFile::FileError App::saveXML(const QString& fileName, bool autosave)
 
     /* Write Simple Desk to the XML document */
     SimpleDesk::instance()->saveXML(&doc);
+
+    if (m_webCode.isEmpty() == false)
+    {
+        doc.writeStartElement(KXMLWebRemote);
+        doc.writeAttribute(KXMLWebRemoteCode, m_webCode);
+        doc.writeEndElement();
+    }
 
     doc.writeEndElement(); // close KXMLQLCWorkspace
 

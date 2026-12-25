@@ -65,7 +65,9 @@ Si rien ne s'allume, ajoutez une scène d'éclairage dans « Effets et éclairag
 
 ### Télécommande web
 - **Un bouton dans la barre d'outils** allume et éteint la télécommande, sans ligne de commande.
-- **Depuis un téléphone ou une tablette** sur le même réseau : ouvrez l'adresse affichée et tapez le code à 6 chiffres.
+- **Depuis un téléphone ou une tablette** sur le même réseau : ouvrez l'adresse affichée et tapez le code.
+- **Votre propre code** (6 à 12 chiffres) : il peut être gardé dans le projet, et la télécommande s'allume alors à son ouverture. Toute personne qui a le fichier du projet peut lire ce code.
+- **Pavé XY** : il se pilote au doigt, avec ses préréglages.
 - **La console s'ajuste à l'écran** et se reconnecte seule après une coupure.
 
 À utiliser sur un réseau de confiance : la connexion n'est pas chiffrée. Si Windows demande l'autorisation du pare-feu, acceptez pour les réseaux privés seulement.
@@ -79,12 +81,17 @@ Si rien ne s'allume, ajoutez une scène d'éclairage dans « Effets et éclairag
 
 ### Moniteur 3D
 - **Scène en 3D :** faisceaux, couleurs et gobos en direct. Ouvrez le Moniteur, puis cliquez sur « Vue 3D ».
+- **Un modèle par type d'appareil :** lyre spot, beam ou wash, PAR LED, et barre à plusieurs faisceaux avec la couleur et l'inclinaison de chacun.
+- **Fiches incomplètes :** les couleurs et les strobes sont aussi reconnus d'après le texte de la fiche.
 - **Quatre décors :** sol simple, boîte, scène rock et théâtre.
 - **Souris :** clic pour sélectionner, glisser pour déplacer, Maj + glisser pour la profondeur, bouton droit pour tourner, molette pour zoomer.
 - **Réglages :** qualité, fumée et lumière ambiante.
 - **Positions communes** avec la vue 2D.
 
-Limites actuelles de la 3D : la qualité basse n'affiche pas les faisceaux, les barres LED à faisceaux sont montrées sans faisceau et les lasers ne sont pas affichés. La 3D demande une carte graphique compatible OpenGL 3.3 ; sans elle, le reste du logiciel fonctionne.
+Limites actuelles de la 3D : la qualité basse n'affiche pas les faisceaux, les barres LED classées « LED Bar » sont montrées sans faisceau et les lasers ne sont pas affichés. La 3D demande une carte graphique compatible OpenGL 3.3 ; sans elle, le reste du logiciel fonctionne.
+
+### Affichage
+- **Noir ou blanc :** choisissez les couleurs du logiciel depuis la barre d'outils.
 
 ## Mises à jour
 
@@ -102,6 +109,6 @@ Pour un essai sans publier : **Actions > Fabrication > Run workflow**, puis choi
 
 EL DJ Sono DMX est une version modifiée de [QLC+](https://www.qlcplus.org/), créé par Heikki Junnila, Massimo Callegari et leurs contributeurs. Il est distribué sous licence Apache 2.0 (voir [COPYING](COPYING)). Ce n'est pas une version officielle de QLC+. Les fichiers modifiés le signalent dans leur en-tête ou dans la liste ci-dessous, et la comparaison avec le premier commit (QLC+ 4.14.4 d'origine) montre chaque changement.
 
-Modifiés sans en-tête : traductions `ui/src/qlcplus_*.ts`, fichiers `CMakeLists.txt`, `variables.cmake` et `qlcconfig.h.*`, installateurs de `platforms/` et `debian/`, icônes `resources/icons/*qlcplus*`, scène 3D de `ui/src/monitor/view3d/`, serveur web de `webaccess/src/qhttpserver/`, styles `webaccess/res/*.css`, `FixturesMap.xml`.
+Modifiés sans en-tête : traductions `ui/src/qlcplus_*.ts`, fichiers `CMakeLists.txt`, `variables.cmake` et `qlcconfig.h.*`, installateurs de `platforms/` et `debian/`, icônes `resources/icons/*qlcplus*`, scène 3D de `ui/src/monitor/view3d/`, serveur web de `webaccess/src/qhttpserver/`, styles `webaccess/res/*.css`, modèles 3D `resources/meshes/fixtures/moving_head.dae` et `par.dae`, `FixturesMap.xml`.
 
 Les installateurs contiennent des logiciels tiers : voir [LICENCES-TIERCES.md](LICENCES-TIERCES.md). Le logo et le nom « EL DJ Sono » ne sont pas couverts par la licence Apache.

@@ -4,6 +4,8 @@
 
   Copyright (c) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -51,6 +53,18 @@ namespace AppUtil
      * sliders as well as buttons that don't obey background color setting.
      */
     QStyle* saneStyle();
+
+    /*********************************************************************
+     * Theme
+     *********************************************************************/
+    /** The saved choice: "dark", "light", or empty to follow the system */
+    QString theme();
+
+    /** Save the choice and apply it at once */
+    void setTheme(const QString &theme);
+
+    /** Apply the saved choice to the whole application */
+    void applyTheme();
 
     /*********************************************************************
      * Stylesheets

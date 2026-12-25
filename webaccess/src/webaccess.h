@@ -33,6 +33,7 @@ class VCCueList;
 class VCButton;
 class VCWidget;
 class VCSlider;
+class VCXYPad;
 class VCLabel;
 class VCFrame;
 class VCClock;
@@ -58,6 +59,8 @@ public:
     QString getSoloFrameHTML(const VCSoloFrame *frame);
     QString getButtonHTML(const VCButton *btn) const;
     QString getSliderHTML(const VCSlider *slider);
+    QString getXYPadHTML(const VCXYPad *pad);
+    static QString xyPadMessage(const VCXYPad *pad);
     QString getLabelHTML(const VCLabel *label) const;
     QString getAudioTriggersHTML(const VCAudioTriggers *triggers) const;
     QString getCueListHTML(const VCCueList *cue);
@@ -85,6 +88,9 @@ protected slots:
     void slotLabelDisableStateChanged(bool disable);
     void slotSliderValueChanged(QString val);
     void slotSliderDisableStateChanged(bool disable);
+    void slotXYPadPositionChanged();
+    void slotXYPadPresetClicked();
+    void slotXYPadDisableStateChanged(bool disable);
     void slotAudioTriggersToggled(bool toggle);
     void slotCueIndexChanged(int idx);
     void slotCueStepNoteChanged(int idx, QString note);

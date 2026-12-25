@@ -40,6 +40,10 @@ private slots:
     void gobo();
     void chooseView();
     void view3D();
+    void colorsFromText_data();
+    void colorsFromText();
+    void strobeFromText();
+    void severalBeams();
 
 private:
     Doc* m_doc;

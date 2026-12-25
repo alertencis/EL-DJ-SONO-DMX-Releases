@@ -6,6 +6,8 @@
                 Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -196,7 +198,22 @@ public slots:
     void slotRangeValueChanged();
     void slotUniverseWritten(quint32 idx, const QByteArray& universeData);
 
+public:
+    /** Position of the pad, from 0 to 256 */
+    QPointF position() const;
+
+    /** Move the pad from outside (web), inside the range window. Ignored in design mode */
+    void setPosition(QPointF point);
+
+    /** Press the button of a preset */
+    void clickPreset(int id);
+
+    /** IDs of the presets with a pressed button */
+    QStringList activePresets() const;
+
 signals:
+    void positionChanged();
+    void presetClicked();
     void fixturePositions(const QVariantList positions);
 
 private:

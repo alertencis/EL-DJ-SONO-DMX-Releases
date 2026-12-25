@@ -4,6 +4,8 @@
 
   Copyright (c) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -26,6 +28,7 @@
 #include <QWidget>
 #include <QScreen>
 #include <QDebug>
+#include <QStyleHints>
 #include <QStyle>
 #include <QRect>
 #include <QFile>
@@ -109,6 +112,51 @@ QStyle* AppUtil::saneStyle()
     }
 
     return s_saneStyle;
+}
+
+/*********************************************************************
+ * Theme
+ *********************************************************************/
+
+#define SETTINGS_THEME "workspace/theme"
+
+/* Named explicitly: the fixture editor follows the choice made in the main program */
+static QSettings *themeSettings()
+{
+    static QSettings settings(QSettings::defaultFormat(), QSettings::UserScope,
+                              "qlcplus", "Q Light Controller Plus");
+    return &settings;
+}
+
+QString AppUtil::theme()
+{
+    return themeSettings()->value(SETTINGS_THEME).toString();
+}
+
+void AppUtil::setTheme(const QString &theme)
+{
+    themeSettings()->setValue(SETTINGS_THEME, theme);
+    themeSettings()->sync();
+    applyTheme();
+}
+
+void AppUtil::applyTheme()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    const QString choice = theme();
+    QStyleHints *hints = QGuiApplication::styleHints();
+    hints->setColorScheme(choice == "dark" ? Qt::ColorScheme::Dark :
+                          choice == "light" ? Qt::ColorScheme::Light : Qt::ColorScheme::Unknown);
+
+    /* The native style of Windows 10 can only draw in light colors */
+    static const QString nativeStyle = QApplication::style()->name();
+    if (nativeStyle.compare("windowsvista", Qt::CaseInsensitive) == 0)
+    {
+        const QString style = hints->colorScheme() == Qt::ColorScheme::Dark ? QString("Fusion") : nativeStyle;
+        if (QApplication::style()->name().compare(style, Qt::CaseInsensitive) != 0)
+            QApplication::setStyle(style);
+    }
+#endif
 }
 
 /*********************************************************************

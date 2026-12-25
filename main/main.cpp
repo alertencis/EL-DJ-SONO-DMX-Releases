@@ -44,6 +44,7 @@
 
 #include "webremote.h"
 #include "app.h"
+#include "apputil.h"
 #include "doc.h"
 #include "updatechecker.h"
 
@@ -342,6 +343,9 @@ int main(int argc, char** argv)
 
     /* Handle debug messages */
     qInstallMessageHandler(qlcMessageHandler);
+
+    /* Dark or light, before the first window */
+    AppUtil::applyTheme();
 
     /* Create and initialize the QLC application object */
     App app;

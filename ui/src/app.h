@@ -275,6 +275,20 @@ public:
      */
     QFile::FileError saveXML(const QString& fileName, bool autosave = false);
 
+    /** Access code of the web remote control saved in the project, empty if there is none */
+    QString webCode() const;
+    void setWebCode(const QString &code);
+
+    /** From 6 to 12 digits: they are typed on a phone, and must not be guessed */
+    static bool isWebCodeValid(const QString &code);
+
+signals:
+    /** A project file with an access code has been opened */
+    void webCodeLoaded();
+
+private:
+    QString m_webCode;
+
 public slots:
     void slotLoadDocFromMemory(QString xmlData);
 

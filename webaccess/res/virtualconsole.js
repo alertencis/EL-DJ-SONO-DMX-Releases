@@ -376,6 +376,82 @@ function frameDisableStateChange(id) {
   websocket.send(id + "|FRAME_DISABLE|" + frameDisableState[id]);
 }
 
+/* VCXYPad */
+var xyPadHeld = {}, xyPadWaiting = {};
+
+function drawXYPad(area, x, y) {
+ var point = area.firstElementChild;
+ point.style.left = (x / 2.56) + "%";
+ point.style.top = (y / 2.56) + "%";
+}
+
+/* Values from 0 to 256, at most 40 messages per second */
+function sendXYPad(area, x, y) {
+ x = Math.max(0, Math.min(256, x));
+ y = Math.max(0, Math.min(256, y));
+ drawXYPad(area, x, y);
+ if (!xyPadWaiting[area.id]) {
+  setTimeout(function () {
+   websocket.send(area.id + "|XY|" + xyPadWaiting[area.id]);
+   delete xyPadWaiting[area.id];
+  }, 25);
+ }
+ xyPadWaiting[area.id] = x.toFixed(2) + "|" + y.toFixed(2);
+}
+
+function xyPadPress(event, area) {
+ if (area.parentNode.classList.contains("vcxypad-disabled") || xyPadHeld[area.id] !== undefined) return;
+ area.setPointerCapture(event.pointerId);
+ xyPadHeld[area.id] = event.pointerId;
+ xyPadMove(event, area);
+}
+
+function xyPadMove(event, area) {
+ if (xyPadHeld[area.id] !== event.pointerId) return;
+ var rect = area.getBoundingClientRect();
+ var zoom = parseFloat(document.getElementById("vcContents").style.zoom) || 1;
+ /* Older browsers give the rectangle before the zoom */
+ if (Math.abs(rect.width / area.offsetWidth - zoom) < 0.02) zoom = 1;
+ sendXYPad(area, (event.clientX - rect.left * zoom) / (rect.width * zoom) * 256,
+           (event.clientY - rect.top * zoom) / (rect.height * zoom) * 256);
+}
+
+function xyPadRelease(area) {
+ delete xyPadHeld[area.id];
+}
+
+function xyPadKey(event, area) {
+ var move = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
+ if (!move || area.parentNode.classList.contains("vcxypad-disabled")) return;
+ event.preventDefault();
+ var step = event.shiftKey ? 0.25 : 2;
+ var point = area.firstElementChild;
+ sendXYPad(area, parseFloat(point.style.left) * 2.56 + move[0] * step,
+           parseFloat(point.style.top) * 2.56 + move[1] * step);
+}
+
+function wsSetXYPadPosition(id, x, y) {
+ var area = document.getElementById(id);
+ /* The finger wins over the late messages */
+ if (area && xyPadHeld[id] === undefined) drawXYPad(area, parseFloat(x), parseFloat(y));
+}
+
+function setXYPadPresets(id, active) {
+ var pad = document.getElementById("xy" + id);
+ if (!pad) return;
+ var ids = active.split(",");
+ pad.querySelectorAll(".vcxypadPreset").forEach(function (button) {
+  button.classList.toggle("vcxypadPreset-on", ids.indexOf(button.dataset.preset) !== -1);
+ });
+}
+
+function setXYPadDisableState(id, disable) {
+ var pad = document.getElementById("xy" + id);
+ if (!pad) return;
+ pad.classList.toggle("vcxypad-disabled", disable === "1");
+ pad.querySelectorAll("button").forEach(function (button) { button.disabled = disable === "1"; });
+}
+
 /* VCSlider with Knob */
 var isDragging = new Array();
 var isDisableKnob = new Array();

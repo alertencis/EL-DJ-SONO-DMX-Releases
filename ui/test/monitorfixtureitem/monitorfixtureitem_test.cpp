@@ -40,6 +40,8 @@
 #include "qlcfixturedefcache.h"
 #include "qlccapability.h"
 #include "qlcfixturedef.h"
+#include "qlcfixturemode.h"
+#include "fixture.h"
 #include "qlcfile.h"
 #include "qlcmacros.h"
 #include "doc.h"
@@ -478,6 +480,130 @@ void MonitorFixtureItem_Test::view3D()
     QCOMPARE(monitor.m_graphicsView->m_fixtures[ids[0]]->realPosition(), QPointF(2100, 500));
 
     props->reset();
+}
+
+void MonitorFixtureItem_Test::colorsFromText_data()
+{
+    QTest::addColumn<QString>("text");
+    QTest::addColumn<QColor>("icon");
+    QTest::addColumn<QColor>("expected");
+
+    QTest::newRow("no icon") << "Rouge" << QColor() << QColor(255, 0, 0);
+    QTest::newRow("english") << "Light blue" << QColor() << QColor(0, 210, 255);
+    QTest::newRow("bleu ciel") << "Bleu ciel" << QColor() << QColor(0, 210, 255);
+    QTest::newRow("wrong icon") << "Vert" << QColor(255, 0, 0) << QColor(0, 255, 0);
+    QTest::newRow("wrong white") << "Blanc" << QColor(255, 0, 0) << QColor(255, 255, 255);
+    QTest::newRow("good icon kept") << "Red" << QColor(250, 10, 0) << QColor(250, 10, 0);
+    QTest::newRow("two colors") << "Orange / violet" << QColor() << QColor(255, 140, 0);
+    QTest::newRow("not a color") << "Color change slow to fast" << QColor() << QColor();
+    QTest::newRow("inside a word") << "Ouverture filtered" << QColor() << QColor();
+    QTest::newRow("rotation") << "Rotation rouge vert" << QColor() << QColor();
+}
+
+void MonitorFixtureItem_Test::colorsFromText()
+{
+    QFETCH(QString, text);
+    QFETCH(QColor, icon);
+    QFETCH(QColor, expected);
+
+    QLCCapability cap(0, 10, text);
+    if (icon.isValid())
+    {
+        cap.setPreset(QLCCapability::ColorMacro);
+        cap.setResource(0, icon);
+    }
+    QCOMPARE(FixtureUtils::capabilityColor(&cap), expected);
+}
+
+void MonitorFixtureItem_Test::strobeFromText()
+{
+    // a dimmer and a strobe on the same channel
+    QLCChannel ch;
+    ch.setName("Dimmer / strobe");
+    ch.setGroup(QLCChannel::Intensity);
+    QCOMPARE(FixtureUtils::dimmerLevel(&ch, 51), 0.2);
+    ch.addCapability(new QLCCapability(0, 7, "Closed"));
+    ch.addCapability(new QLCCapability(8, 108, "Dimmer 0-100%"));
+    ch.addCapability(new QLCCapability(109, 247, "Strobe slow to fast"));
+    ch.addCapability(new QLCCapability(248, 255, "Open"));
+    QCOMPARE(FixtureUtils::hasShutter(&ch), true);
+    QCOMPARE(FixtureUtils::dimmerLevel(&ch, 3), 0.0);
+    QCOMPARE(FixtureUtils::dimmerLevel(&ch, 58), 0.5);
+    QCOMPARE(FixtureUtils::dimmerLevel(&ch, 200), 1.0);
+    QCOMPARE(FixtureUtils::dimmerLevel(&ch, 255), 1.0);
+
+    int high = 0, low = 0;
+    QCOMPARE(FixtureUtils::shutterTimings(&ch, 200, high, low), int(QLCCapability::StrobeSlowToFast));
+    QCOMPARE(FixtureUtils::shutterTimings(&ch, 255, high, low), int(QLCCapability::ShutterOpen));
+
+    // "no strobe" is not a strobe
+    QLCChannel speed;
+    speed.setName("strobe");
+    speed.setGroup(QLCChannel::Speed);
+    speed.addCapability(new QLCCapability(0, 5, "no strobe"));
+    speed.addCapability(new QLCCapability(6, 255, "strobe speed from slow to fast"));
+    QCOMPARE(FixtureUtils::shutterTimings(&speed, 2, high, low), int(QLCCapability::ShutterOpen));
+    QCOMPARE(FixtureUtils::shutterTimings(&speed, 100, high, low), int(QLCCapability::StrobeSlowToFast));
+
+    // a speed of movement is not a strobe
+    QLCChannel movement;
+    movement.setName("Movement speed");
+    movement.setGroup(QLCChannel::Speed);
+    movement.addCapability(new QLCCapability(0, 255, "Fast to slow"));
+    QCOMPARE(FixtureUtils::hasShutter(&movement), false);
+}
+
+void MonitorFixtureItem_Test::severalBeams()
+{
+    // a bar with 2 motors and 2 wheels of colors, without any declared head
+    QLCFixtureDef *def = new QLCFixtureDef;
+    def->setManufacturer("Test");
+    def->setModel("Bar");
+    def->setType(QLCFixtureDef::MovingHead);
+    QLCFixtureMode *mode = new QLCFixtureMode(def);
+    mode->setName("Mode");
+    int position = 0;
+    foreach (const QString &name, QStringList() << "Tilt1" << "Colors 1" << "Tilt2" << "Colors 2" << "Tilt2 rotation")
+    {
+        QLCChannel *ch = new QLCChannel;
+        ch->setName(name);
+        ch->setGroup(name.startsWith("Tilt") ? QLCChannel::Tilt : QLCChannel::Colour);
+        if (name.startsWith("Colors"))
+        {
+            int min = 0;
+            foreach (const QString &color, QStringList() << "none" << "red" << "green" << "blue")
+            {
+                ch->addCapability(new QLCCapability(min, min + 9, color));
+                min += 10;
+            }
+        }
+        def->addChannel(ch);
+        mode->insertChannel(ch, position++);
+    }
+    def->addMode(mode);
+
+    Fixture *fixture = new Fixture(m_doc);
+    fixture->setFixtureDefinition(def, mode);
+    fixture->setChannelValues(QByteArray::fromHex("000f001900"));
+
+    const FixtureBeams beams = FixtureUtils::beams(fixture);
+    QCOMPARE(beams.beams.count(), 2);
+    QCOMPARE(beams.tilts, QVector<quint32>() << 0 << 2);
+    QCOMPARE(beams.beams[1].tilt, 1);
+    QCOMPARE(FixtureUtils::beamColor(fixture, beams, 0), QColor(255, 0, 0));
+    QCOMPARE(FixtureUtils::beamColor(fixture, beams, 1), QColor(0, 255, 0));
+    fixture->setChannelValues(QByteArray::fromHex("0000001900"));
+    QCOMPARE(FixtureUtils::beamColor(fixture, beams, 0), QColor(0, 0, 0));
+    delete fixture;
+    delete def;
+
+    // a normal moving head keeps its single beam
+    Fixture *head = new Fixture(m_doc);
+    QLCFixtureDef *headDef = m_doc->fixtureDefCache()->fixtureDef("Robe", "Robin 600 LEDWash");
+    QVERIFY(headDef != NULL);
+    head->setFixtureDefinition(headDef, headDef->modes().first());
+    QCOMPARE(FixtureUtils::beams(head).beams.count(), 0);
+    delete head;
 }
 
 QTEST_MAIN(MonitorFixtureItem_Test)

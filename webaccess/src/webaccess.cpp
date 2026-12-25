@@ -508,6 +508,25 @@ void WebAccess::slotHandleWebSocketRequest(QHttpConnection *conn, QString data)
                 slider->updateFeedback();
             }
             break;
+            case VCWidget::XYPadWidget:
+            {
+                VCXYPad *pad = qobject_cast<VCXYPad*>(widget);
+                if (cmdList.count() == 4 && cmdList[1] == "XY")
+                {
+                    bool okX = false, okY = false;
+                    const qreal x = cmdList[2].toDouble(&okX), y = cmdList[3].toDouble(&okY);
+                    if (okX && okY && qIsFinite(x) && qIsFinite(y))
+                        pad->setPosition(QPointF(x, y));
+                }
+                else if (cmdList.count() == 3 && cmdList[1] == "XY_PRESET")
+                {
+                    bool ok = false;
+                    const int preset = cmdList[2].toInt(&ok);
+                    if (ok)
+                        pad->clickPreset(preset);
+                }
+            }
+            break;
             case VCWidget::AudioTriggersWidget:
             {
                 VCAudioTriggers *triggers = qobject_cast<VCAudioTriggers*>(widget);
@@ -984,6 +1003,92 @@ void WebAccess::slotSliderDisableStateChanged(bool disable)
 
     QString wsMessage = QString("%1|SLIDER_DISABLE|%2").arg(slider->id()).arg(disable);
     sendWebSocketMessage(wsMessage);
+}
+
+QString WebAccess::xyPadMessage(const VCXYPad *pad)
+{
+    // <ID>|XYPAD|<X>|<Y>, from 0 to 256
+    const QPointF pos = pad->position();
+    return QString("%1|XYPAD|%2|%3").arg(pad->id()).arg(pos.x(), 0, 'f', 2).arg(pos.y(), 0, 'f', 2);
+}
+
+void WebAccess::slotXYPadPositionChanged()
+{
+    VCXYPad *pad = qobject_cast<VCXYPad *>(sender());
+    if (pad == NULL)
+        return;
+
+    /* The pad says it even when it has not moved, each time it's drawn */
+    const QString wsMessage = xyPadMessage(pad);
+    if (pad->property("webPosition").toString() == wsMessage)
+        return;
+    pad->setProperty("webPosition", wsMessage);
+    sendWebSocketMessage(wsMessage);
+}
+
+void WebAccess::slotXYPadPresetClicked()
+{
+    VCXYPad *pad = qobject_cast<VCXYPad *>(sender());
+    if (pad != NULL)
+        sendWebSocketMessage(QString("%1|XYPAD_PRESETS|%2").arg(pad->id()).arg(pad->activePresets().join(",")));
+}
+
+void WebAccess::slotXYPadDisableStateChanged(bool disable)
+{
+    VCXYPad *pad = qobject_cast<VCXYPad *>(sender());
+    if (pad != NULL)
+        sendWebSocketMessage(QString("%1|XYPAD_DISABLE|%2").arg(pad->id()).arg(disable));
+}
+
+QString WebAccess::getXYPadHTML(const VCXYPad *pad)
+{
+    const QString id = QString::number(pad->id());
+    const QPointF pos = pad->position();
+    const QStringList active = pad->activePresets();
+    const QString disabled = pad->isDisabled() ? " disabled" : "";
+
+    QString str = "<div id=\"xy" + id + "\" class=\"vcxypad" + (pad->isDisabled() ? " vcxypad-disabled" : "") + "\" style=\""
+            "left: " + QString::number(pad->x()) + "px; "
+            "top: " + QString::number(pad->y()) + "px; "
+            "width: " + QString::number(pad->width()) + "px; "
+            "height: " + QString::number(pad->height()) + "px; "
+            "color: " + pad->foregroundColor().name() + "; "
+            "background-color: " + pad->backgroundColor().name() + ";" +
+            getWidgetBackgroundImage(pad) + "\">\n";
+
+    str += "<div class=\"vcxypadLabel\">" + pad->caption().toHtmlEscaped() + "</div>\n";
+    str += "<div id=\"" + id + "\" class=\"vcxypadArea\" tabindex=\"0\" role=\"application\" aria-label=\"" +
+            (pad->caption() + " Pan / Tilt").trimmed().toHtmlEscaped() + "\" "
+            "onpointerdown=\"xyPadPress(event, this);\" onpointermove=\"xyPadMove(event, this);\" "
+            "onpointerup=\"xyPadRelease(this);\" onpointercancel=\"xyPadRelease(this);\" "
+            "onkeydown=\"xyPadKey(event, this);\">"
+            "<div class=\"vcxypadPoint\" style=\"left: " + QString::number(pos.x() / 2.56) + "%; "
+            "top: " + QString::number(pos.y() / 2.56) + "%;\"></div></div>\n";
+
+    const QList<VCXYPadPreset *> presets = pad->presets();
+    if (presets.isEmpty() == false)
+    {
+        str += "<div class=\"vcxypadPresets\">";
+        foreach (const VCXYPadPreset *preset, presets)
+        {
+            const QString presetID = QString::number(preset->m_id);
+            str += "<button type=\"button\" data-preset=\"" + presetID + "\" "
+                    "class=\"vcxypadPreset" + (active.contains(presetID) ? " vcxypadPreset-on" : "") + "\" "
+                    "onclick=\"websocket.send('" + id + "|XY_PRESET|" + presetID + "');\"" + disabled + ">" +
+                    preset->m_name.toHtmlEscaped() + "</button>";
+        }
+        str += "</div>\n";
+    }
+    str += "</div>\n";
+
+    connect(pad, SIGNAL(positionChanged()),
+            this, SLOT(slotXYPadPositionChanged()), Qt::UniqueConnection);
+    connect(pad, SIGNAL(presetClicked()),
+            this, SLOT(slotXYPadPresetClicked()), Qt::UniqueConnection);
+    connect(pad, SIGNAL(disableStateChanged(bool)),
+            this, SLOT(slotXYPadDisableStateChanged(bool)), Qt::UniqueConnection);
+
+    return str;
 }
 
 QString WebAccess::getSliderHTML(const VCSlider *slider)
@@ -1859,6 +1964,9 @@ QString WebAccess::getChildrenHTML(const VCWidget *frame, int pagesNum, int curr
             break;
             case VCWidget::SliderWidget:
                 str = getSliderHTML(qobject_cast<VCSlider *>(widget));
+            break;
+            case VCWidget::XYPadWidget:
+                str = getXYPadHTML(qobject_cast<VCXYPad *>(widget));
             break;
             case VCWidget::LabelWidget:
                 str = getLabelHTML(qobject_cast<VCLabel *>(widget));

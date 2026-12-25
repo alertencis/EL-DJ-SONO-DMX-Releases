@@ -4,6 +4,8 @@
 
   Copyright (C) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -28,6 +30,7 @@
 #include "qlcconfig.h"
 #include "qlcfile.h"
 #include "app.h"
+#include "apputil.h"
 
 /* Use this namespace for command-line arguments so that we don't pollute
    the global namespace. */
@@ -174,6 +177,9 @@ int main(int argc, char** argv)
 
     /* Load translation for current locale */
     loadTranslation(QLocale::system().name(), qapp);
+
+    /* Dark or light, as chosen in the main program */
+    AppUtil::applyTheme();
 
     /* Create and initialize the Fixture Editor application object */
     App app;
