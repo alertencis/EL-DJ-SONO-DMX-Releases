@@ -29,6 +29,13 @@ class MonitorProperties;
 class QQuickItem;
 class QComboBox;
 class QQuickView;
+class QTreeWidget;
+class QListWidget;
+class QGridLayout;
+class QHBoxLayout;
+class QPushButton;
+class QDoubleSpinBox;
+class QAction;
 class MainView3D;
 class QToolBar;
 class QSlider;
@@ -87,9 +94,73 @@ public:
     Q_INVOKABLE void setPositionPickPoint(QVector3D) { }
     Q_INVOKABLE quint32 invalidFixture() const;
 
+    /** Middle of everything that is selected, in meters */
+    Q_INVOKABLE QVector3D selectionCenter() const;
+
+    /** Move everything that is selected by $shift, in millimeters, as far as the floor and the walls allow it */
+    Q_INVOKABLE void moveSelection(QVector3D shift);
+
+protected:
+    /** The arrow keys, when the scene has the focus */
+    bool eventFilter(QObject *object, QEvent *event) override;
+
+private:
+    /** Move the selection by a step to the right, to the top and away, as seen by the camera */
+    void moveStep(QVector3D direction, float millimeters);
+
 signals:
     void fixturesPositionChanged();
     void selectedFixturesCountChanged();
+
+    /*********************************************************************
+     * Library of objects
+     *********************************************************************/
+private slots:
+    void slotSearch(const QString& text);
+    void slotAddObject();
+    void slotDuplicateObjects();
+    void slotRemoveObjects();
+
+    /** The mesh of an object is ready: a new object can go to its place */
+    void slotObjectLoaded();
+    void slotListSelectionChanged();
+    void slotSceneSelectionChanged();
+
+    void slotUpdatePlace();
+    void slotPlaceEdited();
+    void slotAngleEdited();
+    void slotSizeEdited();
+
+private:
+    void initLibrary();
+    QDoubleSpinBox* addSpin(QGridLayout *grid, int row, int column, const QString& text,
+                            const QString& toolTip, double min, double max, double step);
+    void fillObjectsList(const QList<quint32>& selection = QList<quint32>());
+    QList<quint32> selectedObjects() const;
+    /** ID, and true for an object of the scene or false for a fixture */
+    QList<QPair<quint32, bool>> selectedItems() const;
+    quint32 newObjectID() const;
+
+    /** Get the place in meters, from the middle of the ground, and the rotation of the first
+     *  selected object or fixture. Returns false when nothing is selected */
+    bool selectionPlace(QVector3D &place, QVector3D &angle) const;
+
+private:
+    QWidget* m_library;
+    QAction* m_libraryAction;
+    QTreeWidget* m_objectsTree;
+    QListWidget* m_objectsList;
+    QPushButton* m_copyButton;
+    QPushButton* m_removeButton;
+    QDoubleSpinBox* m_place[3];
+    QDoubleSpinBox* m_angle[3];
+    QDoubleSpinBox* m_size;
+    QList<QPushButton*> m_moveButtons;
+
+    /** Object that was just added, and the one that was selected then. -1: none */
+    int m_newItem;
+    int m_newItemBase;
+    QList<quint32> m_selectAfterRefresh;
 
     /*********************************************************************
      * Scene
@@ -125,6 +196,7 @@ private:
     /** NULL when the 3D cannot be displayed */
     QQuickView* m_view;
     QWidget* m_container;
+    QHBoxLayout* m_sceneLayout;
     MainView3D* m_scene;
     QTimer m_refreshTimer;
 

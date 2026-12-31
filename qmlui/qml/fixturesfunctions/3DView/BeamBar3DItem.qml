@@ -25,22 +25,54 @@ import org.qlcplus.classes 1.0
 import "Math3DView.js" as Math3D
 import "."
 
-/* Bar with several beams: each one has its own color and its own tilt */
+/* Bar with several beams: each one has its own color and its own tilt.
+   The shape comes from a mesh, or it is drawn here when no mesh has the same lenses */
 Entity
 {
     id: fixtureEntity
     objectName: "fixture3DItem"
 
     property int itemID: fixtureManager.invalidFixture()
+    property alias itemSource: eSceneLoader.source
+    readonly property bool hasMesh: itemSource.toString() !== ""
     property bool isSelected: false
     property int headsNumber: 0
+    /* The whole fixture has a single color */
+    property bool oneColor: false
     property size headsLayout: Qt.size(1, 1)
     property vector3d phySize: Qt.vector3d(1, 0.3, 0.2)
 
     onItemIDChanged:
     {
         isSelected = contextManager.isFixtureSelected(itemID)
+        if (!hasMesh)
+            headsRepeater.model = headsNumber
+    }
+
+    /* From the mesh: center of the lens on the axis of its bar, distance to this axis, transform of the bar */
+    property var lenses: []
+    property real lensRadius: 0
+
+    function setupMesh(armTransform, barTransforms, lensList, radius)
+    {
+        lensRadius = radius
+        lenses = lensList
+        headsNumber = lensList.length
         headsRepeater.model = headsNumber
+        if (armTransform)
+            armTransform.rotationY = Qt.binding(function() { return panRotation })
+        for (var i = 0; i < barTransforms.length; i++)
+            bindBar(barTransforms[i], getHead(lenses.findIndex(function(l) { return l.bar === i })))
+    }
+
+    function bindBar(transform, head)
+    {
+        transform.rotationX = Qt.binding(function() { return head.tiltRotation })
+    }
+
+    function getLensMaterial(headIndex)
+    {
+        return getHead(headIndex).lensMaterial
     }
 
     /* **************** Position properties **************** */
@@ -59,7 +91,7 @@ Entity
 
     /* **************** Rendering quality properties **************** */
     property bool useScattering: View3D.renderQuality !== MainView3D.LowQuality
-    property bool useShadows: false
+    property bool useShadows: useScattering
     property int raymarchSteps:
     {
         switch(View3D.renderQuality)
@@ -74,7 +106,7 @@ Entity
     /* **************** Shape **************** */
     property real cellWidth: phySize.x / headsLayout.width
     property real cellDepth: phySize.z / headsLayout.height
-    property real headRadius: Math.min(cellWidth, cellDepth) * 0.42
+    property real headRadius: hasMesh ? lensRadius * transform.scale3D.x : Math.min(cellWidth, cellDepth) * 0.42
     property real headLength: Math.min(phySize.y * 0.6, headRadius * 3.2)
     property real headY: -phySize.y * 0.12
 
@@ -98,12 +130,14 @@ Entity
 
     function setHeadIntensity(headIndex, intensity)
     {
-        getHead(headIndex).dimmerValue = intensity
+        for (var i = oneColor ? 0 : headIndex; i <= (oneColor ? headsNumber - 1 : headIndex); i++)
+            getHead(i).dimmerValue = intensity
     }
 
     function setHeadRGBColor(headIndex, color)
     {
-        getHead(headIndex).lightColor = color
+        for (var i = oneColor ? 0 : headIndex; i <= (oneColor ? headsNumber - 1 : headIndex); i++)
+            getHead(i).lightColor = color
     }
 
     /* value: 0 - 255 */
@@ -194,6 +228,7 @@ Entity
     /* Fixed base */
     Entity
     {
+        enabled: !fixtureEntity.hasMesh
         CuboidMesh
         {
             id: baseMesh
@@ -209,6 +244,7 @@ Entity
     Entity
     {
         id: panEntity
+        enabled: !fixtureEntity.hasMesh
         Transform { id: panTransform; rotationY: fixtureEntity.panRotation }
         components: [ panTransform ]
 
@@ -254,7 +290,7 @@ Entity
 
         onObjectAdded: (index) =>
         {
-            if (index === fixtureEntity.headsNumber - 1)
+            if (index === fixtureEntity.headsNumber - 1 && !fixtureEntity.hasMesh)
                 View3D.initializeFixture(itemID, fixtureEntity, null)
         }
 
@@ -268,8 +304,10 @@ Entity
 
             /* From the center of the bar, before any rotation */
             property vector3d offset:
+                hasMesh ? lenses[index].center.times(fixtureEntity.transform.scale3D.x) :
                 Qt.vector3d((index % headsLayout.width - (headsLayout.width - 1) / 2) * cellWidth, headY,
                             (Math.floor(index / headsLayout.width) - (headsLayout.height - 1) / 2) * cellDepth)
+            property Material lensMaterial: LensMaterial { fxItem: headEntity }
 
             /* ****** Same names as in Fixture3DItem, for the effects ***** */
             property real panRotation: fixtureEntity.panRotation
@@ -280,7 +318,7 @@ Entity
             property int raymarchSteps: fixtureEntity.raymarchSteps
             property real cutoffAngle: fixtureEntity.cutoffAngle
             property real distCutoff: fixtureEntity.distCutoff
-            property real headLength: fixtureEntity.headLength
+            property real headLength: hasMesh ? lenses[index].length * 2 * fixtureEntity.transform.scale3D.x : fixtureEntity.headLength
             property real coneTopRadius: fixtureEntity.headRadius * 0.8
             property real coneBottomRadius: distCutoff * Math.tan(cutoffAngle) + coneTopRadius
             property Texture2D goboTexture: fixtureEntity.goboTexture
@@ -297,14 +335,32 @@ Entity
             readonly property Layer outputDepthLayer: Layer { }
             readonly property Layer spotlightScatteringLayer: Layer { }
 
-            /* No shadows here, but the effects need a texture */
             property Texture2D depthTex:
                 Texture2D
                 {
-                    width: 1
-                    height: 1
+                    width: 512
+                    height: 512
                     format: Texture.D32F
                     generateMipMaps: false
+                    magnificationFilter: Texture.Nearest
+                    minificationFilter: Texture.Nearest
+                    wrapMode
+                    {
+                        x: WrapMode.ClampToEdge
+                        y: WrapMode.ClampToEdge
+                    }
+                }
+
+            property RenderTarget shadowMap:
+                RenderTarget
+                {
+                    attachments: [
+                        RenderTargetOutput
+                        {
+                            attachmentPoint: RenderTargetOutput.Depth
+                            texture: depthTex
+                        }
+                    ] // attachments
                 }
 
             function turned(v, tilt)
@@ -359,7 +415,7 @@ Entity
 
             LensEntity
             {
-                fxItem: headEntity
+                fxItem: fixtureEntity.hasMesh ? null : headEntity
                 sceneLayer: fixtureEntity.sceneLayer
                 sceneEffect: fixtureEntity.sceneEffect
                 lensRadius: fixtureEntity.headRadius * 0.86
@@ -388,9 +444,20 @@ Entity
                 }
             }
 
-            components: [ headMesh, headTransform, fixtureEntity.bodyMaterial, fixtureEntity.sceneLayer ]
+            components: fixtureEntity.hasMesh ? [] : [ headMesh, headTransform, fixtureEntity.bodyMaterial, fixtureEntity.sceneLayer ]
         }
     }
 
-    components: [ transform ]
+    SceneLoader
+    {
+        id: eSceneLoader
+
+        onStatusChanged: (status) =>
+        {
+            if (status === SceneLoader.Ready)
+                View3D.initializeFixture(itemID, fixtureEntity, eSceneLoader)
+        }
+    }
+
+    components: [ eSceneLoader, transform ]
 }

@@ -24,6 +24,7 @@
 
 #include <QColor>
 #include <QPointF>
+#include <QPolygonF>
 #include <QVector3D>
 #include <QVector>
 
@@ -41,8 +42,6 @@ struct FixtureBeam
     QVector<quint32> lights;
     /** Channel with ranges of colors, or QLCChannel::invalid() */
     quint32 wheel;
-    /** Index of the motor that tilts this beam, or -1 */
-    int tilt;
 };
 
 struct FixtureBeams
@@ -51,6 +50,38 @@ struct FixtureBeams
     QVector<FixtureBeam> beams;
     QVector<quint32> tilts;
     quint32 pan;
+};
+
+/** What a laser draws */
+struct LaserLook
+{
+    bool on = true;
+    QColor color = Qt::green;
+    /** Lines in a disc of radius 1. A single point is a ray */
+    QVector<QPolygonF> drawing;
+    /** Size of the drawing, 0.0 - 1.0 */
+    qreal zoom = 1.0;
+    /** Where it points to, -1.0 - 1.0 */
+    QPointF aim;
+    /** Fixed rotation in degrees */
+    qreal angle = 0;
+    /** Duration of a turn in milliseconds, 0: it doesn't turn */
+    int turn = 0;
+    bool clockwise = true;
+};
+
+/** What a flower effect with four lenses shows: each lens has rings of points, from its middle
+ *  red, white, blue, green and red */
+struct FlowerLook
+{
+    /** False when no channel chooses the rings: they all light with the color of the fixture */
+    bool known = false;
+    /** The lit rings of the four lenses, one bit for each ring, for each step of the animation */
+    QVector<int> frames = {31, 31, 31, 31};
+    /** Milliseconds between two steps */
+    int interval = 200;
+    /** The channel of the strobe is the one of the speed for now */
+    bool noStrobe = false;
 };
 
 class FixtureUtils final
@@ -95,6 +126,9 @@ public:
     /** Find the beams of $fixture, even if its definition doesn't declare them */
     static FixtureBeams beams(Fixture *fixture);
 
+    /** FixtureShape::id of the well known models, empty for the others */
+    static QString shapeOfModel(const QString &model);
+
     /** Color of one of the beams, without the main dimmer */
     static QColor beamColor(Fixture *fixture, const FixtureBeams &beams, int index);
 
@@ -113,6 +147,25 @@ public:
 
     /** Calculate the gobo wheel speed depending on $cap preset */
     static bool goboTiming(const QLCCapability *cap, uchar value, int &speed);
+
+    /** Read the channels of a laser */
+    static LaserLook laserLook(Fixture *fixture);
+
+    /** The drawing of a laser from its name, or from its number when the name doesn't tell it */
+    static QVector<QPolygonF> laserDrawing(const QString &name, int number);
+
+    /** $count rays spread in a disc of radius 1, or in a small square for each one of the $outlets */
+    static QVector<QPolygonF> rays(int count, int outlets = 1);
+
+    /** The points of a flower effect with four lenses, in a disc of radius 1 */
+    static QVector<QPolygonF> flowers();
+
+    /** Read the channels of a flower effect with four lenses */
+    static FlowerLook flowerLook(Fixture *fixture);
+
+    /** How much a machine (smoke, CO2, sparks...) throws now: 0.0 - 1.0.
+     *  $hasLight: its dimmer may be the one of its LEDs */
+    static qreal machineOutput(Fixture *fixture, bool hasLight);
 
     /** Calculate the rise/fall periods for a shutter channel $ch, considering presets */
     static int shutterTimings(const QLCChannel *ch, uchar value, int &highTime, int &lowTime);

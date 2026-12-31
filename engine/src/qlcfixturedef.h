@@ -5,6 +5,8 @@
   Copyright (c) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -39,6 +41,7 @@
 #define KXMLQLCFixtureDefManufacturer   QStringLiteral("Manufacturer")
 #define KXMLQLCFixtureDefModel          QStringLiteral("Model")
 #define KXMLQLCFixtureDefType           QStringLiteral("Type")
+#define KXMLQLCFixtureDefShape          QStringLiteral("Shape")
 
 // Fixture instance XML tags
 #define KXMLQLCFixtureName      QStringLiteral("Name")
@@ -135,6 +138,11 @@ public:
     /** Get the fixture's type */
     FixtureType type() const;
 
+    /** Get/Set the look of the fixture in the 3D view: the id of a FixtureShape.
+     *  Empty: the 3D view chooses. Changing the type resets it */
+    void setShape(const QString& shape);
+    QString shape() const;
+
     /** Convert a fixture type to string */
     static QString typeToString(FixtureType type);
 
@@ -162,6 +170,7 @@ protected:
     QString m_manufacturer;
     QString m_model;
     FixtureType m_type;
+    QString m_shape;
     QString m_author;
 
     /*********************************************************************

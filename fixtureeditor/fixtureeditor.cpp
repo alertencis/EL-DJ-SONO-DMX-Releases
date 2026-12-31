@@ -4,6 +4,8 @@
 
   Copyright (C) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -50,6 +52,8 @@
 #endif
 
 #include "fixtureeditor.h"
+#include "fixtureshape.h"
+#include "qlcconfig.h"
 #include "editphysical.h"
 #include "editchannel.h"
 #include "editmode.h"
@@ -117,7 +121,7 @@ void QLCFixtureEditor::init()
     connect(m_modelEdit, SIGNAL(textEdited(const QString&)),
             this, SLOT(slotModelTextEdited(const QString&)));
 
-    m_typeCombo->setCurrentIndex(m_typeCombo->findText(m_fixtureDef->typeToString(m_fixtureDef->type())));
+    fillTypeCombo();
     connect(m_typeCombo, SIGNAL(activated(int)),
             this, SLOT(slotTypeActivated(int)));
 
@@ -408,8 +412,50 @@ void QLCFixtureEditor::slotAuthorTextEdited(const QString &text)
 
 void QLCFixtureEditor::slotTypeActivated(int)
 {
-    m_fixtureDef->setType(m_fixtureDef->stringToType(m_typeCombo->currentText()));
+    const QString key = m_typeCombo->currentData().toString();
+    const FixtureShape *shape = FixtureShape::find(key);
+    m_fixtureDef->setType(shape != NULL ? shape->type : QLCFixtureDef::stringToType(key));
+    m_fixtureDef->setShape(shape != NULL ? key : QString());
     setModified();
+}
+
+void QLCFixtureEditor::fillTypeCombo()
+{
+    static const struct { QLCFixtureDef::FixtureType type; const char *name; const char *icon; } types[] =
+    {
+        { QLCFixtureDef::MovingHead, QT_TR_NOOP("Moving head (automatic model)"), ":/movinghead.png" },
+        { QLCFixtureDef::ColorChanger, QT_TR_NOOP("Color changer, spot (automatic model)"), ":/fixture.png" },
+        { QLCFixtureDef::Dimmer, QT_TR_NOOP("Dimmer"), ":/dimmer.png" },
+        { QLCFixtureDef::LEDBarBeams, QT_TR_NOOP("LED bar (beams)"), ":/ledbar_beams.png" },
+        { QLCFixtureDef::LEDBarPixels, QT_TR_NOOP("LED bar or panel (pixels)"), ":/ledbar_pixels.png" },
+        { QLCFixtureDef::Scanner, QT_TR_NOOP("Scanner"), ":/scanner.png" },
+        { QLCFixtureDef::Strobe, QT_TR_NOOP("Strobe"), ":/strobe.png" },
+        { QLCFixtureDef::Laser, QT_TR_NOOP("Laser"), ":/laser.png" },
+        { QLCFixtureDef::Effect, QT_TR_NOOP("Effect"), ":/effect.png" },
+        { QLCFixtureDef::Flower, QT_TR_NOOP("Flower"), ":/flower.png" },
+        { QLCFixtureDef::Smoke, QT_TR_NOOP("Smoke machine"), ":/smoke.png" },
+        { QLCFixtureDef::Hazer, QT_TR_NOOP("Hazer"), ":/hazer.png" },
+        { QLCFixtureDef::Fan, QT_TR_NOOP("Fan"), ":/fan.png" },
+        { QLCFixtureDef::Other, QT_TR_NOOP("Other"), ":/other.png" }
+    };
+
+    /* The key of an entry is the id of its 3D model, or else the type.
+       The models follow the type they belong to */
+    const QString pictures = QLCFile::systemDirectory(MESHESDIR).absolutePath() + "/fixtures/%1.png";
+    for (const auto &type : types)
+    {
+        m_typeCombo->addItem(QIcon(type.icon), tr(type.name), QLCFixtureDef::typeToString(type.type));
+        for (const FixtureShape &shape : FixtureShape::all())
+        {
+            if (shape.type == type.type && shape.name != NULL)
+                m_typeCombo->addItem(QIcon(pictures.arg(shape.id)), tr(shape.name), QString(shape.id));
+        }
+    }
+
+    const FixtureShape *current = FixtureShape::find(m_fixtureDef->shape());
+    const bool chosen = current != NULL && current->type == m_fixtureDef->type() && current->name != NULL;
+    m_typeCombo->setCurrentIndex(m_typeCombo->findData(chosen ? m_fixtureDef->shape() :
+                                                       QLCFixtureDef::typeToString(m_fixtureDef->type())));
 }
 
 /*****************************************************************************

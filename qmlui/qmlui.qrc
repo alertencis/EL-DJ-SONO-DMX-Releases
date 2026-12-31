@@ -144,6 +144,16 @@
     <file alias="MultiBeams3DItem.qml">qml/fixturesfunctions/3DView/MultiBeams3DItem.qml</file>
     <file alias="PixelBar3DItem.qml">qml/fixturesfunctions/3DView/PixelBar3DItem.qml</file>
     <file alias="LensEntity.qml">qml/fixturesfunctions/3DView/LensEntity.qml</file>
+    <file alias="LensMaterial.qml">qml/fixturesfunctions/3DView/LensMaterial.qml</file>
+    <file alias="EffectsFilter.qml">qml/fixturesfunctions/3DView/EffectsFilter.qml</file>
+    <file alias="EffectsMaterial.qml">qml/fixturesfunctions/3DView/EffectsMaterial.qml</file>
+    <file alias="PointsMesh.qml">qml/fixturesfunctions/3DView/PointsMesh.qml</file>
+    <file alias="RaysEntity.qml">qml/fixturesfunctions/3DView/RaysEntity.qml</file>
+    <file alias="MachineEntity.qml">qml/fixturesfunctions/3DView/MachineEntity.qml</file>
+    <file alias="rays.vert">qml/fixturesfunctions/3DView/shaders/rays.vert</file>
+    <file alias="rays.frag">qml/fixturesfunctions/3DView/shaders/rays.frag</file>
+    <file alias="particles.vert">qml/fixturesfunctions/3DView/shaders/particles.vert</file>
+    <file alias="particles.frag">qml/fixturesfunctions/3DView/shaders/particles.frag</file>
     <file alias="BeamBar3DItem.qml">qml/fixturesfunctions/3DView/BeamBar3DItem.qml</file>
     <file alias="Strobe3DItem.qml">qml/fixturesfunctions/3DView/Strobe3DItem.qml</file>
     <file alias="Generic3DItem.qml">qml/fixturesfunctions/3DView/Generic3DItem.qml</file>

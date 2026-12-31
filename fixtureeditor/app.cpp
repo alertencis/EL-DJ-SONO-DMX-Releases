@@ -106,7 +106,8 @@ App::~App()
 
 QString App::longName()
 {
-    return QString("%1 - %2").arg(APPNAME, FXEDNAME);
+    /* Not the name of the original one: both can be on the same computer */
+    return QString("Fixture Editor %1").arg(APPNAME);
 }
 
 QString App::version()

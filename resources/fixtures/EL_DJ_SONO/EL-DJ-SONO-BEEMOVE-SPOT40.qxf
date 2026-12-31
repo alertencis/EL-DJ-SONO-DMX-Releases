@@ -4,21 +4,21 @@
  <Creator>
   <Name>Q Light Controller Plus</Name>
   <Version>4.14.1-2</Version>
-  <Author>Custom - Source: Manuel officiel CONOR N968203</Author>
+  <Author>EL DJ SONO</Author>
  </Creator>
  <Manufacturer>EL DJ SONO</Manufacturer>
  <Model>BEEMOVE SPOT40</Model>
- <Type>Moving Head</Type>
+ <Type Shape="moving_head">Moving Head</Type>
  <Channel Name="Pan">
   <Group Byte="0">Pan</Group>
   <Capability Min="0" Max="255">Pan 0° to 540°</Capability>
  </Channel>
- <Channel Name="Pan Fine" Preset="NoFunction"/>
+ <Channel Name="Pan Fine" Preset="NoFunction" />
  <Channel Name="Tilt">
   <Group Byte="0">Tilt</Group>
   <Capability Min="0" Max="255">Tilt 0° to 270°</Capability>
  </Channel>
- <Channel Name="Tilt Fine" Preset="NoFunction"/>
+ <Channel Name="Tilt Fine" Preset="NoFunction" />
  <Channel Name="Colour Wheel">
   <Group Byte="0">Colour</Group>
   <Capability Min="0" Max="9" Preset="ColorMacro" Res1="#ffffff">Open (White) - No function</Capability>
@@ -26,16 +26,16 @@
   <Capability Min="20" Max="29" Preset="ColorMacro" Res1="#ffff00">jaune</Capability>
   <Capability Min="30" Max="39" Preset="ColorMacro" Res1="#0000ff">bleu</Capability>
   <Capability Min="40" Max="49" Preset="ColorMacro" Res1="#00ff00">Green</Capability>
-  <Capability Min="50" Max="59" Preset="ColorMacro" Res1="#ff8000">orange</Capability>
-  <Capability Min="60" Max="69" Preset="ColorMacro" Res1="#ff69b4">rose</Capability>
-  <Capability Min="70" Max="79" Preset="ColorMacro" Res1="#87ceeb">bleu cyel </Capability>
+  <Capability Min="50" Max="59" Preset="ColorMacro" Res1="#ff8c00">orange</Capability>
+  <Capability Min="60" Max="69" Preset="ColorMacro" Res1="#ff50b4">rose</Capability>
+  <Capability Min="70" Max="79" Preset="ColorMacro" Res1="#00d2ff">bleu cyel </Capability>
   <Capability Min="80" Max="89">rose et bleu</Capability>
   <Capability Min="90" Max="99">rose orange </Capability>
   <Capability Min="100" Max="109">vert orange</Capability>
   <Capability Min="110" Max="119">bleu vert</Capability>
   <Capability Min="120" Max="129">jaune et bleux</Capability>
   <Capability Min="130" Max="139">jaune rouge</Capability>
-  <Capability Min="140" Max="149">rouge</Capability>
+  <Capability Min="140" Max="149" Preset="ColorMacro" Res1="#ff0000">rouge</Capability>
   <Capability Min="150" Max="189">mote auto lent </Capability>
   <Capability Min="190" Max="255">mode auto rapide </Capability>
  </Channel>
@@ -55,8 +55,8 @@
  </Channel>
  <Channel Name="Strobe">
   <Group Byte="0">Shutter</Group>
-  <Capability Min="0" Max="9">No strobe (open)</Capability>
-  <Capability Min="10" Max="255">Strobe slow to fast</Capability>
+  <Capability Min="0" Max="9" Preset="ShutterOpen">No strobe (open)</Capability>
+  <Capability Min="10" Max="255" Preset="StrobeSlowToFast">Strobe slow to fast</Capability>
  </Channel>
  <Channel Name="Dimmer">
   <Group Byte="0">Intensity</Group>
@@ -143,10 +143,10 @@
   </Head>
  </Mode>
  <Physical>
-  <Bulb Type="" Lumens="0" ColourTemperature="0"/>
-  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
-  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
-  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
-  <Technical PowerConsumption="0" DmxConnector="5-pin"/>
+  <Bulb Type="" Lumens="0" ColourTemperature="0" />
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0" />
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0" />
+  <Focus Type="Fixed" PanMax="0" TiltMax="0" />
+  <Technical PowerConsumption="0" DmxConnector="5-pin" />
  </Physical>
 </FixtureDefinition>

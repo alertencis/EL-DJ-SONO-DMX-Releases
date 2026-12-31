@@ -30,6 +30,8 @@ Entity
 
     property vector3d size: contextManager ? contextManager.environmentSize : Qt.vector3d(5, 3, 5)
     property Layer sceneLayer
+    /* the top of the ground is at 0, like in the other stages */
+    property Transform transform: Transform { translation: Qt.vector3d(0, -stageMesh.yExtent / 2, 0) }
     property Effect effect
 
     property Material material:

@@ -4566,8 +4566,45 @@ Notez que l&apos;assistant ne peut pas différencier un bouton rotatif d&apos;un
     <name>Monitor3DView</name>
     <message>
         <location filename="monitor/monitor3dview.cpp"/>
-        <source>Click: select - Drag: move - Shift + drag: depth - Right button: turn around - Middle button: shift the view - Wheel: zoom</source>
-        <translation>Clic : sélectionner - Glisser : déplacer - Maj + glisser : profondeur - Bouton droit : tourner - Bouton du milieu : décaler la vue - Molette : zoomer</translation>
+        <source>Move the selection by 10 cm, as you see it</source>
+        <translation>Déplacer la sélection de 10 cm, telle que vous la voyez</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Left</source>
+        <translation>Gauche</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Up</source>
+        <translation>Monter</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Right</source>
+        <translation>Droite</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Away</source>
+        <translation>Éloigner</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Down</source>
+        <translation>Descendre</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Closer</source>
+        <translation>Rapprocher</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Click: select - Drag or arrows: move to the sides, up and down - With Shift: move closer or away - Ctrl + arrows: small steps
+Right button: turn around - Middle button: shift the view - Wheel: zoom</source>
+        <translation>Clic : sélectionner - Glisser ou flèches : déplacer sur les côtés, monter, descendre - Avec Maj : rapprocher ou éloigner - Ctrl + flèches : petits pas
+Bouton droit : tourner autour - Bouton du milieu : décaler la vue - Molette : zoomer</translation>
     </message>
     <message>
         <location filename="monitor/monitor3dview.cpp"/>
@@ -4658,6 +4695,511 @@ Notez que l&apos;assistant ne peut pas différencier un bouton rotatif d&apos;un
         <location filename="monitor/monitor3dview.cpp"/>
         <source>Reset the view</source>
         <translation>Recentrer la vue</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Stands and trusses</source>
+        <translation>Pieds et structures</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Tripod with a bar, 3 spots on each side</source>
+        <translation>Trépied avec barre, 3 projecteurs de chaque côté</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Tripod with a bar, 2 spots on each side</source>
+        <translation>Trépied avec barre, 2 projecteurs de chaque côté</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Tripod with a small bar, 2 spots</source>
+        <translation>Trépied avec petite barre, 2 projecteurs</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Tripod with two bars, 8 spots</source>
+        <translation>Trépied avec deux barres, 8 projecteurs</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Tripod without bar</source>
+        <translation>Trépied sans barre</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Wind-up stand</source>
+        <translation>Pied à treuil</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Two tripods and a tube</source>
+        <translation>Deux trépieds et un tube</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Two tripods and a truss</source>
+        <translation>Deux trépieds et une poutre</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Tube, 3 m</source>
+        <translation>Tube, 3 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Square truss, 1 m</source>
+        <translation>Poutre carrée, 1 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Square truss, 2 m</source>
+        <translation>Poutre carrée, 2 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Square truss, 3 m</source>
+        <translation>Poutre carrée, 3 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Triangular truss, 2 m</source>
+        <translation>Poutre triangulaire, 2 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Ladder truss, 2 m</source>
+        <translation>Poutre échelle, 2 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Truss totem, 1 m</source>
+        <translation>Totem en poutre, 1 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Truss totem, 2 m</source>
+        <translation>Totem en poutre, 2 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Totem with a white cover, 2 m</source>
+        <translation>Totem avec housse blanche, 2 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Truss gate, 4 x 3 m</source>
+        <translation>Portique en poutre, 4 x 3 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Truss structure, 6 x 4 m</source>
+        <translation>Structure en poutre, 6 x 4 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>DJ</source>
+        <translation>DJ</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Folding table</source>
+        <translation>Table pliante</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Table with a black cloth</source>
+        <translation>Table avec nappe noire</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>DJ booth, white front</source>
+        <translation>Façade DJ blanche</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>DJ booth, LED front</source>
+        <translation>Façade DJ à LED</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>4 channel controller (DDJ-FLX10 size)</source>
+        <translation>Contrôleur 4 voies (taille DDJ-FLX10)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>2 channel controller (DDJ-FLX4 size)</source>
+        <translation>Contrôleur 2 voies (taille DDJ-FLX4)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Media player (CDJ size)</source>
+        <translation>Platine à plat (taille CDJ)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>DJ mixer</source>
+        <translation>Table de mixage DJ</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Vinyl turntable</source>
+        <translation>Platine vinyle</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Laptop</source>
+        <translation>PC portable</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Laptop on its stand</source>
+        <translation>PC portable sur support</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Microphone on its stand</source>
+        <translation>Micro sur pied</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Sound</source>
+        <translation>Son</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Speaker on a tripod</source>
+        <translation>Enceinte sur pied</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Speaker on a subwoofer</source>
+        <translation>Enceinte sur caisson</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Speaker</source>
+        <translation>Enceinte</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Subwoofer</source>
+        <translation>Caisson de basses</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Column speaker</source>
+        <translation>Enceinte colonne</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Stage monitor</source>
+        <translation>Retour de scène</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Line array</source>
+        <translation>Line array</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Control and transport</source>
+        <translation>Régie et transport</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Control desk (console and PC)</source>
+        <translation>Table de régie (console et PC)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Lighting console</source>
+        <translation>Console lumière</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>PC and its screen</source>
+        <translation>PC et son écran</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Rack</source>
+        <translation>Rack</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Flight case</source>
+        <translation>Flight case</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Stage</source>
+        <translation>Scène</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Riser 2 x 1 m, 20 cm high</source>
+        <translation>Praticable 2 x 1 m, hauteur 20 cm</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Riser 2 x 1 m, 40 cm high</source>
+        <translation>Praticable 2 x 1 m, hauteur 40 cm</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Riser 2 x 1 m, 60 cm high</source>
+        <translation>Praticable 2 x 1 m, hauteur 60 cm</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Riser 2 x 1 m, 1 m high</source>
+        <translation>Praticable 2 x 1 m, hauteur 1 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Stairs</source>
+        <translation>Escalier</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Stage roof, 6 x 4 m</source>
+        <translation>Toit de scène, 6 x 4 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>LED wall, 3 x 2 m</source>
+        <translation>Mur de LED, 3 x 2 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Projection screen</source>
+        <translation>Écran de projection</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>TV on its stand</source>
+        <translation>Télévision sur pied</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Black curtain, 3 x 3 m</source>
+        <translation>Rideau noir, 3 x 3 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>White curtain, 3 x 3 m</source>
+        <translation>Rideau blanc, 3 x 3 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Red curtain, 3 x 3 m</source>
+        <translation>Rideau rouge, 3 x 3 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Crowd barrier</source>
+        <translation>Barrière de ville</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Stage front barrier</source>
+        <translation>Barrière de scène</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Cable ramp</source>
+        <translation>Passage de câbles</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Party and people</source>
+        <translation>Soirée et public</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Person</source>
+        <translation>Personne</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Group of 12 people dancing</source>
+        <translation>Groupe de 12 personnes</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Dance floor, 3 x 3 m</source>
+        <translation>Piste de danse, 3 x 3 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Tent, 3 x 3 m</source>
+        <translation>Barnum, 3 x 3 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Tent, 5 x 5 m</source>
+        <translation>Tente, 5 x 5 m</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Round table with 8 chairs</source>
+        <translation>Table ronde et 8 chaises</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Chair</source>
+        <translation>Chaise</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>High table</source>
+        <translation>Mange-debout</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Bar</source>
+        <translation>Bar</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Bar stool</source>
+        <translation>Tabouret de bar</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Sofa</source>
+        <translation>Canapé</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Plant</source>
+        <translation>Plante</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Scene objects</source>
+        <translation>Objets de scène</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Show the library of objects and the settings of the selection</source>
+        <translation>Afficher la bibliothèque d'objets et les réglages de la sélection</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Search an object</source>
+        <translation>Chercher un objet</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Library of objects</source>
+        <translation>Bibliothèque d'objets</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Add to the scene</source>
+        <translation>Ajouter à la scène</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Select a table first to put a controller or a PC on it</source>
+        <translation>Sélectionnez d'abord une table pour y poser un contrôleur ou un PC</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Objects in the scene</source>
+        <translation>Objets dans la scène</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Duplicate</source>
+        <translation>Dupliquer</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Side (m)</source>
+        <translation>Côté (m)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Position from left to right, 0 is the middle of the stage</source>
+        <translation>Position de gauche à droite, 0 est le milieu de la scène</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Height (m)</source>
+        <translation>Hauteur (m)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Height above the ground</source>
+        <translation>Hauteur au-dessus du sol</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Depth (m)</source>
+        <translation>Profondeur (m)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Position from the back to the public, 0 is the middle of the stage</source>
+        <translation>Position du fond vers le public, 0 est le milieu de la scène</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Tilt (°)</source>
+        <translation>Bascule (°)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Lean to the front or to the back</source>
+        <translation>Pencher vers l'avant ou vers l'arrière</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Turn (°)</source>
+        <translation>Rotation (°)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Turn on itself</source>
+        <translation>Tourner sur lui-même</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Roll (°)</source>
+        <translation>Inclinaison (°)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Lean to the side</source>
+        <translation>Pencher sur le côté</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Size (%)</source>
+        <translation>Taille (%)</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Size of the object, 100 is the real one</source>
+        <translation>Taille de l'objet, 100 est la taille réelle</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Selected object or fixture</source>
+        <translation>Objet ou appareil sélectionné</translation>
+    </message>
+    <message>
+        <location filename="monitor/monitor3dview.cpp"/>
+        <source>Remove the selected objects from the scene?</source>
+        <translation>Retirer les objets sélectionnés de la scène ?</translation>
     </message>
 </context>
 <context>

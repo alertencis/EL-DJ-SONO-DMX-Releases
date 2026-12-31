@@ -735,13 +735,20 @@
     <F n="EK-R3-Wash" m="R3 Wash"/>
   </M>
   <M n="EL_DJ_SONO">
+    <F n="EL-DJ-SONO-8BEAM-FX" m="8BEAM-FX"/>
     <F n="EL-DJ-SONO-BEEMOVE-SPOT40" m="BEEMOVE SPOT40"/>
+    <F n="EL-DJ-SONO-Dymano-Scan-LED" m="Dymano Scan LED"/>
+    <F n="EL-DJ-SONO-LED-GUN-9541" m="LED-GUN 9541"/>
+    <F n="EL-DJ-SONO-LED-WINGS" m="LED-WINGS"/>
+    <F n="EL-DJ-SONO-LM70" m="LM70"/>
+    <F n="EL-DJ-SONO-lmh250" m="lmh250"/>
     <F n="EL-DJ-SONO-LPC010" m="LPC010"/>
     <F n="EL-DJ-SONO-MINI-GOBO-MOVIN-HEAD-LIGHT" m="MINI GOBO MOVIN HEAD LIGHT"/>
     <F n="EL-DJ-SONO-MINI-MOVIN-HEAD-LIGHT" m="MINI MOVIN HEAD LIGHT"/>
     <F n="EL-DJ-SONO-mini-spider-light" m="mini spider light"/>
     <F n="EL-DJ-SONO-Motion-Beam-5" m="Motion Beam 5"/>
     <F n="EL-DJ-SONO-PartyBar-Derby" m="PartyBar Derby"/>
+    <F n="EL-DJ-SONO-Scorpion-GBC-2.0" m="Scorpion GBC 2.0"/>
     <F n="EL-DJ-SONO-ZQ02021-Beam-Pro-100W" m="ZQ02021 Beam Pro 100W"/>
   </M>
   <M n="Elation">

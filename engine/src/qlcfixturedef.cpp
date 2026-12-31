@@ -5,6 +5,8 @@
   Copyright (c) Heikki Junnila
                 Massimo Callegari
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -68,6 +70,7 @@ QLCFixtureDef& QLCFixtureDef::operator=(const QLCFixtureDef& fixture)
         m_manufacturer = fixture.m_manufacturer;
         m_model = fixture.m_model;
         m_type = fixture.m_type;
+        m_shape = fixture.m_shape;
         m_author = fixture.m_author;
 
         /* Clear all channels */
@@ -136,12 +139,24 @@ QString QLCFixtureDef::model() const
 
 void QLCFixtureDef::setType(const FixtureType type)
 {
+    if (type != m_type)
+        m_shape.clear();
     m_type = type;
 }
 
 QLCFixtureDef::FixtureType QLCFixtureDef::type() const
 {
     return m_type;
+}
+
+void QLCFixtureDef::setShape(const QString& shape)
+{
+    m_shape = shape;
+}
+
+QString QLCFixtureDef::shape() const
+{
+    return m_shape;
 }
 
 QLCFixtureDef::FixtureType QLCFixtureDef::stringToType(const QString& type)
@@ -389,7 +404,12 @@ QFile::FileError QLCFixtureDef::saveXML(const QString& fileName)
 
     doc.writeTextElement(KXMLQLCFixtureDefManufacturer, m_manufacturer);
     doc.writeTextElement(KXMLQLCFixtureDefModel, m_model);
-    doc.writeTextElement(KXMLQLCFixtureDefType, typeToString(m_type));
+    /* An attribute, since the official QLC+ ignores it and still finds the type */
+    doc.writeStartElement(KXMLQLCFixtureDefType);
+    if (m_shape.isEmpty() == false)
+        doc.writeAttribute(KXMLQLCFixtureDefShape, m_shape);
+    doc.writeCharacters(typeToString(m_type));
+    doc.writeEndElement();
 
     /* Channels */
     QListIterator <QLCChannel*> chit(m_channels);
@@ -500,7 +520,9 @@ bool QLCFixtureDef::loadXML(QXmlStreamReader& doc)
             }
             else if (doc.name() == KXMLQLCFixtureDefType)
             {
+                const QString shape = doc.attributes().value(KXMLQLCFixtureDefShape).toString();
                 setType(stringToType(doc.readElementText()));
+                setShape(shape);
             }
             else if (doc.name() == KXMLQLCChannel)
             {

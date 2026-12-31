@@ -8,14 +8,14 @@
  </Creator>
  <Manufacturer>EL DJ SONO</Manufacturer>
  <Model>mini spider light</Model>
- <Type>Moving Head</Type>
- <Channel Name="motor 1" Preset="PositionTilt"/>
- <Channel Name="motor 2" Preset="PositionPan"/>
- <Channel Name="sum dimmer" Preset="IntensityDimmer"/>
+ <Type Shape="spider">Moving Head</Type>
+ <Channel Name="motor 1" Preset="PositionTilt" />
+ <Channel Name="motor 2" Preset="PositionPan" />
+ <Channel Name="sum dimmer" Preset="IntensityDimmer" />
  <Channel Name="strobe">
-  <Group Byte="0">Speed</Group>
-  <Capability Min="0" Max="9">no strobe</Capability>
-  <Capability Min="10" Max="255">strobe speed from slow to</Capability>
+  <Group Byte="0">Shutter</Group>
+  <Capability Min="0" Max="9" Preset="ShutterOpen">no strobe</Capability>
+  <Capability Min="10" Max="255" Preset="StrobeSlowToFast">strobe speed from slow to</Capability>
  </Channel>
  <Channel Name="LED 1">
   <Group Byte="0">Intensity</Group>
@@ -112,10 +112,10 @@
   <Channel Number="14">reset</Channel>
  </Mode>
  <Physical>
-  <Bulb Type="" Lumens="0" ColourTemperature="0"/>
-  <Dimensions Weight="0" Width="0" Height="0" Depth="0"/>
-  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
-  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
-  <Technical PowerConsumption="1" DmxConnector="3-pin"/>
+  <Bulb Type="" Lumens="0" ColourTemperature="0" />
+  <Dimensions Weight="0" Width="0" Height="0" Depth="0" />
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0" />
+  <Focus Type="Fixed" PanMax="0" TiltMax="0" />
+  <Technical PowerConsumption="1" DmxConnector="3-pin" />
  </Physical>
 </FixtureDefinition>

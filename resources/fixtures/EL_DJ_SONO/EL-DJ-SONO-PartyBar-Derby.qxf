@@ -4,11 +4,11 @@
  <Creator>
   <Name>Q Light Controller Plus</Name>
   <Version>4.14.1-2</Version>
-  <Author>Custom</Author>
+  <Author>EL DJ SONO</Author>
  </Creator>
  <Manufacturer>EL DJ SONO</Manufacturer>
  <Model>PartyBar Derby</Model>
- <Type>Color Changer</Type>
+ <Type Shape="party_derby">Color Changer</Type>
  <Channel Name="Macro / Mode">
   <Group Byte="0">Colour</Group>
   <Capability Min="0" Max="10">No function</Capability>

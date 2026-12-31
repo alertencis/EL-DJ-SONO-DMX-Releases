@@ -21,6 +21,7 @@
 
 #include <QRegularExpression>
 #include <QDebug>
+#include <QtMath>
 #include <QMap>
 
 #include "monitorproperties.h"
@@ -482,7 +483,7 @@ FixtureBeams FixtureUtils::beams(Fixture *fixture)
     QVector<quint32> pans;
     QVector<FixtureBeam> lights, wheels;
     const QLCChannel *firstWheel = nullptr;
-    FixtureBeam current = { QVector<quint32>(), QLCChannel::invalid(), -1 };
+    FixtureBeam current = { QVector<quint32>(), QLCChannel::invalid() };
 
     /* Colors that start again, or several channels with the same colors: there are several beams */
     for (quint32 i = 0; i < fixture->channels(); i++)
@@ -515,7 +516,7 @@ FixtureBeams FixtureUtils::beams(Fixture *fixture)
         {
             if (firstWheel == nullptr)
                 firstWheel = ch;
-            wheels << FixtureBeam{ QVector<quint32>(), i, -1 };
+            wheels << FixtureBeam{ QVector<quint32>(), i };
         }
     }
     lights << current;
@@ -542,10 +543,27 @@ FixtureBeams FixtureUtils::beams(Fixture *fixture)
     if (result.beams.count() < 2 || result.beams.count() > maxBeams || (head && result.tilts.count() < 2))
         result.beams.clear();
 
-    for (int i = 0; i < result.beams.count() && result.tilts.isEmpty() == false; i++)
-        result.beams[i].tilt = i * qMin(result.tilts.count(), result.beams.count()) / result.beams.count();
-
     return result;
+}
+
+QString FixtureUtils::shapeOfModel(const QString &model)
+{
+    static const QList<QPair<QRegularExpression, QString>> models = {
+        { QRegularExpression("\\b8[ -]?beam"), "twin_beam" },
+        { QRegularExpression("spider"), "spider" },
+        { QRegularExpression("motion[ -]?beam"), "beam_arm" },
+        { QRegularExpression("\\bwings\\b|moon[ -]?flower"), "moonflower" },
+        { QRegularExpression("party[ -]?bar.*derby"), "party_derby" },
+        { QRegularExpression("party[ -]?bar"), "party_bar" },
+        { QRegularExpression("led[ -]?gun 9541"), "multi_beam" }
+    };
+    const QString name = model.toLower();
+    for (const QPair<QRegularExpression, QString> &known : models)
+    {
+        if (name.contains(known.first))
+            return known.second;
+    }
+    return QString();
 }
 
 QColor FixtureUtils::beamColor(Fixture *fixture, const FixtureBeams &beams, int index)
@@ -731,6 +749,362 @@ bool FixtureUtils::goboTiming(const QLCCapability *cap, uchar value, int &speed)
     }
 
     return clockwise;
+}
+
+/** Ranges that stop the light or a machine */
+static bool isOff(const QLCCapability *cap)
+{
+    static const QRegularExpression off("black.?out|laser off|^(off|no|none|stop|closed?|vide|empty)\\b|^(arr\\St|aucun|ferm)|"
+                                        "\\bno (function|output|effect)|(pas de|sans) (fonction|effet)|^\\S?teint|\\bsafe\\b");
+    return cap != nullptr && cap->name().toLower().contains(off);
+}
+
+/** Position of $value in a range: 0.0 - 1.0 */
+static qreal inRange(const QLCCapability *cap, uchar value)
+{
+    return cap == nullptr || cap->max() == cap->min() ? 1.0 : qreal(value - cap->min()) / (cap->max() - cap->min());
+}
+
+static QPointF onCircle(qreal degrees, qreal radius = 0.95)
+{
+    return QPointF(qCos(qDegreesToRadians(degrees)), qSin(qDegreesToRadians(degrees))) * radius;
+}
+
+QVector<QPolygonF> FixtureUtils::rays(int count, int outlets)
+{
+    QVector<QPolygonF> result;
+    if (outlets > 1)
+    {
+        /* Same row as in rays.vert and spotlight_shading.frag */
+        const qreal gap = 1.84 / outlets;
+        const int side = qRound(qSqrt(count / outlets));
+        for (int i = 0; i < outlets * side * side; i++)
+        {
+            const QPointF inSquare(i % side - (side - 1) / 2.0, i / side % side - (side - 1) / 2.0);
+            result << QPolygonF(QVector<QPointF>{ inSquare * (0.44 * gap / (side - 1)) +
+                                                  QPointF(0, (i / (side * side) - (outlets - 1) / 2.0) * gap) });
+        }
+        return result;
+    }
+    for (int i = 0; i < count; i++) // the angle of the sunflowers spreads them evenly
+        result << QPolygonF(QVector<QPointF>{ onCircle(i * 137.508, 0.95 * qSqrt((i + 0.5) / count)) });
+    return result;
+}
+
+QVector<QPolygonF> FixtureUtils::flowers()
+{
+    /* 56 LEDs in each lens of a real one. The radius of the rings is also in the shaders */
+    static const QList<QPair<int, qreal>> rings = {{4, 0.026}, {9, 0.074}, {12, 0.116}, {15, 0.158}, {16, 0.2}};
+    QVector<QPolygonF> result;
+    for (int lens = 0; lens < 4; lens++)
+        for (const QPair<int, qreal> &ring : rings)
+            for (int i = 0; i < ring.first; i++)
+                result << QPolygonF(QVector<QPointF>{ onCircle(360.0 * i / ring.first, ring.second) +
+                                                      QPointF(0, (lens - 1.5) * 0.46) });
+    return result;
+}
+
+/* One bit for each ring, from the middle: red, white, blue, green, red */
+static int flowerPattern(int number, const QColor &color)
+{
+    if (number <= 0)
+        return 0;
+    if (color.isValid())
+    {
+        const bool r = color.red() > 127, g = color.green() > 127, b = color.blue() > 127;
+        return r && g && b ? 2 : (r ? 17 : 0) | (g ? 8 : 0) | (b ? 4 : 0);
+    }
+    /* shortcut: the manuals only number the patterns, fill this list in their order once somebody has noted them */
+    static const int patterns[] = {31, 25, 21, 12, 19, 10, 6, 29, 27, 23, 14, 1, 3, 7, 15, 16, 24, 28, 30, 18};
+    return patterns[(number + 15) % 20]; // the fifth one shows everything
+}
+
+/* Sequence $number at $step: to the outside, to the inside, to the right, to the left, turning colors */
+static int flowerStep(int number, int lens, int step)
+{
+    if (number <= 0)
+        return 0;
+    switch ((number - 1) % 5)
+    {
+        case 0: return (2 << (step % 5)) - 1;
+        case 1: return 31 & ~((1 << (step % 5)) - 1);
+        case 2: return step % 4 == lens ? 31 : 0;
+        case 3: return step % 4 == 3 - lens ? 31 : 0;
+        default: return 1 << ((step + lens) % 5);
+    }
+}
+
+FlowerLook FixtureUtils::flowerLook(Fixture *fixture)
+{
+    static const QRegularExpression pattern("motif|pattern|cha.nement|sequence", QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression moves("cha.nement|sequence|auto|chase", QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression speed("speed|vitesse", QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression mode("mode", QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression alone("autonom|standalone|sound", QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression digits("(\\d+)\\D*$");
+    FlowerLook look;
+    QVector<int> numbers;
+    QVector<QColor> colors;
+    bool moving = false, automatic = false;
+
+    for (quint32 i = 0; i < fixture->channels(); i++)
+    {
+        const QLCChannel *ch = fixture->channel(i);
+        const uchar value = fixture->channelValueAt(int(i));
+        const QLCCapability *cap = ch->searchCapability(value);
+        if (cap == nullptr)
+            continue;
+        if (ch->group() == QLCChannel::Maintenance && ch->name().contains(mode))
+        {
+            automatic = cap->name().contains(alone);
+            moving = automatic || cap->name().contains(moves);
+        }
+        else if (ch->group() == QLCChannel::Shutter && ch->name().contains(speed))
+        {
+            look.interval = 400 - value * 340 / 255;
+            look.noStrobe = true;
+        }
+        else if (ch->group() != QLCChannel::Shutter && ch->group() != QLCChannel::Intensity &&
+                 ch->capabilities().count() > 1 && ch->capabilities().at(1)->name().contains(pattern))
+        {
+            const QRegularExpressionMatch match = digits.match(cap->name());
+            numbers << (match.hasMatch() ? match.captured(1).toInt() : 0);
+            colors << capabilityColor(cap);
+        }
+    }
+
+    look.known = automatic || numbers.isEmpty() == false;
+    look.noStrobe = look.noStrobe && moving;
+    if (look.known == false)
+        return look;
+
+    /* All the sequences are back to their start after 20 steps */
+    look.frames.clear();
+    for (int step = 0; step < (automatic ? 100 : moving ? 20 : 1); step++)
+    {
+        for (int lens = 0; lens < 4; lens++)
+        {
+            const int circuit = numbers.isEmpty() ? 0 : lens * qMin(4, int(numbers.count())) / 4;
+            look.frames << (automatic ? flowerStep(step / 20 + 1, lens, step) :
+                            moving ? flowerStep(numbers.at(circuit), lens, step) :
+                                     flowerPattern(numbers.at(circuit), colors.at(circuit)));
+        }
+    }
+    return look;
+}
+
+QVector<QPolygonF> FixtureUtils::laserDrawing(const QString &name, int number)
+{
+    /* In the order of the numbers. The first name found wins, so the most precise ones come first */
+    enum Shape { Circle, Triangle, Square, Cross, Star, Wave, Line, Dots, Spiral, HalfCircles, Fan, ShapesCount };
+    static const QList<QPair<QRegularExpression, int>> names = {
+        {QRegularExpression("semi|half|demi|\\barc\\b|parenth"), HalfCircles},
+        {QRegularExpression("circ|cerc|round|\\brond|ellip|tunnel"), Circle},
+        {QRegularExpression("triang"), Triangle},
+        {QRegularExpression("squar|carr|rectang"), Square},
+        {QRegularExpression("spiral"), Spiral},
+        {QRegularExpression("star|toile"), Star},
+        {QRegularExpression("cross|croix|- x$|^x$"), Cross},
+        {QRegularExpression("wave|sinus|\\bonde|vague|zig"), Wave},
+        {QRegularExpression("\\bfan\\b|ventail"), Fan},
+        {QRegularExpression("line|ligne|tiret"), Line},
+        {QRegularExpression("point|dot|beam|faisceau"), Dots}
+    };
+
+    const QString text = name.toLower();
+    int shape = qAbs(number) % ShapesCount;
+    for (const QPair<QRegularExpression, int> &item : names)
+    {
+        if (text.contains(item.first))
+        {
+            shape = item.second;
+            break;
+        }
+    }
+
+    QPolygonF line;
+    switch (shape)
+    {
+        case Circle:
+            for (int i = 0; i <= 48; i++)
+                line << onCircle(i * 7.5);
+        break;
+        case Triangle:
+            for (int i = 0; i <= 3; i++)
+                line << onCircle(i * 120 - 90);
+        break;
+        case Square:
+            for (int i = 0; i <= 4; i++)
+                line << onCircle(i * 90 + 45);
+        break;
+        case Star:
+            for (int i = 0; i <= 10; i++)
+                line << onCircle(i * 36 - 90, i % 2 ? 0.4 : 0.95);
+        break;
+        case Cross:
+            return { QPolygonF({ onCircle(0), onCircle(180) }), QPolygonF({ onCircle(90), onCircle(270) }) };
+        case Wave:
+            for (int i = 0; i <= 48; i++)
+                line << QPointF(i / 24.0 - 1.0, 0.3 * qSin(i * M_PI / 8)) * 0.95;
+        break;
+        case Line:
+            line << onCircle(180) << onCircle(0);
+        break;
+        case Dots:
+            return rays(16);
+        case Spiral:
+            for (int i = 0; i <= 72; i++)
+                line << onCircle(i * 15, 0.95 * i / 72);
+        break;
+        case HalfCircles:
+        {
+            QPolygonF other;
+            for (int i = 0; i <= 20; i++)
+            {
+                line << onCircle(i * 7 - 70);
+                other << onCircle(i * 7 + 110);
+            }
+            return { line, other };
+        }
+        case Fan:
+        {
+            QVector<QPolygonF> beams;
+            for (int i = 0; i < 11; i++)
+                beams << QPolygonF(QVector<QPointF>{ QPointF(i / 5.0 - 1.0, 0) * 0.95 });
+            return beams;
+        }
+    }
+    return { line };
+}
+
+LaserLook FixtureUtils::laserLook(Fixture *fixture)
+{
+    static const QRegularExpression speed("speed|vitesse|strob|time|dur");
+    static const QRegularExpression control("mode|control|function");
+    static const QRegularExpression automatic("auto|sound|\\bson\\b|music|musique|show|random|al\\Satoire");
+    static const QRegularExpression pattern("pattern|motif|gobo|drawing|dessin|figure|graphic");
+    static const QRegularExpression notPattern("size|taille|group|line|rotat|color|colour|couleur");
+    static const QRegularExpression zoom("zoom|size|taille");
+    static const QRegularExpression percents("(\\d+)\\s*%?\\D+(\\d+)\\s*%");
+    static const QRegularExpression moves("mov|mouv|position|^pan\\b|^tilt\\b");
+    static const QRegularExpression axisX("\\bx\\b|horiz|^pan\\b"), axisY("\\by\\b|vert|^tilt\\b");
+    static const QRegularExpression turns("^rotat|\\bz\\b.*(rol|rot)|\\bz.axis|pattern rotation");
+    static const QRegularExpression turning("rotation|cw|clockwise|horaire|speed|lent|slow|fast");
+    static const QRegularExpression fixed("position|point|index|fixed|manual|manuel|degree|\\xb0");
+    static const QRegularExpression counter("counter|anti|ccw|reverse|invers");
+
+    LaserLook look;
+    look.drawing = laserDrawing(QString(), 0);
+    bool alone = false;
+
+    for (quint32 i = 0; i < fixture->channels() && alone == false; i++)
+    {
+        const QLCChannel *ch = fixture->channel(i);
+        const uchar value = fixture->channelValueAt(int(i));
+        const QLCCapability *cap = ch->searchCapability(value);
+        const QString name = ch->name().toLower().trimmed();
+        const QString text = cap != nullptr ? cap->name().toLower() : QString();
+        /* Automatic movements usually fill the second half of a channel */
+        const bool still = cap == nullptr || cap->min() == 0 || text.contains(fixed);
+
+        if (name.contains(speed))
+            continue;
+
+        if (name.contains(turns))
+        {
+            if (still || text.contains(turning) == false)
+                look.angle = 360 * inRange(cap, value);
+            else
+            {
+                look.turn = 4000;
+                look.clockwise = text.contains(counter) == false;
+            }
+        }
+        else if (name.contains(zoom))
+        {
+            const QRegularExpressionMatch match = percents.match(text);
+            look.zoom = inRange(cap, value);
+            if (match.hasMatch())
+                look.zoom = (match.captured(1).toInt() + look.zoom * (match.captured(2).toInt() - match.captured(1).toInt())) / 100;
+            /* shortcut: the automatic zooms and movements stay still, to be animated if somebody misses them */
+            else if (still == false)
+                look.zoom = 1.0;
+            look.zoom = qBound(0.05, look.zoom, 1.0);
+        }
+        else if (name.contains(moves))
+        {
+            const qreal position = still ? inRange(cap, value) * 2 - 1 : 0;
+            if (name.contains(axisX))
+                look.aim.setX(position);
+            else if (name.contains(axisY))
+                look.aim.setY(position);
+        }
+        else if (name.contains(pattern) && name.contains(notPattern) == false)
+        {
+            if (isOff(cap))
+                look.drawing.clear();
+            else
+                look.drawing = laserDrawing(text, ch->capabilities().count() > 4 ? ch->capabilities().indexOf(
+                                                const_cast<QLCCapability *>(cap)) : value / 8);
+        }
+        else if (ch->group() == QLCChannel::Colour || name.contains(control))
+        {
+            if (isOff(cap))
+                look.on = false;
+            const QList<QColor> colors = namedColors(text);
+            const QColor color = capabilityColor(cap);
+            if (color.isValid() || colors.isEmpty() == false)
+                look.color = color.isValid() ? color : colors.first();
+            /* The laser plays by itself: it ignores the other channels */
+            if (name.contains(control) && text.contains(automatic))
+            {
+                look.turn = 6000;
+                look.on = alone = true;
+            }
+        }
+    }
+
+    /* Real colored channels win over the names */
+    if (alone == false && fixture->rgbChannels(0).count() == 3)
+    {
+        look.color = headColor(fixture, 0);
+        look.on = look.on && look.color.value() > 0;
+    }
+    return look;
+}
+
+qreal FixtureUtils::machineOutput(Fixture *fixture, bool hasLight)
+{
+    static const QRegularExpression throws("fog|smoke|haze|faze|fum\\Se|brouillard|\\bjet|co2|cryo|output|pump|pompe|volume|spark|"
+                                           "tincelle|flam|\\bfire|\\bfeu|confetti|bubble|bulle|density|densit|d\\Sbit");
+    static const QRegularExpression other("blower|ventil|dur\\S?e|duration|time|temps|interval|speed|vitesse|color|colour|couleur|"
+                                          "safety|s\\Scurit|enable|heat|chauff|height|hauteur|lock|\\barm");
+    const bool isFan = fixture->type() == QLCFixtureDef::Fan;
+    qreal output = 0;
+
+    /* The channels named after the machine first, then anything that looks like a level */
+    for (int pass = 0; pass < 2; pass++)
+    {
+        bool found = false;
+        for (quint32 i = 0; i < fixture->channels(); i++)
+        {
+            const QLCChannel *ch = fixture->channel(i);
+            const QString name = ch->name().toLower();
+            const bool level = ch->colour() == QLCChannel::NoColour &&
+                               (ch->group() == QLCChannel::Intensity || ch->group() == QLCChannel::Effect);
+            if (isFan ? pass == 0 && level == false && ch->group() != QLCChannel::Speed
+                      : name.contains(other) || (name.contains("fan") && name.contains("faze") == false) ||
+                        (pass == 0 ? name.contains(throws) == false : level == false))
+                continue;
+            found = true;
+            const uchar value = fixture->channelValueAt(int(i));
+            if (value > 0 && isOff(ch->searchCapability(value)) == false)
+                output = qMax(output, value / 255.0);
+        }
+        if (found || hasLight)
+            break;
+    }
+    return output;
 }
 
 int FixtureUtils::shutterTimings(const QLCChannel *ch, uchar value, int &highTime, int &lowTime)

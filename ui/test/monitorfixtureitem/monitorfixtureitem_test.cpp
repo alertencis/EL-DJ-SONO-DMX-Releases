@@ -26,6 +26,12 @@
 #include <QToolBar>
 #include <QComboBox>
 #include <QSpinBox>
+#include <QBuffer>
+#include <QListWidget>
+#include <QTreeWidget>
+#include <QDoubleSpinBox>
+#include <QXmlStreamReader>
+#include <QXmlStreamWriter>
 
 #define protected public
 #define private public
@@ -33,6 +39,7 @@
 #include "monitorfixtureitem.h"
 #include "monitor3dview.h"
 #include "monitor.h"
+#include "monitorproperties.h"
 #undef protected
 #undef private
 
@@ -41,6 +48,7 @@
 #include "qlccapability.h"
 #include "qlcfixturedef.h"
 #include "qlcfixturemode.h"
+#include "fixtureshape.h"
 #include "fixture.h"
 #include "qlcfile.h"
 #include "qlcmacros.h"
@@ -482,6 +490,83 @@ void MonitorFixtureItem_Test::view3D()
     props->reset();
 }
 
+void MonitorFixtureItem_Test::sceneObjects()
+{
+    MonitorProperties *props = m_doc->monitorProperties();
+    props->reset();
+    Monitor3DView view(m_doc, NULL);
+    QTest::qWait(50);
+
+    // the files of the library exist
+    QTreeWidgetItem *first = NULL;
+    for (int i = 0; i < view.m_objectsTree->topLevelItemCount(); i++)
+    {
+        QTreeWidgetItem *category = view.m_objectsTree->topLevelItem(i);
+        QVERIFY(category->childCount() > 0);
+        for (int j = 0; j < category->childCount(); j++)
+        {
+            const QString mesh = "../../../resources/meshes/" + category->child(j)->data(0, Qt::UserRole).toString();
+            QVERIFY2(QFile::exists(mesh), qPrintable(mesh));
+            QVERIFY(QFile::exists(QString(mesh).replace(".dae", ".png")));
+            if (first == NULL)
+                first = category->child(j);
+        }
+    }
+
+    // a category cannot be added
+    view.m_objectsTree->setCurrentItem(view.m_objectsTree->topLevelItem(0));
+    view.slotAddObject();
+    QCOMPARE(props->genericItemsID().count(), 0);
+
+    m_doc->resetModified();
+    view.m_objectsTree->setCurrentItem(first);
+    view.slotAddObject();
+    QCOMPARE(props->genericItemsID(), QList<quint32>() << 0);
+    QCOMPARE(props->itemResource(0), QString("scene/stand_bar_6.dae"));
+    QCOMPARE(m_doc->isModified(), true);
+    QTest::qWait(50);
+    QCOMPARE(view.m_objectsList->count(), 1);
+
+    // copy
+    view.m_objectsList->item(0)->setSelected(true);
+    view.m_angle[1]->setValue(90);
+    view.m_size->setValue(150);
+    view.slotDuplicateObjects();
+    QTest::qWait(50);
+    QCOMPARE(props->genericItemsID().count(), 2);
+    QCOMPARE(props->itemRotation(1), QVector3D(0, 90, 0));
+    QCOMPARE(props->itemScale(1), QVector3D(1.5, 1.5, 1.5));
+
+    // the project remembers the objects
+    QBuffer buffer;
+    buffer.open(QIODevice::WriteOnly);
+    QXmlStreamWriter writer(&buffer);
+    QVERIFY(props->saveXML(&writer, m_doc));
+    buffer.close();
+    MonitorProperties loaded;
+    buffer.open(QIODevice::ReadOnly);
+    QXmlStreamReader reader(&buffer);
+    reader.readNextStartElement();
+    QVERIFY(loaded.loadXML(reader, m_doc));
+    QCOMPARE(loaded.genericItemsID().count(), 2);
+    QCOMPARE(loaded.itemResource(1), QString("scene/stand_bar_6.dae"));
+    QCOMPARE(loaded.itemRotation(1), QVector3D(0, 90, 0));
+
+    // remove
+    view.m_objectsList->clearSelection();
+    view.m_objectsList->item(0)->setSelected(true);
+    QTimer::singleShot(0, this, []()
+    {
+        QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        QVERIFY(box != NULL);
+        box->button(QMessageBox::Yes)->click();
+    });
+    view.slotRemoveObjects();
+    QCOMPARE(props->genericItemsID(), QList<quint32>() << 1);
+
+    props->reset();
+}
+
 void MonitorFixtureItem_Test::colorsFromText_data()
 {
     QTest::addColumn<QString>("text");
@@ -589,7 +674,6 @@ void MonitorFixtureItem_Test::severalBeams()
     const FixtureBeams beams = FixtureUtils::beams(fixture);
     QCOMPARE(beams.beams.count(), 2);
     QCOMPARE(beams.tilts, QVector<quint32>() << 0 << 2);
-    QCOMPARE(beams.beams[1].tilt, 1);
     QCOMPARE(FixtureUtils::beamColor(fixture, beams, 0), QColor(255, 0, 0));
     QCOMPARE(FixtureUtils::beamColor(fixture, beams, 1), QColor(0, 255, 0));
     fixture->setChannelValues(QByteArray::fromHex("0000001900"));
@@ -604,6 +688,123 @@ void MonitorFixtureItem_Test::severalBeams()
     head->setFixtureDefinition(headDef, headDef->modes().first());
     QCOMPARE(FixtureUtils::beams(head).beams.count(), 0);
     delete head;
+}
+
+/** A fixture with one mode, each channel being "name|range|range...", spread evenly */
+static Fixture *makeFixture(Doc *doc, QLCFixtureDef::FixtureType type, QLCChannel::Group group, const QStringList &channels)
+{
+    QLCFixtureDef *def = new QLCFixtureDef;
+    def->setType(type);
+    QLCFixtureMode *mode = new QLCFixtureMode(def);
+    mode->setName("Mode");
+    for (int i = 0; i < channels.count(); i++)
+    {
+        QStringList ranges = channels.at(i).split('|');
+        QLCChannel *ch = new QLCChannel;
+        ch->setName(ranges.takeFirst());
+        ch->setGroup(group);
+        const int size = ranges.isEmpty() ? 0 : 256 / ranges.count();
+        for (int j = 0; j < ranges.count(); j++)
+            ch->addCapability(new QLCCapability(j * size, (j + 1) * size - 1, ranges.at(j)));
+        def->addChannel(ch);
+        mode->insertChannel(ch, i);
+    }
+    def->addMode(mode);
+    Fixture *fixture = new Fixture(doc);
+    fixture->setFixtureDefinition(def, mode);
+    return fixture;
+}
+
+void MonitorFixtureItem_Test::shapeOfModel()
+{
+    const QList<QPair<QString, QString>> models = {
+        { "8BEAM-FX", "twin_beam" }, { "mini spider light", "spider" }, { "Motion Beam 5", "beam_arm" },
+        { "LED-WINGS", "moonflower" }, { "PartyBar Derby", "party_derby" }, { "Party Bar", "party_bar" },
+        { "LED-GUN 9541", "multi_beam" }, { "ZQ02021 Beam Pro 100W", "" }, { "CO2 LED Gun", "" }
+    };
+    for (const QPair<QString, QString> &model : models)
+    {
+        const QString shape = FixtureUtils::shapeOfModel(model.first);
+        QCOMPARE(shape, model.second);
+        QCOMPARE(FixtureShape::find(shape) != nullptr, shape.isEmpty() == false);
+    }
+
+    // the rays of a club effect are in one small group for each lens
+    const QVector<QPolygonF> rays = FixtureUtils::rays(32, 2);
+    QCOMPARE(rays.count(), 32);
+    for (int i = 0; i < 32; i++)
+        QVERIFY(qAbs(rays.at(i).first().y() - (i / 16 - 0.5) * 0.92) < 0.21);
+}
+
+void MonitorFixtureItem_Test::flower()
+{
+    QCOMPARE(FixtureUtils::flowers().count(), 224);
+
+    // mode, then one circuit for each lens
+    const QString circuit = "|Black-out|Encha\u00eenement 1 / Motif 1|Encha\u00eenement 2 / Motif 2|Encha\u00eenement 5 / Motif 5";
+    Fixture *wings = makeFixture(m_doc, QLCFixtureDef::ColorChanger, QLCChannel::Maintenance, QStringList()
+        << "Mode|Motif (Pattern fixe)|Encha\u00eenement (S\u00e9quence auto)|Autonome (Standalone)"
+        << "Circuit 1" + circuit << "Circuit 2" + circuit << "Circuit 3" + circuit << "Circuit 4" + circuit);
+    wings->setChannelValues(QByteArray::fromHex("00c000c0c0"));
+    FlowerLook look = FixtureUtils::flowerLook(wings);
+    QCOMPARE(look.known, true);
+    QCOMPARE(look.frames, QVector<int>() << 31 << 0 << 31 << 31);
+
+    // the first sequence goes from the middle to the outside, on the lenses that use it
+    wings->setChannelValues(QByteArray::fromHex("6040400040"));
+    look = FixtureUtils::flowerLook(wings);
+    QCOMPARE(look.frames.count(), 80);
+    QCOMPARE(look.frames.mid(0, 8), QVector<int>() << 1 << 1 << 0 << 1 << 3 << 3 << 0 << 3);
+
+    wings->setChannelValues(QByteArray::fromHex("f000000000"));
+    QCOMPARE(FixtureUtils::flowerLook(wings).frames.count(), 400);
+
+    // other channels: all the rings, with the color of the fixture
+    Fixture *other = makeFixture(m_doc, QLCFixtureDef::Effect, QLCChannel::Intensity, QStringList() << "Dimmer");
+    QCOMPARE(FixtureUtils::flowerLook(other).known, false);
+}
+
+void MonitorFixtureItem_Test::laserAndMachines()
+{
+    Fixture *laser = makeFixture(m_doc, QLCFixtureDef::Laser, QLCChannel::Colour, QStringList()
+        << "Mode|Manuel|Automatique (Bleu)" << "Couleur|Blackout|Rouge" << "Motif|Cercle|Triangle"
+        << "Zoom|100% \u00e0 5%" << "Mouvement axe X|positions|gauche vers droite" << "Rotation|positions|Rotation anti-horaire");
+    laser->setChannelValues(QByteArray::fromHex("000000000000"));
+    QCOMPARE(FixtureUtils::laserLook(laser).on, false);
+
+    laser->setChannelValues(QByteArray::fromHex("0080807f7f80"));
+    LaserLook look = FixtureUtils::laserLook(laser);
+    QCOMPARE(look.on, true);
+    QCOMPARE(look.color, QColor(255, 0, 0));
+    QCOMPARE(look.drawing.first().count(), 4); // the triangle, closed
+    QVERIFY(look.zoom > 0.5 && look.zoom < 0.6);
+    QCOMPARE(look.aim.x(), 1.0);
+    QVERIFY(look.turn > 0 && look.clockwise == false);
+
+    // it plays alone: the blackout of the color channel is ignored
+    laser->setChannelValues(QByteArray::fromHex("800000000000"));
+    look = FixtureUtils::laserLook(laser);
+    QCOMPARE(look.on, true);
+    QCOMPARE(look.color, QColor(0, 0, 255));
+    delete laser->fixtureDef();
+    delete laser;
+
+    Fixture *smoke = makeFixture(m_doc, QLCFixtureDef::Smoke, QLCChannel::Effect, QStringList()
+        << "Fan speed" << "Fog output|Off|Low|High|Full");
+    smoke->setChannelValues(QByteArray::fromHex("ff20"));
+    QCOMPARE(FixtureUtils::machineOutput(smoke, false), 0.0);
+    smoke->setChannelValues(QByteArray::fromHex("00ff"));
+    QCOMPARE(FixtureUtils::machineOutput(smoke, false), 1.0);
+    delete smoke->fixtureDef();
+    delete smoke;
+
+    // without a name that tells it, any level starts the machine, unless it can be the one of its LEDs
+    Fixture *gun = makeFixture(m_doc, QLCFixtureDef::Effect, QLCChannel::Intensity, QStringList() << "Channel 1");
+    gun->setChannelValues(QByteArray::fromHex("ff"));
+    QCOMPARE(FixtureUtils::machineOutput(gun, false), 1.0);
+    QCOMPARE(FixtureUtils::machineOutput(gun, true), 0.0);
+    delete gun->fixtureDef();
+    delete gun;
 }
 
 QTEST_MAIN(MonitorFixtureItem_Test)

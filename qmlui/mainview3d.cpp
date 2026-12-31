@@ -24,6 +24,7 @@
 #include <QDebug>
 #include <QTexture>
 #include <QPainter>
+#include <QFileInfo>
 #include <QQuickItem>
 #include <QTimer>
 #include <QQmlContext>
@@ -44,6 +45,7 @@
 #include "listmodel.h"
 #include "mainview3d.h"
 #include "fixtureutils.h"
+#include "fixtureshape.h"
 #include "qlccapability.h"
 #include "qlcfixturemode.h"
 #include "monitorproperties.h"
@@ -66,29 +68,99 @@ static QString movingHeadMesh(const Fixture *fixture)
     }
 
     if (name.contains("wash") || (leds && gobos == false))
-        return "moving_head_wash.dae";
+        return "moving_head_wash";
     if (name.contains(QRegularExpression("\\bbeam")) || (degrees > 0 && degrees < 8))
-        return "moving_head_beam.dae";
-    return "moving_head.dae";
+        return "moving_head_beam";
+    return "moving_head";
 }
 
-static bool isQt3DSupportedFixtureType(QLCFixtureDef::FixtureType type)
+/** The model chosen in the Fixture Editor, or the one that everybody knows by its name */
+static const FixtureShape *chosenShape(const Fixture *fixture)
 {
-    switch (type)
+    const FixtureShape *shape = FixtureShape::find(fixture->fixtureDef()->shape());
+    if (shape != nullptr && shape->type == fixture->type())
+        return shape;
+    return FixtureShape::find(FixtureUtils::shapeOfModel(fixture->fixtureDef()->model()));
+}
+
+/** The model of a fixture, or nullptr when it is not in the list */
+static const FixtureShape *fixtureShape(Fixture *fixture)
+{
+    const FixtureShape *shape = chosenShape(fixture);
+    if (shape != nullptr)
+        return shape;
+
+    switch (fixture->type())
     {
         case QLCFixtureDef::ColorChanger:
-        case QLCFixtureDef::Dimmer:
+        case QLCFixtureDef::Dimmer: return FixtureShape::find("par");
         case QLCFixtureDef::MovingHead:
-        case QLCFixtureDef::Scanner:
-        case QLCFixtureDef::Strobe:
-        case QLCFixtureDef::Hazer:
-        case QLCFixtureDef::Smoke:
-        case QLCFixtureDef::LEDBarBeams:
-        case QLCFixtureDef::LEDBarPixels:
-            return true;
-        default:
-            return false;
+        {
+            const FixtureBeams beams = FixtureUtils::beams(fixture);
+            if (beams.tilts.count() == 2 && beams.pan == QLCChannel::invalid())
+                return FixtureShape::find("spider");
+            if (beams.tilts.count() == 5)
+                return FixtureShape::find("beam_arm");
+            return FixtureShape::find(movingHeadMesh(fixture));
+        }
+        case QLCFixtureDef::Laser: return FixtureShape::find("laser");
+        case QLCFixtureDef::Fan: return FixtureShape::find("fan");
+        case QLCFixtureDef::Effect: return FixtureShape::find("derby");
+        case QLCFixtureDef::Flower: return FixtureShape::find("moonflower");
+        case QLCFixtureDef::Other: return FixtureShape::find("other");
+        default: return nullptr;
     }
+}
+
+/** Some effects have no light: without this, their beam would always be on */
+static bool hasLight(const Fixture *fixture, const FixtureShape *shape)
+{
+    if (shape->headLength == 0)
+        return false;
+    if (fixture->type() == QLCFixtureDef::ColorChanger || fixture->type() == QLCFixtureDef::Dimmer ||
+        fixture->type() == QLCFixtureDef::MovingHead || fixture->type() == QLCFixtureDef::Laser)
+        return true;
+    for (quint32 i = 0; i < fixture->channels(); i++)
+    {
+        const QLCChannel::Group group = fixture->channel(i)->group();
+        if (group == QLCChannel::Intensity || group == QLCChannel::Colour)
+            return true;
+    }
+    return false;
+}
+
+/** What comes out of a machine, and from where in its mesh */
+struct Machine
+{
+    /** Name of the mesh */
+    const char *mesh;
+    /** One of the kinds of MachineEntity.qml */
+    const char *kind;
+    QVector3D nozzle;
+    QVector3D direction;
+};
+
+static const Machine *findMachine(const QString &mesh)
+{
+    /* The meshes come from resources/meshes/fixtures/generate.py, except smoke and hazer */
+    static const Machine machines[] = {
+        { "smoke", "smoke", { 0, 0, 0.54f }, { 0, 0.15f, 1 } },
+        { "hazer", "haze", { 0, 0, 0.52f }, { 0, 0.3f, 1 } },
+        { "fog_jet", "jet", { 0, -0.12f, 0 }, { 0, -1, 0 } },
+        { "co2_gun", "jet", { 0, -0.38f, 0 }, { 0, -1, 0 } },
+        { "co2_jet", "jet", { -0.025f, 0.16f, 0 }, { 0, 1, 0 } },
+        { "spark", "spark", { 0, 0.1f, 0 }, { 0, 1, 0 } },
+        { "flame", "flame", { 0, 0.14f, 0 }, { 0, 1, 0 } },
+        { "confetti", "confetti", { 0, 0.29f, 0.145f }, { 0, 0.906f, 0.42f } },
+        { "bubble", "bubble", { -0.04f, -0.03f, 0.115f }, { 0, 0.2f, 1 } },
+        { "fan", "wind", { 0, 0.017f, 0.06f }, { 0, 0, 1 } },
+    };
+    for (const Machine &machine : machines)
+    {
+        if (mesh == QLatin1String(machine.mesh))
+            return &machine;
+    }
+    return nullptr;
 }
 
 MainView3D::MainView3D(QQuickView *view, Doc *doc, QObject *parent)
@@ -581,6 +653,7 @@ QString MainView3D::makeShader(QString str) {
 #define MGL_FRAG_DATA2 gOutput[2]
 #define SAMPLE_TEX3D texture
 #define SAMPLE_TEX2D texture
+#define SAMPLE_TEX2D_LOD textureLod
 #else
 #define DECLARE_GBUFFER_OUTPUT
 #define DECLARE_FRAG_COLOR
@@ -593,6 +666,7 @@ QString MainView3D::makeShader(QString str) {
 #define MGL_FRAG_DATA2 gl_FragData[2]
 #define SAMPLE_TEX3D texture3D
 #define SAMPLE_TEX2D texture2D
+#define SAMPLE_TEX2D_LOD texture2DLod
 #endif
 
 )";
@@ -631,13 +705,6 @@ void MainView3D::createFixtureItems(quint32 fxID, QVector3D pos, bool mmCoords)
     if (fixture == nullptr)
         return;
 
-    if (!isQt3DSupportedFixtureType(fixture->type()))
-    {
-        qDebug() << "MainView3D: skipping unsupported fixture type in Qt3D path"
-                 << fixture->type() << "for fixture" << fxID;
-        return;
-    }
-
     if (fixture->type() == QLCFixtureDef::Dimmer)
     {
         for (quint32 i = 0; i < fixture->channels(); i++)
@@ -666,13 +733,6 @@ void MainView3D::createFixtureItem(quint32 fxID, quint16 headIndex, quint16 link
     if (fixture == nullptr)
         return;
 
-    if (!isQt3DSupportedFixtureType(fixture->type()))
-    {
-        qDebug() << "MainView3D: skipping unsupported fixture type in Qt3D path"
-                 << fixture->type() << "for fixture" << fxID;
-        return;
-    }
-
     QLCFixtureMode *fxMode = fixture->fixtureMode();
     QString meshPath = meshDirectory() + "fixtures" + QDir::separator();
     QString openGobo = goboDirectory() + QDir::separator() + "Others/open.svg";
@@ -684,7 +744,11 @@ void MainView3D::createFixtureItem(quint32 fxID, quint16 headIndex, quint16 link
     mesh->m_rootTransform = nullptr;
     mesh->m_armItem = nullptr;
     mesh->m_headItem = nullptr;
+    mesh->m_glass = nullptr;
     mesh->m_selectionBox = nullptr;
+    mesh->m_turn = 0;
+    mesh->m_isMachine = false;
+    mesh->m_isFlower = false;
     m_createItemCount++;
 
     for (int i = 0; i < int(fixture->channels()); i++)
@@ -693,11 +757,16 @@ void MainView3D::createFixtureItem(quint32 fxID, quint16 headIndex, quint16 link
         if (ch != nullptr && (ch->group() == QLCChannel::Shutter || FixtureUtils::hasShutter(ch)))
             mesh->m_shutterChannels << i;
     }
-    if (fixture->type() == QLCFixtureDef::ColorChanger || fixture->type() == QLCFixtureDef::MovingHead)
+    const FixtureShape *shape = fixtureShape(fixture);
+    mesh->m_rays = shape != nullptr && hasLight(fixture, shape) ? shape->rays : 0;
+    const bool severalBeams = chosenShape(fixture) == nullptr || shape->severalBeams;
+    if (severalBeams && (fixture->type() == QLCFixtureDef::ColorChanger || fixture->type() == QLCFixtureDef::MovingHead))
         mesh->m_beams = FixtureUtils::beams(fixture);
     const int beamsCount = mesh->m_beams.beams.count();
+    /* When the channels don't match the lenses of the mesh, BeamBar3DItem draws a simple shape */
+    const bool lensMesh = shape != nullptr && shape->lenses > 0 && (beamsCount == 0 || shape->lenses % beamsCount == 0);
 
-    if (beamsCount > 0)
+    if (beamsCount > 0 || lensMesh)
     {
         mesh->m_goboTexture = new GoboTextureImage(512, 512, openGobo);
 
@@ -716,6 +785,7 @@ void MainView3D::createFixtureItem(quint32 fxID, quint16 headIndex, quint16 link
         newItem->setProperty("headsNumber", beamsCount);
         newItem->setProperty("headsLayout", QSizeF(beamsCount / rows, rows));
         newItem->setProperty("hasPan", mesh->m_beams.pan != QLCChannel::invalid());
+        newItem->setProperty("oneColor", beamsCount == 0);
     }
     else
 #ifdef QMLUI // the beams of the bars are unfinished: QLC+ 4 shows them as pixels
@@ -787,28 +857,27 @@ void MainView3D::createFixtureItem(quint32 fxID, quint16 headIndex, quint16 link
     }
     newItem->setParent(m_sceneRootEntity);
 
-    if (beamsCount > 0)
+    if (lensMesh)
+        meshPath.append(shape->id).append(".dae");
+    else if (beamsCount > 0)
         meshPath.clear();
+    else if (shape != nullptr)
+    {
+        meshPath.append(shape->id).append(".dae");
+        if (hasLight(fixture, shape))
+        {
+            newItem->setProperty("meshHeadLength", shape->headLength);
+            newItem->setProperty("meshLensRadius", (shape->lensDepth ? shape->lensDepth : shape->lensWidth) / 2);
+            newItem->setProperty("meshType", fixture->type() == QLCFixtureDef::MovingHead ?
+                                             FixtureMeshType::MovingHeadMeshType : FixtureMeshType::ParMeshType);
+        }
+        else
+        {
+            newItem->setProperty("headsNumber", 0);
+        }
+    }
     else switch (fixture->type())
     {
-        case QLCFixtureDef::ColorChanger:
-        case QLCFixtureDef::Dimmer:
-            meshPath.append("par.dae");
-            newItem->setProperty("meshHeadLength", 0.352);
-            newItem->setProperty("meshLensRadius", 0.128);
-            newItem->setProperty("meshType", FixtureMeshType::ParMeshType);
-        break;
-        case QLCFixtureDef::MovingHead:
-        {
-            const QString meshName = movingHeadMesh(fixture);
-            const bool wash = meshName.contains("wash"), beam = meshName.contains("beam");
-            meshPath.append(meshName);
-            /* The same sizes as in resources/meshes/fixtures/generate.py */
-            newItem->setProperty("meshHeadLength", wash ? 0.262 : beam ? 0.67 : 0.62);
-            newItem->setProperty("meshLensRadius", wash ? 0.21 : beam ? 0.13 : 0.105);
-        }
-            newItem->setProperty("meshType", FixtureMeshType::MovingHeadMeshType);
-        break;
         case QLCFixtureDef::Scanner:
             meshPath.append("scanner.dae");
             newItem->setProperty("meshType", FixtureMeshType::ScannerMeshType);
@@ -837,9 +906,10 @@ void MainView3D::createFixtureItem(quint32 fxID, quint16 headIndex, quint16 link
     // at last, add the new fixture to the items map
     m_entitiesMap[itemID] = mesh;
 
-    newItem->setProperty("itemID", itemID);
+    /* Mesh first: BeamBar3DItem draws its own shape if it has none when it gets its ID */
     if (meshPath.isEmpty() == false)
         newItem->setProperty("itemSource", meshPath);
+    newItem->setProperty("itemID", itemID);
 }
 
 void MainView3D::setFixtureFlags(quint32 itemID, quint32 flags)
@@ -1073,18 +1143,88 @@ QEntity *MainView3D::inspectEntity(QEntity *entity, SceneItem *meshRef,
     }
 
     for (QEntity *subEntity : entity->findChildren<QEntity *>(QString(), Qt::FindDirectChildrenOnly))
+    {
+        /* RaysEntity and MachineEntity have their own material and no volume */
+        if (subEntity->objectName() == "effect" || subEntity->isEnabled() == false)
+            continue;
         baseItem = inspectEntity(subEntity, meshRef, layer, effect, calculateVolume, translation);
+    }
 
     entity->addComponent(layer);
 
+    static const QRegularExpression bar("^bar\\d+$"), lens("^lens\\d+$");
     if (entity->objectName() == "base")
         baseItem = entity;
     else if (entity->objectName() == "arm")
         meshRef->m_armItem = entity;
     else if (entity->objectName() == "head")
         meshRef->m_headItem = entity;
+    else if (entity->objectName() == "glass")
+        meshRef->m_glass = entity;
+    else if (entity->objectName().contains(bar))
+        meshRef->m_bars << entity;
+    else if (entity->objectName().contains(lens))
+        meshRef->m_lenses << entity;
 
     return baseItem;
+}
+
+/** Give another material to a part of a mesh */
+static void setMaterial(QEntity *entity, QMaterial *material)
+{
+    for (QComponent *component : entity->components())
+    {
+        if (qobject_cast<QMaterial *>(component))
+        {
+            entity->removeComponent(component);
+            entity->addComponent(material);
+        }
+    }
+    for (QEntity *child : entity->findChildren<QEntity *>(QString(), Qt::FindDirectChildrenOnly))
+        setMaterial(child, material);
+}
+
+void MainView3D::setupLenses(SceneItem *item, qreal radius, QEffect *effect)
+{
+    /* The loader gives no transform to what is not moved in the mesh */
+    auto transformOf = [this](QEntity *entity)
+    {
+        Qt3DCore::QTransform *transform = getTransform(entity);
+        if (transform == nullptr)
+        {
+            transform = new Qt3DCore::QTransform(entity);
+            entity->addComponent(transform);
+        }
+        return transform;
+    };
+
+    QVariantList bars, lenses;
+    for (QEntity *bar : item->m_bars)
+        bars << QVariant::fromValue(transformOf(bar));
+    for (QEntity *lens : item->m_lenses)
+    {
+        const QVector3D place = transformOf(lens)->translation();
+        QEntity *bar = lens->parentEntity();
+        lenses << QVariantMap({ { "bar", item->m_bars.indexOf(bar) }, { "length", -place.y() },
+                                { "center", transformOf(bar)->translation() + QVector3D(place.x(), 0, place.z()) } });
+    }
+
+    QMetaObject::invokeMethod(item->m_rootItem, "setupMesh",
+                              Q_ARG(QVariant, QVariant::fromValue(item->m_armItem ? transformOf(item->m_armItem) : nullptr)),
+                              Q_ARG(QVariant, bars), Q_ARG(QVariant, lenses), Q_ARG(QVariant, radius));
+    for (int i = 0; i < item->m_lenses.count(); i++)
+    {
+        QVariant value;
+        QMetaObject::invokeMethod(item->m_rootItem, "getLensMaterial", Q_RETURN_ARG(QVariant, value), Q_ARG(QVariant, i));
+        QMaterial *material = value.value<QMaterial *>();
+        if (material == nullptr)
+            continue;
+        material->setProperty("sceneEffect", QVariant::fromValue(effect));
+        setMaterial(item->m_lenses.at(i), material);
+    }
+    /* The arm and the bars are driven by the item: its lights start from the root */
+    item->m_armItem = nullptr;
+    item->m_headItem = item->m_rootItem->findChild<QEntity *>("headEntity");
 }
 
 #ifdef SHOW_FRAMEGRAPH
@@ -1147,6 +1287,13 @@ void MainView3D::initializeFixture(quint32 itemID, QEntity *fxEntity, const QSce
         focusMax = phy.lensDegreesMax() ? phy.lensDegreesMax() : 30;
     }
 
+    /* The rays of a club effect open much wider than the default beam */
+    const FixtureShape *shape = fixtureShape(fixture);
+    if (shape != nullptr && shape->rays == 0)
+        shape = chosenShape(fixture);
+    if (shape != nullptr && shape->degrees && (fxMode == nullptr || fxMode->physical().lensDegreesMax() == 0))
+        focusMin = focusMax = shape->degrees;
+
     qDebug() << "Initialize fixture" << fixture->id();
 
     if (loader)
@@ -1196,6 +1343,16 @@ void MainView3D::initializeFixture(quint32 itemID, QEntity *fxEntity, const QSce
         // Walk through the scene tree and add each mesh to the deferred pipeline.
         // If needed, calculate also the bounding volume */
         baseItem = inspectEntity(root, meshRef, sceneDeferredLayer, sceneEffect, calculateVolume, translation);
+        if (fxEntity->property("headsNumber").toInt() == 0)
+            meshRef->m_headItem = nullptr;
+        QMaterial *lensMaterial = fxEntity->property("lensMaterial").value<QMaterial *>();
+        if (meshRef->m_lenses.isEmpty() == false)
+            setupLenses(meshRef, fixtureShape(fixture)->lensWidth / 2, sceneEffect);
+        else if (meshRef->m_headItem && meshRef->m_glass && lensMaterial)
+        {
+            lensMaterial->setProperty("sceneEffect", QVariant::fromValue(sceneEffect));
+            setMaterial(meshRef->m_glass, lensMaterial);
+        }
     }
     else
     {
@@ -1213,20 +1370,32 @@ void MainView3D::initializeFixture(quint32 itemID, QEntity *fxEntity, const QSce
             if (phy.width() == 0 || phy.depth() == 0)
                 fxSize = QVector3D(0.16 * layout.width(), 0.3, 0.16 * layout.height());
             meshRef->m_volume.m_extents = fxSize;
-            if (phy.focusPanMax())
-                fxEntity->setProperty("panMaxDegrees", phy.focusPanMax());
-            if (phy.focusTiltMax())
-                fxEntity->setProperty("tiltMaxDegrees", phy.focusTiltMax());
-            if (phy.lensDegreesMin() == 0)
-                focusMin = focusMax = 6;
         }
         fxEntity->setProperty("phySize", QVariant::fromValue(fxSize));
+    }
+
+    const bool bars = meshRef->m_beams.beams.isEmpty() == false || meshRef->m_lenses.isEmpty() == false;
+    if (bars && fxMode != nullptr)
+    {
+        const QLCPhysical phy = fxMode->physical();
+        if (phy.focusPanMax())
+            fxEntity->setProperty("panMaxDegrees", phy.focusPanMax());
+        if (phy.focusTiltMax())
+            fxEntity->setProperty("tiltMaxDegrees", phy.focusTiltMax());
+        if (phy.lensDegreesMin() == 0 && meshRef->m_lenses.isEmpty())
+            focusMin = focusMax = 6;
     }
 
     qDebug() << "Calculated volume" << meshRef->m_volume.m_extents << meshRef->m_volume.m_center;
 
     if (loader && calculateVolume)
         m_boundingVolumesMap[loader->source()] = meshRef->m_volume;
+
+    /* Without dimensions in the definition, the ones of the model are better than a default cube */
+    shape = fixtureShape(fixture);
+    if (loader && shape != nullptr && shape->realSize && (fxMode == nullptr || fxMode->physical().width() == 0 ||
+        fxMode->physical().height() == 0 || fxMode->physical().depth() == 0))
+        fxSize = meshRef->m_volume.m_extents;
 
     if (meshRef->m_armItem)
     {
@@ -1247,7 +1416,7 @@ void MainView3D::initializeFixture(quint32 itemID, QEntity *fxEntity, const QSce
 
         Qt3DCore::QTransform *transform = getTransform(meshRef->m_headItem);
 
-        if (baseItem != nullptr)
+        if (baseItem != nullptr && bars == false)
         {
             if (fixture->channelNumber(QLCChannel::Tilt, QLCChannel::MSB) != QLCChannel::invalid())
             {
@@ -1263,14 +1432,25 @@ void MainView3D::initializeFixture(quint32 itemID, QEntity *fxEntity, const QSce
         meshRef->m_rootItem->setProperty("focusMinDegrees", focusMin);
         meshRef->m_rootItem->setProperty("focusMaxDegrees", focusMax);
 
-        /* The lens that lights up, in front of the head */
-        if (loader)
-            QMetaObject::invokeMethod(meshRef->m_rootItem, "setupLens",
-                                      Q_ARG(QVariant, QVariant::fromValue(meshRef->m_headItem)),
-                                      Q_ARG(QVariant, QVariant::fromValue(sceneDeferredLayer)),
-                                      Q_ARG(QVariant, QVariant::fromValue(sceneEffect)));
-
         QMetaObject::invokeMethod(meshRef->m_rootItem, "setupScattering",
+                                  Q_ARG(QVariant, QVariant::fromValue(m_sceneRootEntity)));
+        if (meshRef->m_rays > 0)
+            {
+            const FixtureShape *club = fixtureShape(fixture);
+            meshRef->m_rootItem->setProperty("outlets", club->outlets);
+            meshRef->m_rootItem->setProperty("outletGap", club->outletGap);
+            meshRef->m_isFlower = QString(club->id) == "moonflower";
+            setDrawing(meshRef, meshRef->m_isFlower ? FixtureUtils::flowers() : FixtureUtils::rays(meshRef->m_rays, club->outlets));
+        }
+    }
+
+    const Machine *machine = loader ? findMachine(QFileInfo(loader->source().path()).completeBaseName()) : nullptr;
+    if (machine != nullptr)
+    {
+        meshRef->m_isMachine = true;
+        QMetaObject::invokeMethod(meshRef->m_rootItem, "setupMachine",
+                                  Q_ARG(QVariant, QString(machine->kind)),
+                                  Q_ARG(QVariant, machine->nozzle), Q_ARG(QVariant, machine->direction),
                                   Q_ARG(QVariant, QVariant::fromValue(m_sceneRootEntity)));
     }
 
@@ -1371,17 +1551,77 @@ void MainView3D::setFixtureWhite(Fixture *fixture)
                               m_monProps->fixtureHeadIndex(subID), m_monProps->fixtureLinkedIndex(subID)), nullptr);
         if (item == nullptr || item->m_rootItem == nullptr)
             continue;
-        const int heads = qMax(fixture->heads(), int(item->m_beams.beams.count()));
+        if (item->m_isFlower)
+            setFlower(item, FlowerLook());
+        const int heads = item->m_lenses.count() ? item->m_lenses.count() :
+                          item->m_beams.beams.count() ? item->m_beams.beams.count() : fixture->heads();
         for (int head = 0; head < heads; head++)
         {
-            if (item->m_beams.beams.isEmpty() == false && head >= item->m_beams.beams.count())
-                break;
             QMetaObject::invokeMethod(item->m_rootItem, "setHeadIntensity", Q_ARG(QVariant, head), Q_ARG(QVariant, 1.0));
             QMetaObject::invokeMethod(item->m_rootItem, "setHeadRGBColor", Q_ARG(QVariant, head),
                                       Q_ARG(QVariant, QColor(Qt::white)));
         }
         QMetaObject::invokeMethod(item->m_rootItem, "setShutter", Q_ARG(QVariant, int(QLCCapability::ShutterOpen)),
                                   Q_ARG(QVariant, 0), Q_ARG(QVariant, 0));
+    }
+}
+
+void MainView3D::setDrawing(SceneItem *item, const QVector<QPolygonF> &drawing)
+{
+    if (item->m_drawing == drawing)
+        return;
+    item->m_drawing = drawing;
+    if (item->m_goboTexture)
+        item->m_goboTexture->setDrawing(drawing, item->m_isFlower ? 0.038 : 0.035);
+
+    QVariantList lines;
+    for (const QPolygonF &line : drawing)
+    {
+        for (int i = line.count() > 1 ? 1 : 0; i < line.count(); i++)
+        {
+            const QPointF &start = line.at(qMax(0, i - 1));
+            lines << start.x() << start.y() << line.at(i).x() << line.at(i).y();
+        }
+    }
+    QMetaObject::invokeMethod(item->m_rootItem, "setRays", Q_ARG(QVariant, lines),
+                              Q_ARG(QVariant, QVariant::fromValue(m_sceneRootEntity)));
+}
+
+void MainView3D::setFlower(SceneItem *item, const FlowerLook &look)
+{
+    item->m_rootItem->setProperty("flowerInterval", look.interval);
+    if (item->m_flowerFrames == look.frames)
+        return;
+    item->m_flowerFrames = look.frames;
+    QVariantList frames;
+    for (int rings : look.frames)
+        frames << rings;
+    item->m_rootItem->setProperty("flowerFrames", frames);
+}
+
+void MainView3D::updateLaser(Fixture *fixture, SceneItem *item)
+{
+    const LaserLook look = FixtureUtils::laserLook(fixture);
+    QEntity *root = item->m_rootItem;
+
+    if (look.on == false || look.drawing.isEmpty())
+        QMetaObject::invokeMethod(root, "setHeadIntensity", Q_ARG(QVariant, 0), Q_ARG(QVariant, 0));
+    else
+        setDrawing(item, look.drawing);
+    QMetaObject::invokeMethod(root, "setHeadRGBColor", Q_ARG(QVariant, 0), Q_ARG(QVariant, look.color));
+
+    const qreal opening = root->property("focusMaxDegrees").toReal();
+    QMetaObject::invokeMethod(root, "setZoom", Q_ARG(QVariant, opening * look.zoom), Q_ARG(QVariant, true));
+
+    const QPointF aim = look.aim * opening / 2;
+    QMetaObject::invokeMethod(root, "setAim", Q_ARG(QVariant, aim.x()), Q_ARG(QVariant, aim.y()),
+                              Q_ARG(QVariant, look.angle));
+
+    const int turn = look.clockwise ? look.turn : -look.turn;
+    if (turn != item->m_turn)
+    {
+        item->m_turn = turn;
+        QMetaObject::invokeMethod(root, "setGoboSpeed", Q_ARG(QVariant, look.clockwise), Q_ARG(QVariant, look.turn));
     }
 }
 
@@ -1434,20 +1674,28 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
 
     const FixtureBeams &beams = meshItem->m_beams;
     const bool severalBeams = beams.beams.isEmpty() == false;
+    const bool lenses = meshItem->m_lenses.isEmpty() == false;
+    const int lights = lenses ? meshItem->m_lenses.count() : beams.beams.count();
     auto changed = [&](int i) { return previous.isEmpty() || fixture->channelValueAt(i) != uchar(previous.at(i)); };
 
     if (severalBeams)
     {
-        for (int i = 0; i < beams.beams.count(); i++)
+        for (int i = 0; i < lights; i++)
         {
             QMetaObject::invokeMethod(fixtureItem, "setHeadIntensity",
                                       Q_ARG(QVariant, i), Q_ARG(QVariant, masterDimmerValue));
             QMetaObject::invokeMethod(fixtureItem, "setHeadRGBColor", Q_ARG(QVariant, i),
-                                      Q_ARG(QVariant, FixtureUtils::beamColor(fixture, beams, i)));
-            const int tilt = beams.beams.at(i).tilt;
-            if (tilt >= 0 && changed(beams.tilts.at(tilt)))
+                                      Q_ARG(QVariant, FixtureUtils::beamColor(fixture, beams, i * beams.beams.count() / lights)));
+        }
+    }
+    if (severalBeams || lenses)
+    {
+        for (int i = 0; i < lights && beams.tilts.isEmpty() == false; i++)
+        {
+            const int tilt = beams.tilts.at(i * qMin(int(beams.tilts.count()), lights) / lights);
+            if (changed(tilt))
                 QMetaObject::invokeMethod(fixtureItem, "setHeadTilt", Q_ARG(QVariant, i),
-                                          Q_ARG(QVariant, fixture->channelValueAt(beams.tilts.at(tilt))));
+                                          Q_ARG(QVariant, fixture->channelValueAt(tilt)));
         }
         if (beams.pan != QLCChannel::invalid() && changed(beams.pan))
             QMetaObject::invokeMethod(fixtureItem, "setPan",
@@ -1483,6 +1731,14 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
         colorSet = true;
     } // for heads
 
+    if (meshItem->m_isMachine)
+        QMetaObject::invokeMethod(fixtureItem, "setMachineOutput", Q_ARG(QVariant,
+                                  FixtureUtils::machineOutput(fixture, fixtureItem->property("headsNumber").toInt() > 0)));
+
+    const bool laser = meshItem->m_rays < 0;
+    if (laser)
+        updateLaser(fixture, meshItem);
+
     // now scan all the channels for "common" capabilities
     for (int i = 0; i < int(fixture->channels()); i++)
     {
@@ -1492,8 +1748,24 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
 
         uchar value = fixture->channelValueAt(i);
 
-        /* Already done for each beam */
-        if (severalBeams && (ch->group() == QLCChannel::Pan || ch->group() == QLCChannel::Tilt ||
+        /* The motor of a club effect can be on any kind of channel */
+        if (meshItem->m_rays > 0 && ch->group() != QLCChannel::Gobo && changed(i))
+        {
+            const QLCCapability *cap = ch->searchCapability(value);
+            int speed = -1;
+            const bool clockwise = cap == nullptr || FixtureUtils::goboTiming(cap, value, speed);
+            static const QRegularExpression motor("rotat|motor|moteur", QRegularExpression::CaseInsensitiveOption);
+            if (speed == -1 && ch->name().contains(motor))
+                speed = value < 10 ? 0 : 6000 - value * 20;
+            if (speed != -1)
+                QMetaObject::invokeMethod(fixtureItem, "setGoboSpeed", Q_ARG(QVariant, clockwise), Q_ARG(QVariant, speed));
+        }
+
+        if ((laser && ch->group() == QLCChannel::Beam) || (lenses && ch->group() == QLCChannel::Gobo))
+            continue;
+
+        /* Already done for each beam, or for the whole laser */
+        if ((severalBeams || laser) && (ch->group() == QLCChannel::Pan || ch->group() == QLCChannel::Tilt ||
                              ch->group() == QLCChannel::Colour || ch->group() == QLCChannel::Gobo))
             continue;
 
@@ -1642,7 +1914,18 @@ void MainView3D::updateFixtureItem(Fixture *fixture, quint16 headIndex, quint16 
                                   Q_ARG(QVariant, low), Q_ARG(QVariant, high));
     }
 
-    if (setPosition)
+    if (meshItem->m_isFlower)
+    {
+        const FlowerLook look = FixtureUtils::flowerLook(fixture);
+        setFlower(meshItem, look);
+        if (look.known) // the rings have their own colors
+            QMetaObject::invokeMethod(fixtureItem, "setHeadRGBColor", Q_ARG(QVariant, 0), Q_ARG(QVariant, QColor(Qt::white)));
+        if (look.noStrobe)
+            QMetaObject::invokeMethod(fixtureItem, "setShutter", Q_ARG(QVariant, int(QLCCapability::ShutterOpen)),
+                                      Q_ARG(QVariant, 0), Q_ARG(QVariant, 0));
+    }
+
+    if (setPosition && lenses == false)
     {
         QMetaObject::invokeMethod(fixtureItem, "setPosition",
                 Q_ARG(QVariant, panValue),
@@ -1999,32 +2282,59 @@ void MainView3D::setItemSelection(int itemID, bool enable, int keyModifiers)
 
     if (enable && keyModifiers == 0)
     {
-        for (int &id : m_genericSelectedItems)
-        {
-            SceneItem *meshRef = m_genericMap.value(id, nullptr);
-            if (meshRef)
-            {
-                meshRef->m_rootItem->setProperty("isSelected", false);
-                meshRef->m_selectionBox->setProperty("isSelected", false);
-            }
-        }
-        m_genericSelectedItems.clear();
-        emit genericSelectedCountChanged();
+        clearGenericSelection();
     }
 
     SceneItem *meshRef = m_genericMap.value(itemID, nullptr);
-    if (meshRef)
+    if (meshRef && meshRef->m_selectionBox)
     {
         meshRef->m_rootItem->setProperty("isSelected", enable);
         meshRef->m_selectionBox->setProperty("isSelected", enable);
     }
 
+    m_genericSelectedItems.removeAll(itemID);
     if (enable)
         m_genericSelectedItems.append(itemID);
-    else
-        m_genericSelectedItems.removeAll(itemID);
 
     emit genericSelectedCountChanged();
+}
+
+void MainView3D::clearGenericSelection()
+{
+    for (int &id : m_genericSelectedItems)
+    {
+        SceneItem *meshRef = m_genericMap.value(id, nullptr);
+        if (meshRef && meshRef->m_selectionBox)
+        {
+            meshRef->m_rootItem->setProperty("isSelected", false);
+            meshRef->m_selectionBox->setProperty("isSelected", false);
+        }
+    }
+    m_genericSelectedItems.clear();
+    emit genericSelectedCountChanged();
+}
+
+QVector3D MainView3D::itemSize(quint32 itemID, bool generic) const
+{
+    SceneItem *item = generic ? m_genericMap.value(itemID, nullptr) : m_entitiesMap.value(itemID, nullptr);
+    if (item == nullptr || item->m_selectionBox == nullptr)
+        return QVector3D();
+    /* The scale is already in the volume of a fixture: see updateFixtureScale() */
+    const QVector3D size = generic ? item->m_volume.m_extents * item->m_rootTransform->scale3D() : item->m_volume.m_extents;
+    const QMatrix3x3 turn = item->m_rootTransform->rotation().toRotationMatrix();
+    QVector3D box;
+    for (int row = 0; row < 3; row++)
+        for (int column = 0; column < 3; column++)
+            box[row] += qAbs(turn(row, column)) * size[column];
+    return box;
+}
+
+QVector3D MainView3D::itemCenter(quint32 itemID, bool generic) const
+{
+    SceneItem *item = generic ? m_genericMap.value(itemID, nullptr) : m_entitiesMap.value(itemID, nullptr);
+    if (item == nullptr || item->m_rootTransform == nullptr)
+        return QVector3D();
+    return item->m_rootTransform->translation();
 }
 
 int MainView3D::genericSelectedCount() const
@@ -2126,7 +2436,8 @@ void MainView3D::updateGenericItemPosition(quint32 itemID, QVector3D pos) const
     QVector3D gridMeters = m_monProps->gridSize() * unitScale;
 
     float x = (pos.x() / 1000.0) - (gridMeters.x() / 2) + (item->m_volume.m_extents.x() / 2);
-    float y = (pos.y() / 1000.0) + (item->m_volume.m_extents.y() / 2);
+    // whatever its scale is, the item stands at the height it was given
+    float y = (pos.y() / 1000.0) + (item->m_volume.m_extents.y() * item->m_rootTransform->scale3D().y() / 2);
     float z = (pos.z() / 1000.0) - (gridMeters.z() / 2) + (item->m_volume.m_extents.z() / 2);
     item->m_rootTransform->setTranslation(QVector3D(x, y, z));
 }
@@ -2237,6 +2548,8 @@ void MainView3D::updateGenericItemScale(quint32 itemID, QVector3D scale) const
     item->m_rootTransform->setScale3D(scale);
     if (item->m_selectionBox)
         item->m_selectionBox->setProperty("modScale", scale);
+
+    updateGenericItemPosition(itemID, m_monProps->itemPosition(itemID));
 }
 
 QVector3D MainView3D::genericItemsScale() const
@@ -2440,12 +2753,23 @@ quint32 MainView3D::itemIntersection(const QVector3D &rayOrigin, const QVector3D
             continue;
 
         QMatrix4x4 worldMatrix = sceneItem->m_rootTransform->matrix();
-        QVector3D boxCenter = worldMatrix.map(sceneItem->m_volume.m_center);
-        QVector3D boxExtents = generic ? sceneItem->m_volume.m_extents * sceneItem->m_rootTransform->scale3D() :
-                                         sceneItem->m_volume.m_extents;
-
         float hitDistance;
-        if (rayIntersectsAABB(rayOrigin, rayDir, boxCenter, boxExtents, hitDistance))
+        bool hit;
+        if (generic)
+        {
+            // from the point of view of the item, its box is never rotated nor scaled
+            const QMatrix4x4 local = worldMatrix.inverted();
+            hit = rayIntersectsAABB(local.map(rayOrigin), local.mapVector(rayDir), sceneItem->m_volume.m_center,
+                                    sceneItem->m_volume.m_extents, hitDistance);
+        }
+        else
+        {
+            hit = rayIntersectsAABB(rayOrigin, rayDir, worldMatrix.map(sceneItem->m_volume.m_center),
+                                    sceneItem->m_volume.m_extents, hitDistance);
+        }
+
+        // behind the camera, or around it like a tent: not what was clicked
+        if (hit && hitDistance >= 0)
         {
             //qDebug() << "Hit item" << itemID << "at distance" << hitDistance;
 
@@ -2542,12 +2866,34 @@ void GoboTextureImage::setSource(const QString& filename)
     update();
 }
 
+void GoboTextureImage::setDrawing(const QVector<QPolygonF> &drawing, qreal pointSize)
+{
+    m_drawing = drawing;
+    m_pointSize = pointSize;
+    update();
+}
+
 void GoboTextureImage::paint(QPainter *painter)
 {
     int w = painter->device()->width();
     int h = painter->device()->height();
 
     painter->fillRect(0, 0, w, h, Qt::black);
+    if (m_drawing.isEmpty() == false)
+    {
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->translate(w / 2.0, h / 2.0);
+        painter->scale(w / 2.0, h / 2.0);
+        for (const QPolygonF &line : m_drawing)
+        {
+            painter->setPen(QPen(Qt::white, line.count() > 1 ? 0.012 : m_pointSize, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            if (line.count() > 1)
+                painter->drawPolyline(line);
+            else
+                painter->drawPoint(line.first());
+        }
+        return;
+    }
     painter->setBrush(QBrush(Qt::white));
     painter->drawEllipse(2, 2, w - 4, h - 4);
     if (m_renderer)

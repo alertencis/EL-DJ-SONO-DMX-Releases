@@ -4,6 +4,8 @@
 
   Copyright (C) Heikki Junnila
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -18,10 +20,12 @@
 */
 
 #include <QtTest>
+#include <QTemporaryDir>
 
 #include "qlcfixturedef_test.h"
 #include "qlcfixturemode.h"
 #include "qlcfixturedef.h"
+#include "fixtureshape.h"
 #include "qlcchannel.h"
 
 void QLCFixtureDef_Test::initial()
@@ -280,6 +284,50 @@ void QLCFixtureDef_Test::modes()
     QVERIFY(fd->modes().at(2) == mode3);
 
     delete fd;
+}
+
+void QLCFixtureDef_Test::shape()
+{
+    QTemporaryDir dir;
+    const QString path = dir.filePath("shape.qxf");
+    QLCFixtureDef def;
+    def.setManufacturer("Test");
+    def.setModel("Shape");
+    QLCFixtureMode *mode = new QLCFixtureMode(&def);
+    mode->setName("Mode");
+    def.addMode(mode);
+
+    /* Every shape comes back with its type, and is written so that others still read the type */
+    foreach (const FixtureShape &shape, FixtureShape::all())
+    {
+        def.setType(shape.type);
+        def.setShape(shape.id);
+        QCOMPARE(def.saveXML(path), QFile::NoError);
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QVERIFY(file.readAll().contains(QString("<Type Shape=\"%1\">%2</Type>")
+                .arg(shape.id, QLCFixtureDef::typeToString(shape.type)).toUtf8()));
+        file.close();
+
+        QLCFixtureDef loaded;
+        QCOMPARE(loaded.loadXML(path), QFile::NoError);
+        QCOMPARE(loaded.type(), shape.type);
+        QCOMPARE(loaded.shape(), QString(shape.id));
+        QLCFixtureDef copy(&loaded);
+        QCOMPARE(copy.shape(), QString(shape.id));
+
+        const QString mesh = QString("../../../resources/meshes/fixtures/%1.dae").arg(shape.id);
+        QVERIFY2(QFile::exists(mesh), qPrintable(mesh));
+    }
+
+    /* Another type: the shape doesn't fit anymore, and nothing is written */
+    def.setType(QLCFixtureDef::MovingHead);
+    QVERIFY(def.shape().isEmpty());
+    QCOMPARE(def.saveXML(path), QFile::NoError);
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QVERIFY(file.readAll().contains("<Type>Moving Head</Type>"));
+    QVERIFY(FixtureShape::find("../unknown") == nullptr);
 }
 
 void QLCFixtureDef_Test::copy()

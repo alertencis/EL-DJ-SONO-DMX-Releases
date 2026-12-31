@@ -85,7 +85,9 @@ Section
 
 	CreateDirectory "$SMPROGRAMS\${APP}"
 	CreateShortCut "$SMPROGRAMS\${APP}\${APP}.lnk" "$INSTDIR\qlcplus.exe"
-	CreateShortCut "$SMPROGRAMS\${APP}\Fixture Definition Editor.lnk" "$INSTDIR\qlcplus-fixtureeditor.exe"
+	; name of the versions up to 1.6.0
+	Delete "$SMPROGRAMS\${APP}\Fixture Definition Editor.lnk"
+	CreateShortCut "$SMPROGRAMS\${APP}\Fixture Editor ${APP}.lnk" "$INSTDIR\qlcplus-fixtureeditor.exe"
 
 	WriteRegStr HKCU "Software\Classes\ELDJSonoDMX.Document" "" "${APP} Workspace"
 	WriteRegStr HKCU "Software\Classes\ELDJSonoDMX.Document\DefaultIcon" "" "$INSTDIR\qlcplus.exe,0"

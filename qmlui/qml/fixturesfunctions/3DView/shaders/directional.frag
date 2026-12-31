@@ -66,5 +66,10 @@ void main()
     if(flag < 2.1)
         finalColor += (1.0 - isGuiElement) * ambient * ( albedo.rgb * max(0.0, dot(l, n)) + specular.rgb * pow(max(0.0, dot(r, v) ), shininess));
 
+    // the outline of the black fixtures would be lost on a dark background. The stage has no specular
+    float outline = 1.0 - max(0.0, dot(v, n));
+    if(flag < 2.1)
+        finalColor += (1.0 - isGuiElement) * ambient * specular.rgb * (0.2 + 0.1 * n.y + 0.5 * outline * outline);
+
     MGL_FRAG_COLOR = vec4(finalColor, 1.0);
 }

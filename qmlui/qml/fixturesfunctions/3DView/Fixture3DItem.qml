@@ -229,16 +229,6 @@ Entity
             cutoffAngle = (((((focusMaxDegrees - focusMinDegrees) / 255.0) * value) + focusMinDegrees) / 2.0) * (Math.PI / 180.0)
     }
 
-    /* The disc belongs to the head, to move with it */
-    function setupLens(headEntity, layer, effect)
-    {
-        if (meshLensRadius === 0)
-            return
-        lens.sceneLayer = layer
-        lens.sceneEffect = effect
-        lens.parent = headEntity
-    }
-
     function setupScattering(sceneEntity)
     {
         if (sceneEntity.coneMesh.length !== distCutoff)
@@ -257,6 +247,36 @@ Entity
         outDepthCone.spotlightConeMesh = sceneEntity.coneMesh
     }
 
+    /* Thin rays instead of a cone of light in the smoke: x0, y0, x1, y1 of each line */
+    function setRays(lines, sceneEntity)
+    {
+        rays.sceneLayer = sceneEntity.effectsLayer
+        rays.lines = lines
+    }
+
+    /* Point a drawing: angles in degrees from the middle, and rotation of the drawing */
+    function setAim(x, y, angle)
+    {
+        var pan = Math.atan2(-x, -y)
+        panRotation = pan * 180 / Math.PI
+        tiltRotation = Math.sqrt(x * x + y * y)
+        /* pan turns the drawing too: turn it back. The quarter of a turn puts its top at the top */
+        goboOffset = (angle - 90) * Math.PI / 180 - pan
+    }
+
+    function setupMachine(kind, nozzle, direction, sceneEntity)
+    {
+        machine.nozzle = nozzle
+        machine.direction = direction
+        machine.sceneLayer = sceneEntity.effectsLayer
+        machine.kind = kind
+    }
+
+    function setMachineOutput(value)
+    {
+        machine.output = value
+    }
+
     function cleanupScattering()
     {
         if (shadingCone)
@@ -269,13 +289,8 @@ Entity
 
     ShutterAnimator { id: sAnimator }
 
-    LensEntity
-    {
-        id: lens
-        fxItem: fixtureEntity
-        lensRadius: fixtureEntity.meshLensRadius
-        lensY: -fixtureEntity.meshHeadLength / 2
-    }
+    /* For the glass of the mesh */
+    property Material lensMaterial: LensMaterial { fxItem: fixtureEntity }
 
     QQ2.NumberAnimation on panRotation
     {
@@ -322,6 +337,45 @@ Entity
     /* **************** Gobo properties **************** */
     property Texture2D goboTexture: Texture2D { }
     property real goboRotation: 0
+    property real goboOffset: 0
+    /* See FixtureShape */
+    property int outlets: 1
+    property real outletGap: 0
+
+    /* The lit rings of the four lenses at each step: see FlowerLook. Empty: no rings */
+    property var flowerFrames: []
+    property int flowerInterval: 200
+    property int flowerStep: 0
+    readonly property vector4d flower:
+    {
+        var i = flowerStep * 4 % Math.max(flowerFrames.length, 1)
+        return flowerFrames.length < 4 ? Qt.vector4d(-1, -1, -1, -1) :
+               Qt.vector4d(flowerFrames[i + 3], flowerFrames[i + 2], flowerFrames[i + 1], flowerFrames[i]) // the first one is on the left for the public
+    }
+    /* shortcut: the four lenses are one piece of the mesh, split it if they must have their own color */
+    readonly property color glassColor:
+    {
+        if (flower.x < 0)
+            return lightColor
+        var red = 0, green = 0, blue = 0
+        var lenses = [flower.x, flower.y, flower.z, flower.w]
+        for (var i = 0; i < 4; i++)
+        {
+            var white = lenses[i] & 2 ? 0.5 : 0
+            red = Math.max(red, lenses[i] & 17 ? 1 : white)
+            green = Math.max(green, lenses[i] & 8 ? 1 : white)
+            blue = Math.max(blue, lenses[i] & 4 ? 1 : white)
+        }
+        return Qt.rgba(red * lightColor.r, green * lightColor.g, blue * lightColor.b, 1)
+    }
+
+    QQ2.Timer
+    {
+        interval: flowerInterval
+        repeat: true
+        running: flowerFrames.length > 4 && lightIntensity > 0
+        onTriggered: flowerStep = (flowerStep + 1) % (flowerFrames.length / 4)
+    }
 
     function setGoboSpeed(cw, speed)
     {
@@ -360,12 +414,25 @@ Entity
         id: scatteringCone
         coneLayer: spotlightScatteringLayer
         fxEntity: fixtureEntity
+        enabled: fixtureEntity.enabled && lightIntensity > 0 && rays.lines.length === 0
     }
     SpotlightConeEntity
     {
         id: outDepthCone
         coneLayer: outputDepthLayer
         fxEntity: fixtureEntity
+    }
+
+    RaysEntity
+    {
+        id: rays
+        fxItem: fixtureEntity
+    }
+
+    MachineEntity
+    {
+        id: machine
+        fxItem: fixtureEntity
     }
 
     SceneLoader

@@ -40,10 +40,14 @@ private slots:
     void gobo();
     void chooseView();
     void view3D();
+    void sceneObjects();
     void colorsFromText_data();
     void colorsFromText();
     void strobeFromText();
     void severalBeams();
+    void shapeOfModel();
+    void flower();
+    void laserAndMachines();
 
 private:
     Doc* m_doc;

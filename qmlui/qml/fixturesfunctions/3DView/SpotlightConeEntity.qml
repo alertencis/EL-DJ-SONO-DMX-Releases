@@ -4,6 +4,8 @@
 
   Copyright (c) Eric Arnebäck
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -83,9 +85,11 @@ Entity
 
             Parameter { name: "smokeAmount"; value: View3D.smokeAmount },
             Parameter { name: "goboTex"; value: mtl.fxItem ? mtl.fxItem.goboTexture : null },
+            Parameter { name: "flower"; value: mtl.fxItem && mtl.fxItem.flower ? mtl.fxItem.flower : Qt.vector4d(-1, -1, -1, -1) },
+            Parameter { name: "goboOutlets"; value: mtl.fxItem && mtl.fxItem.outlets ? mtl.fxItem.outlets : 1 },
             Parameter { name: "goboRotation";
                         value: {
-                             var theta = mtl.fxItem ? mtl.fxItem.goboRotation : 0
+                             var theta = mtl.fxItem ? mtl.fxItem.goboRotation + (mtl.fxItem.goboOffset || 0) : 0
                              return  Qt.vector4d(Math.cos(theta), -Math.sin(theta), Math.sin(theta), Math.cos(theta));
                          } }
         ]

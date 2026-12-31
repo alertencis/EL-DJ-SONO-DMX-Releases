@@ -286,6 +286,17 @@ Rectangle
                 }
             }
 
+            component = Qt.createComponent("EffectsFilter.qml");
+            if (component.status === Component.Error)
+                console.log("Error loading component:", component.errorString());
+
+            component.createObject(frameGraph.myCameraSelector,
+            {
+                "gBuffer": gBufferTarget,
+                "layers": sceneEntity.effectsLayer,
+                "frameTarget": frameTarget
+            });
+
             component = Qt.createComponent("GammaCorrectFilter.qml");
             if (component.status === Component.Error)
                 console.log("Error loading component:", component.errorString());
@@ -320,6 +331,37 @@ Rectangle
             });
         }
 
+        /* The selection stays under the mouse, wherever the camera is.
+           onFloor: the vertical moves go to the back or to the front, otherwise up and down */
+        function dragSelection(xPixels, yPixels, onFloor)
+        {
+            var forward = viewCamera.viewCenter.minus(viewCamera.position)
+            var center = contextManager.selectionCenter ? contextManager.selectionCenter() : viewCamera.viewCenter
+            var distance = center.minus(viewCamera.position).dotProduct(forward.normalized())
+            var mm = 2000 * Math.tan(viewCamera.fieldOfView * Math.PI / 360) * Math.max(distance, 0.5) / scene3d.height
+
+            var right = forward.crossProduct(viewCamera.upVector)
+            right = Qt.vector3d(right.x, 0, right.z).normalized()
+            var shift = right.times(xPixels * mm)
+            if (onFloor)
+                shift = shift.plus(right.crossProduct(Qt.vector3d(0, 1, 0)).times(
+                            yPixels * mm / Math.max(Math.abs(forward.normalized().y), 0.3)))
+            else
+                shift.y = -yPixels * mm
+
+            if (contextManager.moveSelection)
+            {
+                contextManager.moveSelection(shift)
+                return
+            }
+            // a single item takes an absolute position, several items are shifted
+            contextManager.fixturesPosition = contextManager.selectedFixturesCount === 1 ?
+                        contextManager.fixturesPosition.plus(shift) : shift
+            View3D.genericItemsPosition = View3D.genericSelectedCount === 1 ?
+                        View3D.genericItemsPosition.plus(shift) : shift
+            threeDSettings.refreshPositionValues(View3D.genericSelectedCount > 0)
+        }
+
         function selectFixtureItem(itemID, select, modifiers)
         {
             console.log("Select item: " + itemID + ", select: " + select)
@@ -329,6 +371,8 @@ Rectangle
         function selectGenericItem(itemID, select, modifiers, worldIntersection)
         {
             console.log("Select item: " + itemID + ", select: " + select)
+            if (!modifiers)
+                contextManager.setItemSelection(fixtureManager.invalidFixture(), false, 0)
             View3D.setItemSelection(itemID, select, modifiers)
             contextManager.setPositionPickPoint(worldIntersection)
         }
@@ -376,8 +420,10 @@ Rectangle
                 property real dx
                 property real dy
 
-                property int selFixturesCount: contextManager ? contextManager.selectedFixturesCount : 0
-                property int selGenericCount: View3D.genericSelectedCount
+                property real dragX
+                property real dragY
+                property bool movingX
+                property bool movingY
 
                 sourceDevice: mDevice
                 onPressed: (mouse) =>
@@ -385,6 +431,10 @@ Rectangle
                     directionCounter = 0
                     dx = 0
                     dy = 0
+                    dragX = 0
+                    dragY = 0
+                    movingX = false
+                    movingY = false
                     startPoint = Qt.point(mouse.x, mouse.y)
                 }
 
@@ -419,62 +469,17 @@ Rectangle
                         direction = dx > dy ? Qt.Horizontal : Qt.Vertical
                     }
 
-                    var newPos
                     var xDelta = mouse.x - startPoint.x
                     var yDelta = mouse.y - startPoint.y
 
                     if (mouse.buttons === Qt.LeftButton) // move items
                     {
-                        xDelta = xDelta * viewCamera.position.z
-                        yDelta = yDelta * viewCamera.position.z
-
-                        if (selFixturesCount == 1 && selGenericCount == 0)
-                        {
-                            newPos = contextManager.fixturesPosition
-
-                            if (direction == Qt.Horizontal)
-                                contextManager.fixturesPosition = Qt.vector3d(newPos.x + xDelta, newPos.y, newPos.z)
-                            else
-                            {
-                                if (mouse.modifiers & Qt.ShiftModifier)
-                                    contextManager.fixturesPosition = Qt.vector3d(newPos.x, newPos.y, newPos.z + yDelta)
-                                else
-                                    contextManager.fixturesPosition = Qt.vector3d(newPos.x, newPos.y - yDelta, newPos.z)
-                            }
-
-                            threeDSettings.refreshPositionValues(false)
-                        }
-                        else if (selFixturesCount == 0 && selGenericCount == 1)
-                        {
-                            newPos = View3D.genericItemsPosition
-
-                            if (direction == Qt.Horizontal)
-                                View3D.genericItemsPosition = Qt.vector3d(newPos.x + xDelta, newPos.y, newPos.z)
-                            else
-                            {
-                                if (mouse.modifiers & Qt.ShiftModifier)
-                                    View3D.genericItemsPosition = Qt.vector3d(newPos.x, newPos.y, newPos.z + yDelta)
-                                else
-                                    View3D.genericItemsPosition = Qt.vector3d(newPos.x, newPos.y - yDelta, newPos.z)
-                            }
-
-                            threeDSettings.refreshPositionValues(true)
-                        }
-                        else
-                        {
-                            if (direction == Qt.Horizontal)
-                                newPos = Qt.vector3d(xDelta, 0, 0)
-                            else
-                            {
-                                if (mouse.modifiers & Qt.ShiftModifier)
-                                    newPos = Qt.vector3d(0, 0, yDelta)
-                                else
-                                    newPos = Qt.vector3d(0, -yDelta, 0)
-                            }
-
-                            contextManager.fixturesPosition = newPos
-                            View3D.genericItemsPosition = newPos
-                        }
+                        // ignore the small shifts of the hand: a straight line stays straight
+                        dragX += xDelta
+                        dragY += yDelta
+                        movingX = movingX || Math.abs(dragX) > 12
+                        movingY = movingY || Math.abs(dragY) > 12
+                        scene3d.dragSelection(movingX ? xDelta : 0, movingY ? yDelta : 0, mouse.modifiers & Qt.ShiftModifier)
                     }
                     else if (mouse.buttons === Qt.RightButton)  // camera rotation
                     {

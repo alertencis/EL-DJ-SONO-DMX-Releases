@@ -16,4 +16,6 @@ if(ANDROID)
     endforeach()
 endif()
 
-install(FILES ${FIXTURE_MESH_FILES} DESTINATION ${INSTALLROOT}/${MESHESDIR}/fixtures)
+# Pictures for the list of the Fixture Editor
+file(GLOB FIXTURE_PICTURES "${CMAKE_CURRENT_SOURCE_DIR}/*.png")
+install(FILES ${FIXTURE_MESH_FILES} ${FIXTURE_PICTURES} DESTINATION ${INSTALLROOT}/${MESHESDIR}/fixtures)

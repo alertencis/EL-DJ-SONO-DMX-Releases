@@ -144,7 +144,10 @@ void QLCFixtureDefCache_Test::reload()
     def->removeChannel(channel);
     QVERIFY(def->channels().count() == 4);
 
+    // the old definition is deleted
     cache.reloadFixtureDef(def);
+    def = cache.fixtureDef("Botex", "SP-1500");
+    QVERIFY(def != NULL);
     QVERIFY(def->channels().count() == 5);
 }
 
@@ -164,7 +167,7 @@ void QLCFixtureDefCache_Test::fixtureDef()
     QString firstModel = cache.m_defs.first()->model();
     QString relPath = QString("%1/%1-%2.qxf").arg(firstManufacturer).arg(firstModel);
     relPath.replace(" ", "-");
-    QVERIFY(cache.m_defs.first()->definitionSourceFile() == relPath);
+    QCOMPARE(QDir::fromNativeSeparators(cache.m_defs.first()->definitionSourceFile()), relPath);
 
     // request a fixture cached but not yet loaded
     QLCFixtureDef *def = cache.fixtureDef("Futurelight", "CY-200");
@@ -199,8 +202,8 @@ void QLCFixtureDefCache_Test::fixtureDef()
     QVERIFY(cache.fixtureDef("Martin", "MAC500") == def2);
     QVERIFY(cache.fixtureDef("Robe", "WL250") == def3);
     QVERIFY(cache.fixtureDef("Futurelight", "DJ Scan 250") == def4);
-    QVERIFY(cache.fixtureDef("Martin", "MAC 250") == NULL);
-    QVERIFY(cache.fixtureDef("Mar tin", "MAC250") == NULL);
+    QVERIFY(cache.fixtureDef("Martin", "MAC 250") == def1); // see similarNames()
+    QVERIFY(cache.fixtureDef("Mar tin", "MAC250") == def1);
     QVERIFY(cache.fixtureDef("Foobar", "Foobar") == NULL);
     QVERIFY(cache.fixtureDef("", "") == NULL);
 }
@@ -231,7 +234,11 @@ void QLCFixtureDefCache_Test::defDirectories()
     QVERIFY(dir.filter() & QDir::Files);
     QVERIFY(dir.nameFilters().contains(QString("*%1").arg(KExtFixture)));
     QDir fxDir;
+#ifdef Q_OS_WIN // next to the program
+    fxDir.setPath(QCoreApplication::applicationDirPath() + QDir::separator() + FIXTUREDIR);
+#else
     fxDir.setPath(FIXTUREDIR);
+#endif
     QCOMPARE(dir.absolutePath(), fxDir.absolutePath());
 
     dir = QLCFixtureDefCache::userDefinitionDirectory();

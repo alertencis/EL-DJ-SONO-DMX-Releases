@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+<asset><unit name="meter" meter="1"/><up_axis>Y_UP</up_axis></asset>
+<library_effects>
+<effect id="body-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.2 0.2 0.22 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="detail-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.42 0.42 0.45 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="glass-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.5 0.56 0.66 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="screen-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.1 0.45 0.75 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="black-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.09 0.09 0.1 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="alu-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.66 0.67 0.7 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="white-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.88 0.88 0.86 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="wood-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.45 0.3 0.18 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="red-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.6 0.06 0.08 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="skin-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.72 0.52 0.42 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+<effect id="green-effect"><profile_COMMON><technique sid="common"><phong><diffuse><color>0.14 0.4 0.16 1</color></diffuse><specular><color>.4 .4 .4 1</color></specular><shininess><float>40</float></shininess></phong></technique></profile_COMMON></effect>
+</library_effects>
+<library_materials>
+<material id="body" name="body"><instance_effect url="#body-effect"/></material>
+<material id="detail" name="detail"><instance_effect url="#detail-effect"/></material>
+<material id="glass" name="glass"><instance_effect url="#glass-effect"/></material>
+<material id="screen" name="screen"><instance_effect url="#screen-effect"/></material>
+<material id="black" name="black"><instance_effect url="#black-effect"/></material>
+<material id="alu" name="alu"><instance_effect url="#alu-effect"/></material>
+<material id="white" name="white"><instance_effect url="#white-effect"/></material>
+<material id="wood" name="wood"><instance_effect url="#wood-effect"/></material>
+<material id="red" name="red"><instance_effect url="#red-effect"/></material>
+<material id="skin" name="skin"><instance_effect url="#skin-effect"/></material>
+<material id="green" name="green"><instance_effect url="#green-effect"/></material>
+</library_materials>
+<library_geometries>
+<geometry id="item-body" name="item-body"><mesh>
+<source id="item-body-positions"><float_array id="item-body-positions-array" count="78">0.26 -0.06 -0.1935 0.26 0.18 0.0465 -0.26 0.18 0.0465 -0.26 -0.06 -0.1935 0.26 0.18 0.0465 0.26 0.188 0.0385 -0.26 0.188 0.0385 -0.26 0.18 0.0465 0.26 0.188 0.0385 0.26 -0.052 -0.2015 -0.26 -0.052 -0.2015 -0.26 0.188 0.0385 0.26 -0.052 -0.2015 0.26 -0.06 -0.1935 -0.26 -0.06 -0.1935 -0.26 -0.052 -0.2015 0.26 0.064 -0.0775 0.26 0.18 0.0465 0.26 -0.06 -0.1935 0.26 0.188 0.0385 0.26 -0.052 -0.2015 -0.26 0.064 -0.0775 -0.26 -0.06 -0.1935 -0.26 0.18 0.0465 -0.26 0.188 0.0385 -0.26 -0.052 -0.2015</float_array><technique_common><accessor source="#item-body-positions-array" count="26" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>
+<source id="item-body-normals"><float_array id="item-body-normals-array" count="78">-0 -0.7071 0.7071 -0 -0.7071 0.7071 -0 -0.7071 0.7071 -0 -0.7071 0.7071 -0 0.7071 0.7071 -0 0.7071 0.7071 -0 0.7071 0.7071 -0 0.7071 0.7071 0 0.7071 -0.7071 0 0.7071 -0.7071 0 0.7071 -0.7071 0 0.7071 -0.7071 0 -0.7071 -0.7071 0 -0.7071 -0.7071 0 -0.7071 -0.7071 0 -0.7071 -0.7071 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0</float_array><technique_common><accessor source="#item-body-normals-array" count="26" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>
+<vertices id="item-body-vertices"><input semantic="POSITION" source="#item-body-positions"/></vertices>
+<triangles material="body" count="16"><input semantic="VERTEX" source="#item-body-vertices" offset="0"/><input semantic="NORMAL" source="#item-body-normals" offset="0"/><p>0 1 2 0 2 3 4 5 6 4 6 7 8 9 10 8 10 11 12 13 14 12 14 15 16 17 18 16 19 17 16 20 19 16 18 20 21 22 23 21 23 24 21 24 25 21 25 22</p></triangles></mesh></geometry>
+<geometry id="item-black" name="item-black"><mesh>
+<source id="item-black-positions"><float_array id="item-black-positions-array" count="96">0.29 -0.19 0.2015 -0.29 -0.19 -0.1985 0.29 -0.19 -0.1985 -0.29 -0.19 0.2015 0.29 -0.19 -0.1985 -0.29 -0.07 -0.1985 0.29 -0.07 -0.1985 -0.29 -0.19 -0.1985 0.29 -0.07 -0.1985 -0.29 0.19 0.0515 0.29 0.19 0.0515 -0.29 -0.07 -0.1985 0.29 0.19 0.0515 -0.29 0.19 0.2015 0.29 0.19 0.2015 -0.29 0.19 0.0515 0.29 0.19 0.2015 -0.29 -0.19 0.2015 0.29 -0.19 0.2015 -0.29 0.19 0.2015 0.29 -0.014 0.0115 0.29 -0.19 0.2015 0.29 -0.19 -0.1985 0.29 -0.07 -0.1985 0.29 0.19 0.0515 0.29 0.19 0.2015 -0.29 -0.014 0.0115 -0.29 -0.19 -0.1985 -0.29 -0.19 0.2015 -0.29 -0.07 -0.1985 -0.29 0.19 0.0515 -0.29 0.19 0.2015</float_array><technique_common><accessor source="#item-black-positions-array" count="32" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>
+<source id="item-black-normals"><float_array id="item-black-normals-array" count="96">0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0.6931 -0.7208 0 0.6931 -0.7208 0 0.6931 -0.7208 0 0.6931 -0.7208 0 1 0 0 1 0 0 1 0 0 1 0 -0 0 1 -0 0 1 -0 0 1 -0 0 1 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0 -1 0 0</float_array><technique_common><accessor source="#item-black-normals-array" count="32" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>
+<vertices id="item-black-vertices"><input semantic="POSITION" source="#item-black-positions"/></vertices>
+<triangles material="black" count="20"><input semantic="VERTEX" source="#item-black-vertices" offset="0"/><input semantic="NORMAL" source="#item-black-normals" offset="0"/><p>0 1 2 0 3 1 4 5 6 4 7 5 8 9 10 8 11 9 12 13 14 12 15 13 16 17 18 16 19 17 20 21 22 20 22 23 20 23 24 20 24 25 20 25 21 26 27 28 26 29 27 26 30 29 26 31 30 26 28 31</p></triangles></mesh></geometry>
+</library_geometries>
+<library_visual_scenes><visual_scene id="Scene" name="Scene">
+<node id="item" name="item" type="NODE"><matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+<instance_geometry url="#item-body"><bind_material><technique_common><instance_material symbol="body" target="#body"/></technique_common></bind_material></instance_geometry>
+<instance_geometry url="#item-black"><bind_material><technique_common><instance_material symbol="black" target="#black"/></technique_common></bind_material></instance_geometry>
+</node>
+</visual_scene></library_visual_scenes>
+<scene><instance_visual_scene url="#Scene"/></scene>
+</COLLADA>

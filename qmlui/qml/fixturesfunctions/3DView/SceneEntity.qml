@@ -4,6 +4,8 @@
 
   Copyright (c) Massimo Callegari, Eric Arnebäck
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -32,6 +34,7 @@ Entity
     property size viewSize
     readonly property Layer deferredLayer: Layer { objectName: "sceneDeferredLayer" }
     readonly property Layer selectionLayer: Layer { objectName: "selectionLayer" }
+    readonly property Layer effectsLayer: Layer { objectName: "effectsLayer" }
     readonly property GeometryRenderer selectionMesh: SelectionGeometry { }
     readonly property Effect geometryPassEffect: GeometryPassEffect { }
     readonly property Effect spotlightShadingEffect: SpotlightShadingEffect { }

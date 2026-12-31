@@ -23,6 +23,7 @@
 #ifndef MAINVIEW3D_H
 #define MAINVIEW3D_H
 
+#include <QPolygonF>
 #include <QObject>
 #include <QQuickView>
 #include <QElapsedTimer>
@@ -59,12 +60,17 @@ public:
     QString source() const;
     void setSource(const QString& filename);
 
+    /** Lines and points in a disc of radius 1, instead of a gobo */
+    void setDrawing(const QVector<QPolygonF> &drawing, qreal pointSize);
+
 protected:
     void paint(QPainter *painter) override;
 
 private:
     QSvgRenderer *m_renderer;
     QString m_source;
+    QVector<QPolygonF> m_drawing;
+    qreal m_pointSize = 0.035;
 };
 
 typedef struct
@@ -92,8 +98,24 @@ typedef struct
     GoboTextureImage *m_goboTexture;
     /** The beams of a fixture that has several of them */
     FixtureBeams m_beams;
+    /** The parts of the mesh that tilt, and the lenses that light on their own */
+    QVector<QEntity *> m_bars;
+    QVector<QEntity *> m_lenses;
+    /** The part of a head that takes the color of the light */
+    QEntity *m_glass;
     /** The channels that can close or strobe the light */
     QVector<int> m_shutterChannels;
+    /** FixtureShape::rays, for the club effects and the lasers */
+    int m_rays;
+    /** True if it has the rings of FlowerLook, and the ones that are shown */
+    bool m_isFlower;
+    QVector<int> m_flowerFrames;
+    /** What the rays draw */
+    QVector<QPolygonF> m_drawing;
+    /** Rotation of the drawing of a laser, in milliseconds. Negative: counterclockwise */
+    int m_turn;
+    /** True if it throws smoke, sparks, confetti... */
+    bool m_isMachine;
 } SceneItem;
 
 class MainView3D final : public PreviewContext
@@ -243,6 +265,15 @@ public:
 
 private:
     void setFixtureWhite(Fixture *fixture);
+
+    /** Give thin rays to an item, in its smoke and on the surfaces they reach */
+    void setDrawing(SceneItem *item, const QVector<QPolygonF> &drawing);
+
+    /** Show the rings of a flower effect */
+    void setFlower(SceneItem *item, const FlowerLook &look);
+
+    /** Show what the channels of a laser ask for */
+    void updateLaser(Fixture *fixture, SceneItem *item);
     QSet<quint32> m_whiteFixtures;
 
 public:
@@ -285,6 +316,9 @@ protected:
                            QLayer *layer, QEffect *effect,
                            bool calculateVolume, QVector3D translation);
 
+    /** Bind the bars and the lenses of a mesh to its BeamBar3DItem */
+    void setupLenses(SceneItem *item, qreal radius, QEffect *effect);
+
     void walkNode(QNode *e, int depth) const;
 
 private:
@@ -323,6 +357,18 @@ public:
     Q_INVOKABLE void initializeItem(int itemID, QEntity *fxEntity, QSceneLoader *loader);
 
     Q_INVOKABLE void setItemSelection(int itemID, bool enable, int keyModifiers);
+
+    /** Deselect all the generic items */
+    void clearGenericSelection();
+
+    /** Get the IDs of the selected generic items */
+    QList<int> genericSelection() const { return m_genericSelectedItems; }
+
+    /** Get the size in meters of the space that an item takes, once turned. Null until its mesh is loaded */
+    QVector3D itemSize(quint32 itemID, bool generic) const;
+
+    /** Get the center of an item in the scene, in meters. The center of the stage is at 0 */
+    QVector3D itemCenter(quint32 itemID, bool generic) const;
 
     /** Get the number of generic items currently selected */
     int genericSelectedCount() const;

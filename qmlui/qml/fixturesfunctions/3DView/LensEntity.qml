@@ -2,6 +2,8 @@
   Q Light Controller Plus
   LensEntity.qml
 
+  Modified for EL DJ Sono DMX, 2026
+
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -21,7 +23,7 @@ import Qt3D.Core
 import Qt3D.Render
 import Qt3D.Extras
 
-/* Disc that takes the color of the light, in front of a head */
+/* Disc that takes the color of the light, in front of a head without mesh */
 Entity
 {
     id: lensEntity
@@ -50,27 +52,11 @@ Entity
         translation: Qt.vector3d(0, lensEntity.lensY, 0)
     }
 
-    Material
+    LensMaterial
     {
         id: lensMaterial
-        effect: lensEntity.sceneEffect
-        parameters: [
-            Parameter
-            {
-                name: "diffuse"
-                value:
-                {
-                    if (!lensEntity.fxItem)
-                        return Qt.rgba(0, 0, 0, 1)
-                    var c = lensEntity.fxItem.lightColor
-                    var i = lensEntity.fxItem.lightIntensity
-                    return Qt.rgba(c.r * i, c.g * i, c.b * i, 1)
-                }
-            },
-            Parameter { name: "specular"; value: Qt.color("black") },
-            Parameter { name: "shininess"; value: 1.0 },
-            Parameter { name: "bloom"; value: 1 }
-        ]
+        fxItem: lensEntity.fxItem
+        sceneEffect: lensEntity.sceneEffect
     }
 
     components: [ lensMesh, lensTransform, lensMaterial, lensEntity.sceneLayer ]

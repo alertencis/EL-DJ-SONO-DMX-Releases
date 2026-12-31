@@ -81,14 +81,17 @@ Si rien ne s'allume, ajoutez une scène d'éclairage dans « Effets et éclairag
 
 ### Moniteur 3D
 - **Scène en 3D :** faisceaux, couleurs et gobos en direct. Ouvrez le Moniteur, puis cliquez sur « Vue 3D ».
-- **Un modèle par type d'appareil :** lyre spot, beam ou wash, PAR LED, et barre à plusieurs faisceaux avec la couleur et l'inclinaison de chacun.
+- **Un modèle par type d'appareil :** lyres, PAR, barres, panneaux, derby, multi-faisceaux, théâtre, effets, fumée. Il se choisit dans l'éditeur de projecteurs, liste « Type ». Sans choix, le logiciel le devine d'après la fiche. Redémarrez le logiciel après avoir modifié une fiche.
+- **Effets animés :** dessins et rayons des lasers (motif, couleur, taille, position, rotation), faisceaux tournants des effets de club, fumée, CO2, étincelles, flammes, confettis, bulles et ventilateur. Ils suivent les canaux de l'appareil. Les LED Wings projettent leurs anneaux de couleur, une fleur par optique. Leur notice ne décrit pas les 25 motifs : seuls les motifs avec une couleur dans la fiche sont sûrs, les autres sont approchés.
+- **Objets de scène :** 70 objets pour monter votre propre scène (trépieds à barre, ponts, tables, régie DJ, enceintes, racks, praticables, rideaux, tentes, public). Cherchez, ajoutez, puis réglez la place, l'angle et la taille. Sélectionnez une table avant d'ajouter un contrôleur pour le poser dessus.
 - **Fiches incomplètes :** les couleurs et les strobes sont aussi reconnus d'après le texte de la fiche.
 - **Quatre décors :** sol simple, boîte, scène rock et théâtre.
-- **Souris :** clic pour sélectionner, glisser pour déplacer, Maj + glisser pour la profondeur, bouton droit pour tourner, molette pour zoomer.
+- **Déplacer :** clic pour sélectionner, puis glisser ou flèches du clavier pour aller sur les côtés, monter et descendre. Avec Maj : rapprocher ou éloigner. Ctrl + flèches : petits pas de 1 cm. Le panneau de droite a les mêmes boutons. Rien ne descend sous le sol, ni ne traverse les murs du décor « Boîte ».
+- **Vue :** bouton droit pour tourner, bouton du milieu pour décaler, molette pour zoomer.
 - **Réglages :** qualité, fumée et lumière ambiante.
 - **Positions communes** avec la vue 2D.
 
-Limites actuelles de la 3D : la qualité basse n'affiche pas les faisceaux, les barres LED classées « LED Bar » sont montrées sans faisceau et les lasers ne sont pas affichés. La 3D demande une carte graphique compatible OpenGL 3.3 ; sans elle, le reste du logiciel fonctionne.
+Limites actuelles de la 3D : la qualité basse n'affiche pas les faisceaux, et les barres LED classées « LED Bar » sont montrées sans faisceau. Les motifs des lasers sont reconnus d'après leur nom dans la fiche, sinon un motif proche est choisi. Leurs programmes automatiques sont montrés par un dessin qui tourne. Les faisceaux s'arrêtent au sol, aux murs et aux objets, sauf en qualité basse. La 3D demande une carte graphique compatible OpenGL 3.3 ; sans elle, le reste du logiciel fonctionne.
 
 ### Affichage
 - **Noir ou blanc :** choisissez les couleurs du logiciel depuis la barre d'outils.
@@ -109,6 +112,6 @@ Pour un essai sans publier : **Actions > Fabrication > Run workflow**, puis choi
 
 EL DJ Sono DMX est une version modifiée de [QLC+](https://www.qlcplus.org/), créé par Heikki Junnila, Massimo Callegari et leurs contributeurs. Il est distribué sous licence Apache 2.0 (voir [COPYING](COPYING)). Ce n'est pas une version officielle de QLC+. Les fichiers modifiés le signalent dans leur en-tête ou dans la liste ci-dessous, et la comparaison avec le premier commit (QLC+ 4.14.4 d'origine) montre chaque changement.
 
-Modifiés sans en-tête : traductions `ui/src/qlcplus_*.ts`, fichiers `CMakeLists.txt`, `variables.cmake` et `qlcconfig.h.*`, installateurs de `platforms/` et `debian/`, icônes `resources/icons/*qlcplus*`, scène 3D de `ui/src/monitor/view3d/`, serveur web de `webaccess/src/qhttpserver/`, styles `webaccess/res/*.css`, modèles 3D `resources/meshes/fixtures/moving_head.dae` et `par.dae`, `FixturesMap.xml`.
+Modifiés sans en-tête : traductions `ui/src/qlcplus_*.ts`, fichiers `CMakeLists.txt`, `variables.cmake` et `qlcconfig.h.*`, installateurs de `platforms/` et `debian/`, icônes `resources/icons/*qlcplus*`, scène 3D de `ui/src/monitor/view3d/`, serveur web de `webaccess/src/qhttpserver/`, styles `webaccess/res/*.css`, modèles 3D `resources/meshes/fixtures/*.dae`, éditeur `fixtureeditor/fixtureeditor.ui` et `fixtureeditor_fr_FR.ts`, schéma `resources/schemas/fixture.xsd`, `FixturesMap.xml`.
 
 Les installateurs contiennent des logiciels tiers : voir [LICENCES-TIERCES.md](LICENCES-TIERCES.md). Le logo et le nom « EL DJ Sono » ne sont pas couverts par la licence Apache.

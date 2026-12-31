@@ -958,5 +958,285 @@ Impossible d&apos;enregistrer l&apos;appareil.</translation>
         <source>Modes</source>
         <translation>Modes</translation>
     </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Moving head (automatic model)</source>
+        <translation>Lyre (modèle automatique)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Color changer, spot (automatic model)</source>
+        <translation>Projecteur, PAR (modèle automatique)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Dimmer</source>
+        <translation>Gradateur</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>LED bar (beams)</source>
+        <translation>Barre LED (faisceaux)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>LED bar or panel (pixels)</source>
+        <translation>Barre ou panneau LED (pixels)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Scanner</source>
+        <translation>Scanner</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Strobe</source>
+        <translation>Stroboscope</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Laser</source>
+        <translation>Laser</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Effect</source>
+        <translation>Effet</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Flower</source>
+        <translation>Effet « flower »</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Smoke machine</source>
+        <translation>Machine à fumée</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Hazer</source>
+        <translation>Machine à brouillard</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Fan</source>
+        <translation>Ventilateur</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Other</source>
+        <translation>Autre</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Moving head: spot</source>
+        <translation>Lyre spot</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Moving head: beam</source>
+        <translation>Lyre beam</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Moving head: wash</source>
+        <translation>Lyre wash</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Moving head: hybrid (beam, spot, wash)</source>
+        <translation>Lyre hybride (beam, spot, wash)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Moving head: big lenses (bee eye)</source>
+        <translation>Lyre à grosses lentilles (bee eye)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Moving bar</source>
+        <translation>Barre motorisée</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Spider (two bars)</source>
+        <translation>Araignée (deux barres)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Double bar with eight beams (8BEAM)</source>
+        <translation>Double barre à huit faisceaux (8BEAM)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Five heads on a turning arm (Motion Beam)</source>
+        <translation>Cinq têtes sur un bras tournant (Motion Beam)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>LED PAR</source>
+        <translation>PAR LED</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Flat LED PAR</source>
+        <translation>PAR LED plat</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>PAR can (PAR 56, PAR 64)</source>
+        <translation>PAR classique (PAR 56, PAR 64)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>COB PAR with barn doors</source>
+        <translation>PAR COB à volets</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Set of spots on a bar (party bar)</source>
+        <translation>Rampe de projecteurs (party bar)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Wall spot</source>
+        <translation>Spot mural</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Battery uplight</source>
+        <translation>Projecteur sur batterie (uplight)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>LED wash bar</source>
+        <translation>Barre LED wash</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>LED tube</source>
+        <translation>Tube LED</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>UV bar (black light)</source>
+        <translation>Barre UV (lumière noire)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Flood light</source>
+        <translation>Projecteur d'ambiance large (flood)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Pinspot</source>
+        <translation>Pinspot</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Fresnel (theatre)</source>
+        <translation>Fresnel (théâtre)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Profile spot (theatre)</source>
+        <translation>Découpe (théâtre)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Follow spot</source>
+        <translation>Poursuite</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Blinder</source>
+        <translation>Blinder</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Moving LED panel</source>
+        <translation>Panneau LED mobile</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Party bar with spots and derbys</source>
+        <translation>Barre avec spots et derbys (party bar)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>LED panel (matrix blinder)</source>
+        <translation>Panneau LED (blinder matriciel)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Strip of lamps (sunstrip)</source>
+        <translation>Barre de lampes (sunstrip)</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Moonflower with four lenses</source>
+        <translation>Moonflower à quatre lentilles</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Rotating multi-beam</source>
+        <translation>Multi-faisceaux rotatif</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>LED ball</source>
+        <translation>Boule à LED</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Mirror barrel (roller)</source>
+        <translation>Rouleau à miroirs</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Derby, club effect</source>
+        <translation>Derby, effet de club</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Mirror ball</source>
+        <translation>Boule à facettes</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>LED or CO2 gun</source>
+        <translation>Pistolet LED ou CO2</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>CO2 jet</source>
+        <translation>Jet de CO2</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Spark machine</source>
+        <translation>Machine à étincelles</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Flame machine</source>
+        <translation>Lance-flammes de scène</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Confetti cannon</source>
+        <translation>Canon à confettis</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Bubble machine</source>
+        <translation>Machine à bulles</translation>
+    </message>
+    <message>
+        <location filename="fixtureeditor.cpp"/>
+        <source>Vertical smoke jet with LEDs</source>
+        <translation>Jet de fumée vertical à LED</translation>
+    </message>
 </context>
 </TS>
